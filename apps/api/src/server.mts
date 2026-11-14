@@ -1,41 +1,24 @@
 import Fastify, { FastifyInstance } from "fastify";
 
 import cors from "@fastify/cors";
-
 import { authRoutes } from "./routes/auth.ts";
-
 import { usersRoutes } from "./routes/users.ts";
-
 import { departmentsRoutes } from "./routes/departments.ts";
-
 import { cursosRoutes } from "./routes/cursos.ts";
-
 import { colegiadosRoutes } from "./routes/colegiados.ts";
-
 import { professoresRoutes } from "./routes/professores.ts";
-
 import { nucleosRoutes } from "./routes/nucleos.ts";
-
 import { linhasAtuacaoRoutes } from "./routes/linhasAtuacao.ts";
-
 import { tiposAcaoRoutes } from "./routes/tiposAcao.ts";
-
 import { locaisAcaoRoutes } from "./routes/locaisAcao.ts";
 import { alunosRoutes } from "./routes/alunos.ts";
 import { pessoasRoutes } from "./routes/pessoas.ts";
-
 import { participantesRoutes } from "./routes/participantes.ts";
-
 import { membrosEquipeRoutes } from "./routes/membrosEquipe.ts";
-
 import { acoesExtensionistasRoutes } from "./routes/acoesExtensionistas.ts";
-
 import { documentosAcaoRoutes } from "./routes/documentosAcao.ts";
-
 import { associacoesAcaoRoutes } from "./routes/associacoesAcao.ts";
-
 import { atendimentosRoutes } from "./routes/atendimento.ts";
-
 import { prontuariosRoutes } from "./routes/prontuarios.ts";
 
 const app = Fastify({
