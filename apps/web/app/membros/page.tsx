@@ -7,7 +7,8 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
-import { API_URL } from "../common";
+import { API_URL } from "@/app/common";
+import ProtectedArea from "@/components/ProtectedArea";
 
 type Pessoa = {
   id: number;
@@ -358,400 +359,402 @@ export default function MembrosPage() {
   }
 
   return (
-    <main
-      style={{
-        padding: 40,
-        maxWidth: 1200,
-        margin: "0 auto",
-      }}
-    >
-      <div
+    <ProtectedArea>
+      <main
         style={{
-          display: "flex",
-          justifyContent:
-            "space-between",
-          alignItems: "center",
-          gap: 20,
+          padding: 40,
+          maxWidth: 1200,
+          margin: "0 auto",
         }}
       >
-        <div>
-          <h1>
-            Membros da Equipe
-          </h1>
+        <div
+          style={{
+            display: "flex",
+            justifyContent:
+              "space-between",
+            alignItems: "center",
+            gap: 20,
+          }}
+        >
+          <div>
+            <h1>
+              Membros da Equipe
+            </h1>
 
-          <p>
-            Cadastre membros e faça a
-            vinculação deles às ações
-            extensionistas.
-          </p>
+            <p>
+              Cadastre membros e faça a
+              vinculação deles às ações
+              extensionistas.
+            </p>
+          </div>
+
+          <Link href="/membros/novo">
+            Cadastrar novo membro
+          </Link>
         </div>
 
-        <Link href="/membros/novo">
-          Cadastrar novo membro
-        </Link>
-      </div>
-
-      {erro && (
-        <p
-          style={{
-            color: "red",
-            marginTop: 20,
-          }}
-        >
-          {erro}
-        </p>
-      )}
-
-      {sucesso && (
-        <p
-          style={{
-            color: "green",
-            marginTop: 20,
-          }}
-        >
-          {sucesso}
-        </p>
-      )}
-
-      <section
-        style={{
-          marginTop: 40,
-        }}
-      >
-        <h2>
-          Vincular membro a uma ação
-        </h2>
-
-        <form
-          onSubmit={vincularMembro}
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 16,
-            marginTop: 16,
-          }}
-        >
-          <select
-            value={membroId}
-            onChange={(event) =>
-              setMembroId(
-                event.target.value
-              )
-            }
-            required
-          >
-            <option value="">
-              Selecione o membro
-            </option>
-
-            {membros.map((membro) => (
-              <option
-                key={membro.id}
-                value={membro.id}
-              >
-                {nomePessoa(
-                  membro.pessoaId
-                )}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={acaoId}
-            onChange={(event) =>
-              setAcaoId(
-                event.target.value
-              )
-            }
-            required
-          >
-            <option value="">
-              Selecione a ação
-            </option>
-
-            {acoes.map((acao) => (
-              <option
-                key={acao.id}
-                value={acao.id}
-              >
-                {acao.titulo} —{" "}
-                {formatarStatus(
-                  acao.status
-                )}
-              </option>
-            ))}
-          </select>
-
-          <input
-            placeholder="Papel na ação"
-            value={papel}
-            onChange={(event) =>
-              setPapel(
-                event.target.value
-              )
-            }
-            required
-          />
-
-          <input
-            type="date"
-            value={dataEntrada}
-            onChange={(event) =>
-              setDataEntrada(
-                event.target.value
-              )
-            }
-            required
-          />
-
-          <input
-            type="number"
-            min="0"
-            step="0.1"
-            placeholder="Horas dedicadas"
-            value={horasDedicadas}
-            onChange={(event) =>
-              setHorasDedicadas(
-                event.target.value
-              )
-            }
-          />
-
-          <button
-            type="submit"
-            disabled={salvando}
-          >
-            {salvando
-              ? "Vinculando..."
-              : "Vincular"}
-          </button>
-        </form>
-      </section>
-
-      <section
-        style={{
-          marginTop: 40,
-        }}
-      >
-        <h2>
-          Membros ainda não vinculados
-        </h2>
-
-        {membrosSemVinculo.length ===
-        0 ? (
-          <p>
-            Todos os membros já estão
-            vinculados a pelo menos uma
-            ação.
-          </p>
-        ) : (
-          <div
+        {erro && (
+          <p
             style={{
-              display: "grid",
-              gap: 16,
+              color: "red",
               marginTop: 20,
             }}
           >
-            {membrosSemVinculo.map(
-              (membro) => (
-                <article
-                  key={membro.id}
-                  style={{
-                    border:
-                      "1px solid #ddd",
-                    borderRadius: 8,
-                    padding: 20,
-                  }}
-                >
-                  <h3>
-                    {nomePessoa(
-                      membro.pessoaId
-                    )}
-                  </h3>
-
-                  <p>
-                    Tipo: {membro.tipo}
-                  </p>
-
-                  <p>
-                    Departamento:{" "}
-                    {nomeDepartamento(
-                      membro.departamentoId
-                    )}
-                  </p>
-
-                  {membro.matricula && (
-                    <p>
-                      Matrícula:{" "}
-                      {membro.matricula}
-                    </p>
-                  )}
-
-                  {membro.vinculo && (
-                    <p>
-                      Vínculo:{" "}
-                      {membro.vinculo}
-                    </p>
-                  )}
-                </article>
-              )
-            )}
-          </div>
+            {erro}
+          </p>
         )}
-      </section>
 
-      <section
-        style={{
-          marginTop: 40,
-        }}
-      >
-        <h2>
-          Membros vinculados às ações
-        </h2>
-
-        {membros.length === 0 ? (
-          <p>
-            Nenhum membro cadastrado.
-          </p>
-        ) : (
-          <div
+        {sucesso && (
+          <p
             style={{
-              display: "grid",
-              gap: 20,
+              color: "green",
               marginTop: 20,
             }}
           >
-            {membros.map((membro) => {
-              const meusVinculos =
-                vinculos.filter(
-                  (vinculo) =>
-                    vinculo.membroId ===
-                    membro.id
-                );
+            {sucesso}
+          </p>
+        )}
 
-              return (
-                <article
+        <section
+          style={{
+            marginTop: 40,
+          }}
+        >
+          <h2>
+            Vincular membro a uma ação
+          </h2>
+
+          <form
+            onSubmit={vincularMembro}
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 16,
+              marginTop: 16,
+            }}
+          >
+            <select
+              value={membroId}
+              onChange={(event) =>
+                setMembroId(
+                  event.target.value
+                )
+              }
+              required
+            >
+              <option value="">
+                Selecione o membro
+              </option>
+
+              {membros.map((membro) => (
+                <option
                   key={membro.id}
-                  style={{
-                    border:
-                      "1px solid #ddd",
-                    borderRadius: 8,
-                    padding: 20,
-                  }}
+                  value={membro.id}
                 >
-                  <h3>
-                    {nomePessoa(
-                      membro.pessoaId
-                    )}
-                  </h3>
-
-                  <p>
-                    Tipo: {membro.tipo}
-                  </p>
-
-                  <p>
-                    Departamento:{" "}
-                    {nomeDepartamento(
-                      membro.departamentoId
-                    )}
-                  </p>
-
-                  {membro.matricula && (
-                    <p>
-                      Matrícula:{" "}
-                      {membro.matricula}
-                    </p>
+                  {nomePessoa(
+                    membro.pessoaId
                   )}
+                </option>
+              ))}
+            </select>
 
-                  {membro.vinculo && (
-                    <p>
-                      Vínculo:{" "}
-                      {membro.vinculo}
-                    </p>
+            <select
+              value={acaoId}
+              onChange={(event) =>
+                setAcaoId(
+                  event.target.value
+                )
+              }
+              required
+            >
+              <option value="">
+                Selecione a ação
+              </option>
+
+              {acoes.map((acao) => (
+                <option
+                  key={acao.id}
+                  value={acao.id}
+                >
+                  {acao.titulo} —{" "}
+                  {formatarStatus(
+                    acao.status
                   )}
+                </option>
+              ))}
+            </select>
 
-                  {meusVinculos.length ===
-                  0 ? (
+            <input
+              placeholder="Papel na ação"
+              value={papel}
+              onChange={(event) =>
+                setPapel(
+                  event.target.value
+                )
+              }
+              required
+            />
+
+            <input
+              type="date"
+              value={dataEntrada}
+              onChange={(event) =>
+                setDataEntrada(
+                  event.target.value
+                )
+              }
+              required
+            />
+
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              placeholder="Horas dedicadas"
+              value={horasDedicadas}
+              onChange={(event) =>
+                setHorasDedicadas(
+                  event.target.value
+                )
+              }
+            />
+
+            <button
+              type="submit"
+              disabled={salvando}
+            >
+              {salvando
+                ? "Vinculando..."
+                : "Vincular"}
+            </button>
+          </form>
+        </section>
+
+        <section
+          style={{
+            marginTop: 40,
+          }}
+        >
+          <h2>
+            Membros ainda não vinculados
+          </h2>
+
+          {membrosSemVinculo.length ===
+          0 ? (
+            <p>
+              Todos os membros já estão
+              vinculados a pelo menos uma
+              ação.
+            </p>
+          ) : (
+            <div
+              style={{
+                display: "grid",
+                gap: 16,
+                marginTop: 20,
+              }}
+            >
+              {membrosSemVinculo.map(
+                (membro) => (
+                  <article
+                    key={membro.id}
+                    style={{
+                      border:
+                        "1px solid #ddd",
+                      borderRadius: 8,
+                      padding: 20,
+                    }}
+                  >
+                    <h3>
+                      {nomePessoa(
+                        membro.pessoaId
+                      )}
+                    </h3>
+
                     <p>
-                      <strong>
-                        Nenhuma ação vinculada.
-                      </strong>
+                      Tipo: {membro.tipo}
                     </p>
-                  ) : (
-                    <div
-                      style={{
-                        marginTop: 16,
-                      }}
-                    >
-                      <strong>
-                        Ações vinculadas:
-                      </strong>
 
+                    <p>
+                      Departamento:{" "}
+                      {nomeDepartamento(
+                        membro.departamentoId
+                      )}
+                    </p>
+
+                    {membro.matricula && (
+                      <p>
+                        Matrícula:{" "}
+                        {membro.matricula}
+                      </p>
+                    )}
+
+                    {membro.vinculo && (
+                      <p>
+                        Vínculo:{" "}
+                        {membro.vinculo}
+                      </p>
+                    )}
+                  </article>
+                )
+              )}
+            </div>
+          )}
+        </section>
+
+        <section
+          style={{
+            marginTop: 40,
+          }}
+        >
+          <h2>
+            Membros vinculados às ações
+          </h2>
+
+          {membros.length === 0 ? (
+            <p>
+              Nenhum membro cadastrado.
+            </p>
+          ) : (
+            <div
+              style={{
+                display: "grid",
+                gap: 20,
+                marginTop: 20,
+              }}
+            >
+              {membros.map((membro) => {
+                const meusVinculos =
+                  vinculos.filter(
+                    (vinculo) =>
+                      vinculo.membroId ===
+                      membro.id
+                  );
+
+                return (
+                  <article
+                    key={membro.id}
+                    style={{
+                      border:
+                        "1px solid #ddd",
+                      borderRadius: 8,
+                      padding: 20,
+                    }}
+                  >
+                    <h3>
+                      {nomePessoa(
+                        membro.pessoaId
+                      )}
+                    </h3>
+
+                    <p>
+                      Tipo: {membro.tipo}
+                    </p>
+
+                    <p>
+                      Departamento:{" "}
+                      {nomeDepartamento(
+                        membro.departamentoId
+                      )}
+                    </p>
+
+                    {membro.matricula && (
+                      <p>
+                        Matrícula:{" "}
+                        {membro.matricula}
+                      </p>
+                    )}
+
+                    {membro.vinculo && (
+                      <p>
+                        Vínculo:{" "}
+                        {membro.vinculo}
+                      </p>
+                    )}
+
+                    {meusVinculos.length ===
+                    0 ? (
+                      <p>
+                        <strong>
+                          Nenhuma ação vinculada.
+                        </strong>
+                      </p>
+                    ) : (
                       <div
                         style={{
-                          display: "grid",
-                          gap: 12,
-                          marginTop: 12,
+                          marginTop: 16,
                         }}
                       >
-                        {meusVinculos.map(
-                          (vinculo) => (
-                            <div
-                              key={
-                                vinculo.id
-                              }
-                              style={{
-                                border:
-                                  "1px solid #eee",
-                                borderRadius: 6,
-                                padding: 14,
-                              }}
-                            >
-                              <strong>
-                                {nomeAcao(
-                                  vinculo.acaoId
-                                )}
-                              </strong>
+                        <strong>
+                          Ações vinculadas:
+                        </strong>
 
-                              <p>
-                                Papel:{" "}
-                                {
-                                  vinculo.papel
+                        <div
+                          style={{
+                            display: "grid",
+                            gap: 12,
+                            marginTop: 12,
+                          }}
+                        >
+                          {meusVinculos.map(
+                            (vinculo) => (
+                              <div
+                                key={
+                                  vinculo.id
                                 }
-                              </p>
+                                style={{
+                                  border:
+                                    "1px solid #eee",
+                                  borderRadius: 6,
+                                  padding: 14,
+                                }}
+                              >
+                                <strong>
+                                  {nomeAcao(
+                                    vinculo.acaoId
+                                  )}
+                                </strong>
 
-                              <p>
-                                Entrada:{" "}
-                                {formatarData(
-                                  vinculo.dataEntrada
-                                )}
-                              </p>
+                                <p>
+                                  Papel:{" "}
+                                  {
+                                    vinculo.papel
+                                  }
+                                </p>
 
-                              <p>
-                                Saída:{" "}
-                                {formatarData(
-                                  vinculo.dataSaida
-                                )}
-                              </p>
+                                <p>
+                                  Entrada:{" "}
+                                  {formatarData(
+                                    vinculo.dataEntrada
+                                  )}
+                                </p>
 
-                              <p>
-                                Horas dedicadas:{" "}
-                                {vinculo.horasDedicadas ??
-                                  "Não informado"}
-                              </p>
-                            </div>
-                          )
-                        )}
+                                <p>
+                                  Saída:{" "}
+                                  {formatarData(
+                                    vinculo.dataSaida
+                                  )}
+                                </p>
+
+                                <p>
+                                  Horas dedicadas:{" "}
+                                  {vinculo.horasDedicadas ??
+                                    "Não informado"}
+                                </p>
+                              </div>
+                            )
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-    </main>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+    </ProtectedArea>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { API_URL } from "../common";
+import ProtectedArea from "@/components/ProtectedArea";
 
 type Participacao = {
   id: number;
@@ -137,393 +138,395 @@ export default function ParticipacoesPage() {
   }
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        padding: "2rem",
-        maxWidth: "1200px",
-        margin: "0 auto",
-        fontFamily: "Arial, sans-serif",
-        background: "#fff",
-      }}
-    >
-      <div
+    <ProtectedArea>
+      <main
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "1rem",
-          flexWrap: "wrap",
+          minHeight: "100vh",
+          padding: "2rem",
+          maxWidth: "1200px",
+          margin: "0 auto",
+          fontFamily: "Arial, sans-serif",
+          background: "#fff",
         }}
       >
-        <div>
-          <h1
-            style={{
-              margin: 0,
-              color: "#222",
-            }}
-          >
-            Participações
-          </h1>
-
-          <p
-            style={{
-              marginTop: "0.5rem",
-              color: "#666",
-            }}
-          >
-            Registros de participação dos
-            participantes nas ações extensionistas.
-          </p>
-        </div>
-
-        <Link
-          href="/participacoes/novo"
-          style={{
-            padding: "0.75rem 1rem",
-            borderRadius: "6px",
-            background: "#0070f3",
-            color: "#fff",
-            textDecoration: "none",
-            fontWeight: "bold",
-          }}
-        >
-          Nova participação
-        </Link>
-      </div>
-
-      {erro && (
         <div
           style={{
-            marginTop: "1.5rem",
-            padding: "1rem",
-            borderRadius: "6px",
-            background: "#ffe5e5",
-            color: "#b00020",
-            border: "1px solid #ffb3b3",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "1rem",
+            flexWrap: "wrap",
           }}
         >
-          {erro}
-        </div>
-      )}
-
-      {carregando ? (
-        <p
-          style={{
-            marginTop: "2rem",
-            color: "#666",
-          }}
-        >
-          Carregando participações...
-        </p>
-      ) : (
-        <>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: "1rem",
-              marginTop: "2rem",
-            }}
-          >
-            <div
+          <div>
+            <h1
               style={{
-                padding: "1.25rem",
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                background: "#f8f8f8",
-              }}
-            >
-              <strong
-                style={{
-                  display: "block",
-                  fontSize: "1.8rem",
-                }}
-              >
-                {participacoes.length}
-              </strong>
-
-              <span
-                style={{
-                  color: "#666",
-                }}
-              >
-                Registros
-              </span>
-            </div>
-
-            <div
-              style={{
-                padding: "1.25rem",
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                background: "#f8f8f8",
-              }}
-            >
-              <strong
-                style={{
-                  display: "block",
-                  fontSize: "1.8rem",
-                }}
-              >
-                {participantes.length}
-              </strong>
-
-              <span
-                style={{
-                  color: "#666",
-                }}
-              >
-                Participantes
-              </span>
-            </div>
-
-            <div
-              style={{
-                padding: "1.25rem",
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                background: "#f8f8f8",
-              }}
-            >
-              <strong
-                style={{
-                  display: "block",
-                  fontSize: "1.8rem",
-                }}
-              >
-                {acoes.length}
-              </strong>
-
-              <span
-                style={{
-                  color: "#666",
-                }}
-              >
-                Ações
-              </span>
-            </div>
-          </div>
-
-          <section
-            style={{
-              marginTop: "2rem",
-            }}
-          >
-            <h2
-              style={{
-                marginBottom: "1rem",
+                margin: 0,
                 color: "#222",
               }}
             >
-              Registros de participação
-            </h2>
+              Participações
+            </h1>
 
-            {participacoes.length === 0 ? (
-              <div
-                style={{
-                  padding: "1.5rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  color: "#666",
-                }}
-              >
-                Nenhuma participação cadastrada.
-              </div>
-            ) : (
-              <div
-                style={{
-                  overflowX: "auto",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                }}
-              >
-                <table
-                  style={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    minWidth: "850px",
-                  }}
-                >
-                  <thead>
-                    <tr
-                      style={{
-                        background: "#f5f5f5",
-                      }}
-                    >
-                      <th
-                        style={{
-                          padding: "0.9rem",
-                          textAlign: "left",
-                          borderBottom:
-                            "1px solid #ddd",
-                        }}
-                      >
-                        Participante
-                      </th>
-
-                      <th
-                        style={{
-                          padding: "0.9rem",
-                          textAlign: "left",
-                          borderBottom:
-                            "1px solid #ddd",
-                        }}
-                      >
-                        Ação
-                      </th>
-
-                      <th
-                        style={{
-                          padding: "0.9rem",
-                          textAlign: "left",
-                          borderBottom:
-                            "1px solid #ddd",
-                        }}
-                      >
-                        Data
-                      </th>
-
-                      <th
-                        style={{
-                          padding: "0.9rem",
-                          textAlign: "left",
-                          borderBottom:
-                            "1px solid #ddd",
-                        }}
-                      >
-                        Frequência
-                      </th>
-
-                      <th
-                        style={{
-                          padding: "0.9rem",
-                          textAlign: "left",
-                          borderBottom:
-                            "1px solid #ddd",
-                        }}
-                      >
-                        Status da ação
-                      </th>
-
-                      <th
-                        style={{
-                          padding: "0.9rem",
-                          textAlign: "left",
-                          borderBottom:
-                            "1px solid #ddd",
-                        }}
-                      >
-                        Observações
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {participacoes.map(
-                      (participacao) => {
-                        const acao = acaoPorId.get(
-                          participacao.acaoId
-                        );
-
-                        return (
-                          <tr key={participacao.id}>
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {
-                                obterNomeParticipante(
-                                  participacao.participanteId
-                                )
-                              }
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {acao?.titulo ||
-                                `Ação #${participacao.acaoId}`}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {formatarData(
-                                participacao.dataParticipacao
-                              )}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {participacao.frequencia}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {acao?.status || "-"}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                                color: "#666",
-                              }}
-                            >
-                              {participacao.observacoes ||
-                                "-"}
-                            </td>
-                          </tr>
-                        );
-                      }
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <div
-            style={{
-              marginTop: "2rem",
-            }}
-          >
-            <Link
-              href="/pacientes"
+            <p
               style={{
-                color: "#0070f3",
-                textDecoration: "none",
+                marginTop: "0.5rem",
+                color: "#666",
               }}
             >
-              ← Ver participantes
-            </Link>
+              Registros de participação dos
+              participantes nas ações extensionistas.
+            </p>
           </div>
-        </>
-      )}
-    </main>
+
+          <Link
+            href="/participacoes/novo"
+            style={{
+              padding: "0.75rem 1rem",
+              borderRadius: "6px",
+              background: "#0070f3",
+              color: "#fff",
+              textDecoration: "none",
+              fontWeight: "bold",
+            }}
+          >
+            Nova participação
+          </Link>
+        </div>
+
+        {erro && (
+          <div
+            style={{
+              marginTop: "1.5rem",
+              padding: "1rem",
+              borderRadius: "6px",
+              background: "#ffe5e5",
+              color: "#b00020",
+              border: "1px solid #ffb3b3",
+            }}
+          >
+            {erro}
+          </div>
+        )}
+
+        {carregando ? (
+          <p
+            style={{
+              marginTop: "2rem",
+              color: "#666",
+            }}
+          >
+            Carregando participações...
+          </p>
+        ) : (
+          <>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fit, minmax(180px, 1fr))",
+                gap: "1rem",
+                marginTop: "2rem",
+              }}
+            >
+              <div
+                style={{
+                  padding: "1.25rem",
+                  border: "1px solid #ddd",
+                  borderRadius: "8px",
+                  background: "#f8f8f8",
+                }}
+              >
+                <strong
+                  style={{
+                    display: "block",
+                    fontSize: "1.8rem",
+                  }}
+                >
+                  {participacoes.length}
+                </strong>
+
+                <span
+                  style={{
+                    color: "#666",
+                  }}
+                >
+                  Registros
+                </span>
+              </div>
+
+              <div
+                style={{
+                  padding: "1.25rem",
+                  border: "1px solid #ddd",
+                  borderRadius: "8px",
+                  background: "#f8f8f8",
+                }}
+              >
+                <strong
+                  style={{
+                    display: "block",
+                    fontSize: "1.8rem",
+                  }}
+                >
+                  {participantes.length}
+                </strong>
+
+                <span
+                  style={{
+                    color: "#666",
+                  }}
+                >
+                  Participantes
+                </span>
+              </div>
+
+              <div
+                style={{
+                  padding: "1.25rem",
+                  border: "1px solid #ddd",
+                  borderRadius: "8px",
+                  background: "#f8f8f8",
+                }}
+              >
+                <strong
+                  style={{
+                    display: "block",
+                    fontSize: "1.8rem",
+                  }}
+                >
+                  {acoes.length}
+                </strong>
+
+                <span
+                  style={{
+                    color: "#666",
+                  }}
+                >
+                  Ações
+                </span>
+              </div>
+            </div>
+
+            <section
+              style={{
+                marginTop: "2rem",
+              }}
+            >
+              <h2
+                style={{
+                  marginBottom: "1rem",
+                  color: "#222",
+                }}
+              >
+                Registros de participação
+              </h2>
+
+              {participacoes.length === 0 ? (
+                <div
+                  style={{
+                    padding: "1.5rem",
+                    border: "1px solid #ddd",
+                    borderRadius: "8px",
+                    color: "#666",
+                  }}
+                >
+                  Nenhuma participação cadastrada.
+                </div>
+              ) : (
+                <div
+                  style={{
+                    overflowX: "auto",
+                    border: "1px solid #ddd",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <table
+                    style={{
+                      width: "100%",
+                      borderCollapse: "collapse",
+                      minWidth: "850px",
+                    }}
+                  >
+                    <thead>
+                      <tr
+                        style={{
+                          background: "#f5f5f5",
+                        }}
+                      >
+                        <th
+                          style={{
+                            padding: "0.9rem",
+                            textAlign: "left",
+                            borderBottom:
+                              "1px solid #ddd",
+                          }}
+                        >
+                          Participante
+                        </th>
+
+                        <th
+                          style={{
+                            padding: "0.9rem",
+                            textAlign: "left",
+                            borderBottom:
+                              "1px solid #ddd",
+                          }}
+                        >
+                          Ação
+                        </th>
+
+                        <th
+                          style={{
+                            padding: "0.9rem",
+                            textAlign: "left",
+                            borderBottom:
+                              "1px solid #ddd",
+                          }}
+                        >
+                          Data
+                        </th>
+
+                        <th
+                          style={{
+                            padding: "0.9rem",
+                            textAlign: "left",
+                            borderBottom:
+                              "1px solid #ddd",
+                          }}
+                        >
+                          Frequência
+                        </th>
+
+                        <th
+                          style={{
+                            padding: "0.9rem",
+                            textAlign: "left",
+                            borderBottom:
+                              "1px solid #ddd",
+                          }}
+                        >
+                          Status da ação
+                        </th>
+
+                        <th
+                          style={{
+                            padding: "0.9rem",
+                            textAlign: "left",
+                            borderBottom:
+                              "1px solid #ddd",
+                          }}
+                        >
+                          Observações
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {participacoes.map(
+                        (participacao) => {
+                          const acao = acaoPorId.get(
+                            participacao.acaoId
+                          );
+
+                          return (
+                            <tr key={participacao.id}>
+                              <td
+                                style={{
+                                  padding: "0.9rem",
+                                  borderBottom:
+                                    "1px solid #eee",
+                                }}
+                              >
+                                {
+                                  obterNomeParticipante(
+                                    participacao.participanteId
+                                  )
+                                }
+                              </td>
+
+                              <td
+                                style={{
+                                  padding: "0.9rem",
+                                  borderBottom:
+                                    "1px solid #eee",
+                                }}
+                              >
+                                {acao?.titulo ||
+                                  `Ação #${participacao.acaoId}`}
+                              </td>
+
+                              <td
+                                style={{
+                                  padding: "0.9rem",
+                                  borderBottom:
+                                    "1px solid #eee",
+                                }}
+                              >
+                                {formatarData(
+                                  participacao.dataParticipacao
+                                )}
+                              </td>
+
+                              <td
+                                style={{
+                                  padding: "0.9rem",
+                                  borderBottom:
+                                    "1px solid #eee",
+                                }}
+                              >
+                                {participacao.frequencia}
+                              </td>
+
+                              <td
+                                style={{
+                                  padding: "0.9rem",
+                                  borderBottom:
+                                    "1px solid #eee",
+                                }}
+                              >
+                                {acao?.status || "-"}
+                              </td>
+
+                              <td
+                                style={{
+                                  padding: "0.9rem",
+                                  borderBottom:
+                                    "1px solid #eee",
+                                  color: "#666",
+                                }}
+                              >
+                                {participacao.observacoes ||
+                                  "-"}
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <div
+              style={{
+                marginTop: "2rem",
+              }}
+            >
+              <Link
+                href="/pacientes"
+                style={{
+                  color: "#0070f3",
+                  textDecoration: "none",
+                }}
+              >
+                ← Ver participantes
+              </Link>
+            </div>
+          </>
+        )}
+      </main>
+    </ProtectedArea>
   );
 }

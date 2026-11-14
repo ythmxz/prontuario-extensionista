@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL } from "../../common";
+import ProtectedArea from "@/components/ProtectedArea";
 
 type Pessoa = {
   id: number;
@@ -140,343 +141,345 @@ export default function NovoMembroPage() {
   }
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        padding: "2rem",
-        maxWidth: "800px",
-        margin: "0 auto",
-        fontFamily: "Arial, sans-serif",
-        background: "#fff",
-      }}
-    >
-      <div
+    <ProtectedArea>
+      <main
         style={{
-          marginBottom: "2rem",
+          minHeight: "100vh",
+          padding: "2rem",
+          maxWidth: "800px",
+          margin: "0 auto",
+          fontFamily: "Arial, sans-serif",
+          background: "#fff",
         }}
       >
-        <Link
-          href="/membros"
-          style={{
-            color: "#0070f3",
-            textDecoration: "none",
-          }}
-        >
-          ← Voltar para membros
-        </Link>
-
-        <h1
-          style={{
-            marginTop: "1rem",
-            marginBottom: "0.5rem",
-            color: "#222",
-          }}
-        >
-          Novo membro
-        </h1>
-
-        <p
-          style={{
-            margin: 0,
-            color: "#666",
-          }}
-        >
-          Cadastre uma pessoa como membro da equipe.
-        </p>
-      </div>
-
-      {erro && (
         <div
           style={{
-            marginBottom: "1.5rem",
-            padding: "1rem",
-            borderRadius: "6px",
-            background: "#ffe5e5",
-            color: "#b00020",
-            border: "1px solid #ffb3b3",
+            marginBottom: "2rem",
           }}
         >
-          {erro}
-        </div>
-      )}
-
-      {carregando ? (
-        <p
-          style={{
-            color: "#666",
-          }}
-        >
-          Carregando dados...
-        </p>
-      ) : (
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.25rem",
-          }}
-        >
-          <div>
-            <label
-              htmlFor="pessoaId"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontWeight: "bold",
-              }}
-            >
-              Pessoa
-            </label>
-
-            <select
-              id="pessoaId"
-              value={pessoaId}
-              onChange={(event) =>
-                setPessoaId(event.target.value)
-              }
-              required
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                background: "#fff",
-              }}
-            >
-              <option value="">
-                Selecione uma pessoa
-              </option>
-
-              {pessoas.map((pessoa) => (
-                <option
-                  key={pessoa.id}
-                  value={pessoa.id}
-                >
-                  {pessoa.nome}
-                  {pessoa.cpf
-                    ? ` — CPF: ${pessoa.cpf}`
-                    : ""}
-                </option>
-              ))}
-            </select>
-
-            <Link
-              href="/pessoas/novo?retorno=/membros/novo"
-              style={{
-                display: "inline-block",
-                marginTop: "0.5rem",
-                color: "#0070f3",
-                fontSize: "0.9rem",
-                textDecoration: "none",
-              }}
-            >
-              + Cadastrar nova pessoa
-            </Link>
-          </div>
-
-          <div>
-            <label
-              htmlFor="departamentoId"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontWeight: "bold",
-              }}
-            >
-              Departamento
-            </label>
-
-            <select
-              id="departamentoId"
-              value={departamentoId}
-              onChange={(event) =>
-                setDepartamentoId(
-                  event.target.value
-                )
-              }
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                background: "#fff",
-              }}
-            >
-              <option value="">
-                Nenhum departamento
-              </option>
-
-              {departamentos.map((departamento) => (
-                <option
-                  key={departamento.id}
-                  value={departamento.id}
-                >
-                  {departamento.nome}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="tipo"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontWeight: "bold",
-              }}
-            >
-              Tipo do membro
-            </label>
-
-            <select
-              id="tipo"
-              value={tipo}
-              onChange={(event) =>
-                setTipo(event.target.value)
-              }
-              required
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                background: "#fff",
-              }}
-            >
-              <option value="">
-                Selecione o tipo
-              </option>
-
-              <option value="COORDENADOR">
-                Coordenador
-              </option>
-
-              <option value="DOCENTE">
-                Docente
-              </option>
-
-              <option value="DISCENTE">
-                Discente
-              </option>
-
-              <option value="VOLUNTARIO">
-                Voluntário
-              </option>
-
-              <option value="TECNICO">
-                Técnico
-              </option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="matricula"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontWeight: "bold",
-              }}
-            >
-              Matrícula
-            </label>
-
-            <input
-              id="matricula"
-              type="text"
-              value={matricula}
-              onChange={(event) =>
-                setMatricula(event.target.value)
-              }
-              placeholder="Matrícula"
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                boxSizing: "border-box",
-              }}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="vinculo"
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontWeight: "bold",
-              }}
-            >
-              Vínculo
-            </label>
-
-            <input
-              id="vinculo"
-              type="text"
-              value={vinculo}
-              onChange={(event) =>
-                setVinculo(event.target.value)
-              }
-              placeholder="Ex.: Bolsista, voluntário, servidor..."
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                boxSizing: "border-box",
-              }}
-            />
-          </div>
-
-          <div
+          <Link
+            href="/membros"
             style={{
-              display: "flex",
-              gap: "0.75rem",
-              marginTop: "0.5rem",
+              color: "#0070f3",
+              textDecoration: "none",
             }}
           >
-            <button
-              type="submit"
-              disabled={salvando}
-              style={{
-                padding: "0.8rem 1.2rem",
-                border: "none",
-                borderRadius: "6px",
-                background: salvando
-                  ? "#999"
-                  : "#0070f3",
-                color: "#fff",
-                fontWeight: "bold",
-                cursor: salvando
-                  ? "not-allowed"
-                  : "pointer",
-              }}
-            >
-              {salvando
-                ? "Salvando..."
-                : "Cadastrar membro"}
-            </button>
+            ← Voltar para membros
+          </Link>
 
-            <Link
-              href="/membros"
+          <h1
+            style={{
+              marginTop: "1rem",
+              marginBottom: "0.5rem",
+              color: "#222",
+            }}
+          >
+            Novo membro
+          </h1>
+
+          <p
+            style={{
+              margin: 0,
+              color: "#666",
+            }}
+          >
+            Cadastre uma pessoa como membro da equipe.
+          </p>
+        </div>
+
+        {erro && (
+          <div
+            style={{
+              marginBottom: "1.5rem",
+              padding: "1rem",
+              borderRadius: "6px",
+              background: "#ffe5e5",
+              color: "#b00020",
+              border: "1px solid #ffb3b3",
+            }}
+          >
+            {erro}
+          </div>
+        )}
+
+        {carregando ? (
+          <p
+            style={{
+              color: "#666",
+            }}
+          >
+            Carregando dados...
+          </p>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "1.25rem",
+            }}
+          >
+            <div>
+              <label
+                htmlFor="pessoaId"
+                style={{
+                  display: "block",
+                  marginBottom: "0.5rem",
+                  fontWeight: "bold",
+                }}
+              >
+                Pessoa
+              </label>
+
+              <select
+                id="pessoaId"
+                value={pessoaId}
+                onChange={(event) =>
+                  setPessoaId(event.target.value)
+                }
+                required
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "6px",
+                  background: "#fff",
+                }}
+              >
+                <option value="">
+                  Selecione uma pessoa
+                </option>
+
+                {pessoas.map((pessoa) => (
+                  <option
+                    key={pessoa.id}
+                    value={pessoa.id}
+                  >
+                    {pessoa.nome}
+                    {pessoa.cpf
+                      ? ` — CPF: ${pessoa.cpf}`
+                      : ""}
+                  </option>
+                ))}
+              </select>
+
+              <Link
+                href="/pessoas/novo?retorno=/membros/novo"
+                style={{
+                  display: "inline-block",
+                  marginTop: "0.5rem",
+                  color: "#0070f3",
+                  fontSize: "0.9rem",
+                  textDecoration: "none",
+                }}
+              >
+                + Cadastrar nova pessoa
+              </Link>
+            </div>
+
+            <div>
+              <label
+                htmlFor="departamentoId"
+                style={{
+                  display: "block",
+                  marginBottom: "0.5rem",
+                  fontWeight: "bold",
+                }}
+              >
+                Departamento
+              </label>
+
+              <select
+                id="departamentoId"
+                value={departamentoId}
+                onChange={(event) =>
+                  setDepartamentoId(
+                    event.target.value
+                  )
+                }
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "6px",
+                  background: "#fff",
+                }}
+              >
+                <option value="">
+                  Nenhum departamento
+                </option>
+
+                {departamentos.map((departamento) => (
+                  <option
+                    key={departamento.id}
+                    value={departamento.id}
+                  >
+                    {departamento.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="tipo"
+                style={{
+                  display: "block",
+                  marginBottom: "0.5rem",
+                  fontWeight: "bold",
+                }}
+              >
+                Tipo do membro
+              </label>
+
+              <select
+                id="tipo"
+                value={tipo}
+                onChange={(event) =>
+                  setTipo(event.target.value)
+                }
+                required
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "6px",
+                  background: "#fff",
+                }}
+              >
+                <option value="">
+                  Selecione o tipo
+                </option>
+
+                <option value="COORDENADOR">
+                  Coordenador
+                </option>
+
+                <option value="DOCENTE">
+                  Docente
+                </option>
+
+                <option value="DISCENTE">
+                  Discente
+                </option>
+
+                <option value="VOLUNTARIO">
+                  Voluntário
+                </option>
+
+                <option value="TECNICO">
+                  Técnico
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="matricula"
+                style={{
+                  display: "block",
+                  marginBottom: "0.5rem",
+                  fontWeight: "bold",
+                }}
+              >
+                Matrícula
+              </label>
+
+              <input
+                id="matricula"
+                type="text"
+                value={matricula}
+                onChange={(event) =>
+                  setMatricula(event.target.value)
+                }
+                placeholder="Matrícula"
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "6px",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="vinculo"
+                style={{
+                  display: "block",
+                  marginBottom: "0.5rem",
+                  fontWeight: "bold",
+                }}
+              >
+                Vínculo
+              </label>
+
+              <input
+                id="vinculo"
+                type="text"
+                value={vinculo}
+                onChange={(event) =>
+                  setVinculo(event.target.value)
+                }
+                placeholder="Ex.: Bolsista, voluntário, servidor..."
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "6px",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+
+            <div
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                padding: "0.8rem 1.2rem",
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                color: "#333",
-                textDecoration: "none",
+                display: "flex",
+                gap: "0.75rem",
+                marginTop: "0.5rem",
               }}
             >
-              Cancelar
-            </Link>
-          </div>
-        </form>
-      )}
-    </main>
+              <button
+                type="submit"
+                disabled={salvando}
+                style={{
+                  padding: "0.8rem 1.2rem",
+                  border: "none",
+                  borderRadius: "6px",
+                  background: salvando
+                    ? "#999"
+                    : "#0070f3",
+                  color: "#fff",
+                  fontWeight: "bold",
+                  cursor: salvando
+                    ? "not-allowed"
+                    : "pointer",
+                }}
+              >
+                {salvando
+                  ? "Salvando..."
+                  : "Cadastrar membro"}
+              </button>
+
+              <Link
+                href="/membros"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "0.8rem 1.2rem",
+                  border: "1px solid #ccc",
+                  borderRadius: "6px",
+                  color: "#333",
+                  textDecoration: "none",
+                }}
+              >
+                Cancelar
+              </Link>
+            </div>
+          </form>
+        )}
+      </main>
+    </ProtectedArea>
   );
 }
