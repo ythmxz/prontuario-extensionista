@@ -1,12 +1,17 @@
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
+// Usuário do sistema.
+//
+// Note que atualmente só é necessário um model para
+// todos os tipos, mas futuramente pode ser pensada
+// numa arquitetura de herança.
 model User {
   id String @id @default(cuid())
   email String @unique
@@ -14,8 +19,15 @@ model User {
   cpf String @unique
   phone String
   passwordHash String
+  tipo TipoUsuario
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum TipoUsuario {
+  GERENTE
+  PROFESSOR
+  MONITOR
 }
 
 enum Sexo {
@@ -316,6 +328,8 @@ model EquipeAcao {
   @@map("equipe_acao")
 }
 
+// Participação de um Participante em uma ação.
+// TODO: provavelmente é uma participação só por ação. Acho que do jeito que tá aqui dá para ter múltiplas?
 model ParticipacaoAcao {
   id Int @id @default(autoincrement())
   participanteId Int
