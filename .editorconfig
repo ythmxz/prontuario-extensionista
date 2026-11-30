@@ -4,6 +4,6 @@ root = true
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-[*.{ts,tsx,js,mjs,jsx,css}]
+[*.{ts,tsx,js,mjs,jsx,css,prisma}]
 indent_style = space
 indent_size = 2
