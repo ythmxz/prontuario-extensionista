@@ -19,7 +19,7 @@ model User {
   cpf String @unique
   phone String
   passwordHash String
-  tipo TipoUsuario
+  tipo TipoUsuario @default(MONITOR)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
