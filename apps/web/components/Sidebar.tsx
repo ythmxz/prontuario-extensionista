@@ -16,11 +16,22 @@ import styles from "@/app/dashboard/dashboard.module.css"; // TODO: não devia s
 import { API_URL, getWithAuth, logOut } from "@/app/common";
 
 /**
+ * Item na barra de navegação lateral.
+ */
+type NavItem = {
+  title: string,
+  icon: ReactNode,
+  href?: string,
+  onClick?: () => void,
+};
+
+/**
  * Barra de navegação lateral do aplicativo. Contém as rotas principais e algumas informações sobre a conta.
  */
 export default function Sidebar() {
   const pathname = usePathname();
   const [userName, setUserName] = useState<string>("");
+  const [userType, setUserType] = useState<string>("");
 
   useEffect(() => {
     async function loadData() {
@@ -34,6 +45,7 @@ export default function Sidebar() {
 
         const json = await response.json();
         setUserName(json.name);
+        setUserType(json.tipo);
       } catch (error) {
         console.log("TODO: handle error");
       }
@@ -42,16 +54,7 @@ export default function Sidebar() {
     loadData();
   }, []);
 
-  type Item = {
-    title: string,
-    icon: ReactNode,
-    href?: string,
-    onClick?: () => void,
-  };
-
-  // TODO: usar "className={styles.active}" na rota atual
-
-  const items: Item[] = [
+  const items: NavItem[] = [
     { title: "Início 🚧", icon: (<Home size={18}/>), href: "/dashboard" },
     { title: "Prontuários", icon: (<FileText size={18}/>), href: "/prontuarios" },
     { title: "Relatórios 🚧", icon: (<BarChart2 size={18}/>), href: "/relatorios" },
@@ -93,9 +96,7 @@ export default function Sidebar() {
 
         <div>
           <strong>{userName}</strong>
-          <p style={{ fontSize: 12 }}>
-            Usuário
-          </p>
+          <p style={{ fontSize: 12 }}>{userType}</p>
         </div>
       </div>
     </aside>

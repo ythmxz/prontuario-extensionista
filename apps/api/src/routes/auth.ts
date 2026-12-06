@@ -11,6 +11,7 @@ const userSelect = {
   cpf: true,
   phone: true,
   passwordHash: true,
+  tipo: true,
 };
 
 export async function authRoutes(app: FastifyInstance) {
