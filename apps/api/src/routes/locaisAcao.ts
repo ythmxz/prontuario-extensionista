@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma.ts";
-import { setupCrudRoutes, FieldConfig, trimmedStringFieldConfig } from "./common.ts";
+import { setupCrudRoutes, FieldConfig, trimmedStringFieldConfig, stringEnum } from "./common.ts";
+import { TipoLocal } from "../generated/prisma/enums.ts";
 
 const localAcaoSelect = {
   id: true,
@@ -21,7 +22,7 @@ export async function locaisAcaoRoutes(app: FastifyInstance) {
     fields: {
       id: { type: "number" },
       nome: trimmedStringFieldConfig,
-      tipo: { type: "string" }, // TODO: ficar tipo { type: "string_enum", variants: ["ESCOLA", "UBS", "CAMPUS", "COMUNIDADE", "OUTRO"] }
+      tipo: stringEnum(TipoLocal),
       endereco: trimmedStringFieldConfig,
       municipio: trimmedStringFieldConfig,
     },

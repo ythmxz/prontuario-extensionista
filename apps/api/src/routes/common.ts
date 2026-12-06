@@ -365,6 +365,13 @@ export const trimmedStringFieldConfig: FieldConfig = {
   process: (x: any): any => String(x).trim(),
 };
 
+export function stringEnum(baseType: any): FieldConfig {
+  return {
+    type: "stringEnum",
+    values: Object.values(baseType),
+  };
+}
+
 export async function requireAuth(request: FastifyRequest, reply: FastifyReply) {
   try {
     await request.jwtVerify();

@@ -1,7 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma.ts";
-import { setupCrudRoutes, FieldConfig, , trimmedStringFieldConfig } from "./common.ts";
-import { TipoUsuario } from "../generated/prisma/enums";
+import { setupCrudRoutes, FieldConfig, trimmedStringFieldConfig } from "./common.ts";
 
 const colegiadoSelect = {
   id: true,
