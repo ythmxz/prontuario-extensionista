@@ -1,12 +1,13 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { Prisma } from "../generated/prisma/client.ts";
 
-export type FieldType = "string" | "number";
+export type FieldType = "string" | "number" | "stringEnum";
 
 export type FieldConfig = {
   type: FieldType;
   optional?: boolean;
   process?: (value: any) => any;
+  values?: readonly string[];
 };
 
 export type ErrorMessages = {
@@ -86,6 +87,15 @@ export function setupCrudRoutes(options: RouteOptions): void {
 
     if (config.type === "string") {
       if (typeof value !== "string") return undefined;
+      processedValue = value;
+    }
+
+    if (config.type === "stringEnum") {
+      if (typeof value !== "string") return undefined;
+      const allowedValues = config.values;
+      if (!allowedValues || !allowedValues.includes(value)) {
+        return undefined;
+      }
       processedValue = value;
     }
 
@@ -192,10 +202,7 @@ export function setupCrudRoutes(options: RouteOptions): void {
 
     for (const fieldName of Object.keys(fields)) {
       if (query[fieldName] !== undefined) {
-        where[fieldName] = processField(
-          fieldName,
-          query[fieldName],
-        );
+        where[fieldName] = processField(fieldName, query[fieldName]);
       }
     }
 
