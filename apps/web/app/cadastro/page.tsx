@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { API_URL } from "../common";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { API_URL, req } from "../common";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -17,10 +19,10 @@ const initialFormState = {
 type Status = "idle" | "loading" | "success" | "error";
 
 export default function CadastroPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState(initialFormState);
   const [status, setStatus] = useState<Status>("idle");
-  const [message, setMessage] = useState("");
-  const isLoading = status === "loading";
+  const isLoading = (status === "loading");
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
@@ -33,11 +35,10 @@ export default function CadastroPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setMessage("");
 
     if (formData.password !== formData.confirmPassword) {
       setStatus("error");
-      setMessage("As senhas nao conferem.");
+      toast.success("As senhas nao conferem.");
       return;
     }
 
@@ -49,44 +50,38 @@ export default function CadastroPage() {
       !formData.password
     ) {
       setStatus("error");
-      setMessage("Preencha todos os campos obrigatorios.");
+      toast.success("Preencha todos os campos obrigatorios.");
       return;
     }
 
     setStatus("loading");
 
     try {
-      const response = await fetch(`${API_URL}/users`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      const res = await req(`${API_URL}/users`, "POST")
+        .json({
           name: formData.name.trim(),
           email: formData.email.trim(),
           cpf: formData.cpf.trim(),
           phone: formData.phone.trim(),
           password: formData.password,
-        }),
-      });
+        })
+        .send<{}>();
 
-      if (!response.ok) {
-        const payload = await response.json().catch(() => null);
-        const serverMessage = payload?.message;
-
+      if (res.ok) {
+        setStatus("success");
+        toast.success("Conta criada com sucesso!");
+        router.push("/dashboard");
+        setFormData(initialFormState);
+      } else {
         setStatus("error");
-        console.log(serverMessage)
-        setMessage("Nao foi possivel realizar o cadastro.");
+        console.log(res.error);
+        toast.success("Nao foi possivel realizar o cadastro.");
         return;
       }
-
-      setStatus("success");
-      setMessage("Cadastro realizado com sucesso!");
-      setFormData(initialFormState);
     } catch (erro) {
       console.log(erro);
       setStatus("error");
-      setMessage("Nao foi possivel conectar ao servidor.");
+      toast.success("Nao foi possivel conectar ao servidor.");
     }
   };
 
@@ -200,12 +195,6 @@ export default function CadastroPage() {
             //   Cadastrar com Google
             // </button>
             }
-
-            {message ? (
-              <p className={`form-feedback ${status}`} aria-live="polite">
-                {message}
-              </p>
-            ) : null}
 
             <p className="login-link">
               Já tem uma conta? <Link href="/login">Entrar</Link>
