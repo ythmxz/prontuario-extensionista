@@ -3,17 +3,19 @@
 ```mermaid
 flowchart LR
     %% Atores
-    Op(["Administrador"])
-    Prof(["Profissional"])
+    Ge(["Gerente"])
+    Pr(["Professor"])
+    Mo(["Monitor"])
 
-    Prof -.->|generalização| Op
+    Ge -.->|generalização| Pr
+    Pr -.->|generalização| Mo
 
-    subgraph Sistema ["Sistema Prontuário Extensionista — NJBV / UESC"]
+    subgraph Sistema ["Prontuário Extensionista - NJBV / UESC"]
         direction TB
 
         subgraph SubAuth ["Acesso e Configurações"]
             UC01(["UC01: Realizar Login (E-mail/Senha)"])
-            UC02(["UC02: Criar Conta de Usuário"])
+            UC02(["UC02: Criar Conta"])
             UC03(["UC03: Gerenciar Perfil e Preferências"])
         end
 
@@ -48,30 +50,27 @@ flowchart LR
         end
     end
 
-    %% Relações Operador
-    Prof  --> UC01
-    Prof  --> UC02
-    Prof --> UC03
-    Op --> UC04
-    Op --> UC05
-    Op --> UC06
-    Op --> UC07
-    Op --> UC08
-    Op --> UC09
-    Op --> UC10
-    Op --> UC11
-    Prof --> UC12
-    Prof --> UC13
-    Prof --> UC18
-    Prof --> UC19
-    Prof --> UC20
-    Prof --> UC21
-
-    %% Relações Profissional
-    Prof --> UC14
-    Prof --> UC15
-    Prof --> UC16
-    Prof --> UC17
+    Mo --> UC01
+    Mo --> UC02
+    Mo --> UC03
+    Ge --> UC04
+    Ge --> UC05
+    Ge --> UC06
+    Ge --> UC07
+    Ge --> UC08
+    Ge --> UC09
+    Ge --> UC10
+    Ge --> UC11
+    Pr --> UC12
+    Pr --> UC13
+    Pr --> UC18
+    Pr --> UC19
+    Pr --> UC20
+    Pr --> UC21
+    Mo --> UC14
+    Mo --> UC15
+    Mo --> UC16
+    Mo --> UC17
 
     %% Inclusões e Extensões
     UC09 -.->|"&lt;&lt;include&gt;&gt;"| UC08
