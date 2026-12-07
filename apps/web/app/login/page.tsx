@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, type ChangeEvent, type FormEvent } from "react";
-import { API_URL } from "../common";
+import { API_URL, Result } from "../common";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,21 @@ const initialFormState = {
 };
 
 type Status = "idle" | "loading" | "success" | "error";
+
+export async function loginAndGetToken(args: { email: string, password: string }): Promise<Result<string, string>> {
+  const resp = await fetch(`${API_URL}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+
+  const data = await resp.json();
+  if (!resp.ok) {
+    return { ok: false, error: "Não foi possível fazer login" };
+  }
+
+  return { ok: true, value: (data as { token: string }).token };
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,27 +64,24 @@ export default function LoginPage() {
     setStatus("loading");
 
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email.trim(),
-          password: formData.password.trim(),
-        }),
+      const res = await loginAndGetToken({
+        email: formData.email.trim(),
+        password: formData.password.trim(),
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
+      if (res.ok) {
+        // TODO: conselho do gpt: "Em produção, prefira guardar o token em cookie
+        // HttpOnly, Secure e SameSite, em vez de localStorage; assim, o
+        // JavaScript da página não consegue ler o token."
+        const token = res.value;
+        localStorage.setItem("token", token);
+        setStatus("success");
+        setMessage("Entrou!");
+      } else {
         setStatus("error");
-        setMessage(data.message ?? "Nao foi possivel realizar o cadastro");
+        setMessage(res.error ?? "Não foi possível fazer login");
         return;
       }
-
-      // TODO: conselho do gpt: "Em produção, prefira guardar o token em cookie HttpOnly, Secure e SameSite, em vez de localStorage; assim, o JavaScript da página não consegue ler o token."
-      localStorage.setItem("token", data.token);
-      setStatus("success");
-      setMessage("Entrou!");
 
       const destination = returnTo?.startsWith("/") && !returnTo.startsWith("//")
         ? returnTo
@@ -78,7 +90,7 @@ export default function LoginPage() {
     } catch (erro) {
       console.log(erro);
       setStatus("error");
-      setMessage("Nao foi possivel conectar ao servidor.");
+      setMessage("Não foi possível conectar ao servidor.");
     }
   };
 

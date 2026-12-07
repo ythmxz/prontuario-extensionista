@@ -38,7 +38,7 @@ export default function CadastroPage() {
 
     if (formData.password !== formData.confirmPassword) {
       setStatus("error");
-      toast.success("As senhas nao conferem.");
+      toast.warning("As senhas nao conferem.");
       return;
     }
 
@@ -50,14 +50,14 @@ export default function CadastroPage() {
       !formData.password
     ) {
       setStatus("error");
-      toast.success("Preencha todos os campos obrigatorios.");
+      toast.warning("Preencha todos os campos obrigatorios.");
       return;
     }
 
     setStatus("loading");
 
     try {
-      const res = await req(`${API_URL}/users`, "POST")
+      const res = await req(`${API_URL}/auth/info`, "POST")
         .json({
           name: formData.name.trim(),
           email: formData.email.trim(),
@@ -65,7 +65,7 @@ export default function CadastroPage() {
           phone: formData.phone.trim(),
           password: formData.password,
         })
-        .send<{}>();
+        .send<object>();
 
       if (res.ok) {
         setStatus("success");
@@ -75,13 +75,13 @@ export default function CadastroPage() {
       } else {
         setStatus("error");
         console.log(res.error);
-        toast.success("Nao foi possivel realizar o cadastro.");
+        toast.error("Nao foi possivel realizar o cadastro.");
         return;
       }
     } catch (erro) {
       console.log(erro);
       setStatus("error");
-      toast.success("Nao foi possivel conectar ao servidor.");
+      toast.error("Nao foi possivel conectar ao servidor.");
     }
   };
 

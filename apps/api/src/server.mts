@@ -2,7 +2,6 @@ import Fastify, { FastifyInstance } from "fastify";
 
 import cors from "@fastify/cors";
 import { authRoutes } from "./routes/auth.ts";
-import { usersRoutes } from "./routes/users.ts";
 import { departmentsRoutes } from "./routes/departments.ts";
 import { cursosRoutes } from "./routes/cursos.ts";
 import { colegiadosRoutes } from "./routes/colegiados.ts";
@@ -32,7 +31,6 @@ app.register(cors, {
 async function apiRoutes(instance: FastifyInstance) {
   instance.register(authRoutes);
   instance.register(cursosRoutes);
-  instance.register(usersRoutes);
   instance.register(departmentsRoutes);
   instance.register(colegiadosRoutes);
   instance.register(professoresRoutes);

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import styles from "@/app/dashboard/dashboard.module.css"; // TODO: não devia ser da dashboard. Mover para outro lugar...
-import { API_URL, getWithAuth, logOut } from "@/app/common";
+import { API_URL, getWithAuth, useLogOut } from "@/app/common";
 
 /**
  * Item na barra de navegação lateral.
@@ -47,7 +47,7 @@ export default function Sidebar() {
         setUserName(json.name);
         setUserType(json.tipo);
       } catch (error) {
-        console.log("TODO: handle error");
+        console.log(error);
       }
     }
 
@@ -64,7 +64,7 @@ export default function Sidebar() {
 
     // rotas experimentais / de teste
     { title: "HomeFidelis ❗", icon: (<Home size={18}/>), href: "/home" },
-    { title: "Sair da conta ❗", icon: (<Home size={18}/>), onClick: logOut },
+    { title: "Sair da conta ❗", icon: (<Home size={18}/>), onClick: useLogOut() },
   ];
 
   return (

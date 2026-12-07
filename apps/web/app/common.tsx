@@ -26,17 +26,19 @@ export const API_URL = getApiUrl();
 export async function isLoggedIn(): Promise<boolean> {
   if (!localStorage.getItem("token")) return false;
 
-  const resp = await req(`${API_URL}/auth/info`).send<{ ok: boolean }>();
+  const resp = await req(`${API_URL}/auth/info`).auth().send<{ ok: boolean }>();
   if (!resp.ok) return false;
 
   return true;
 }
 
-export function logOut(): void {
-  localStorage.setItem("token", "");
+export function useLogOut() {
   const router = useRouter();
-  router.replace(`/login`);
-  // TODO: por que que não tá funcionando? ...
+
+  return () => {
+    localStorage.removeItem("token");
+    router.replace("/login");
+  };
 }
 
 export function getWithAuth(url: string): Promise<Response> {
