@@ -1,46 +1,33 @@
 # Prontuário Extensionista - NJBV
 
-Sistema de prontuário eletrônico extensionista desenvolvido para integrar dados das ações extensionistas realizadas pelo NJBV.
+Sistema de prontuário eletrônico desenvolvido para integrar os dados das
+ações extensionistas realizadas pelo
+[Núcleo Jovem Bom de Vida -
+NJBV](https://mlab.uesc.br/jovembomdevida/jovembomdevida.html).
 
-Documentação disponível [na pasta docs](docs/).
+- [pnpm](https://pnpm.io/) como gerenciador de pacotes;
 
+- [Turborepo](https://turbo.build/repo) para integração de monorepo;
 
-## Stack
+- [Fastify](https://fastify.dev/) para o backend;
 
-| Camada                 | Tecnologia                                              |
-| ---------------------- | ------------------------------------------------------- |
-| Gerenciador de pacotes | [pnpm](https://pnpm.io/)                                |
-| Monorepo               | [Turborepo](https://turbo.build/repo)                   |
-| Backend                | [Fastify](https://fastify.dev/)                         |
-| ORM                    | [Prisma 7](https://www.prisma.io/)                      |
-| Banco de dados         | [PostgreSQL 17](https://www.postgresql.org/) via Docker |
-| Frontend               | [Next.js](https://nextjs.org/)                          |
-| Mobile                 | [Expo](https://expo.dev/) _(em breve)_                  |
+- [Prisma](https://www.prisma.io/) para ORM, com [PostgreSQL
+  17](https://www.postgresql.org/) rodando via Docker no fundo;
 
-## Estrutura
+- [Next.js](https://nextjs.org/) para o frontend;
 
-```
-prontuario-extensionista/
-├── apps/
-│   ├── api/          # Fastify + Prisma (Backend)
-│   └── web/          # Next.js (Frontend)
-│   └── mobile/       # Expo (Mobile, em breve)
-├── packages/
-│   └── tsconfig/     # Configurações TypeScript compartilhadas
-├── docker-compose.yml
-├── pnpm-workspace.yaml
-└── turbo.json
-```
-
----
+A documentação teórica do sistema está disponível [na pasta docs](docs/).
 
 ## Pré-requisitos
 
 ### Windows
 
 - [Node.js](https://nodejs.org/) >= 24.16.0 LTS
+
 - [pnpm](https://pnpm.io/installation) >= 9.x
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) com WSL2
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) com
+  WSL2
 
 **Instalar WSL2** (necessário para o Docker Desktop):
 
@@ -59,8 +46,11 @@ npm install -g pnpm
 ### Linux
 
 - [Node.js](https://nodejs.org/) >= 24.16.0 LTS
+
 - [pnpm](https://pnpm.io/installation) >= 9.x
-- [Docker Engine](https://docs.docker.com/engine/install/) + [Docker Compose](https://docs.docker.com/compose/install/)
+
+- [Docker Engine](https://docs.docker.com/engine/install/) + [Docker
+  Compose](https://docs.docker.com/compose/install/)
 
 **Instalar pnpm:**
 
@@ -68,141 +58,90 @@ npm install -g pnpm
 npm install -g pnpm
 ```
 
-**Instalar Docker Engine (Ubuntu/Debian):**
+**Instalar Docker Engine:**
+
+Para Ubuntu/Debian:
 
 ```bash
 curl -fsSL https://get.docker.com | sh
-sudo usermod -aG docker $USER
-# Faça logout e login para aplicar o grupo
 ```
 
----
+Em muitas distribuições também é possível instalar o pacote diretamente
+(ex.: `sudo pacman -S docker` no Arch Linux).
+
+Por último:
+```bash
+sudo usermod -aG docker $USER
+```
+
+E faça logout e login para aplicar o grupo.
 
 ## Configuração inicial
 
-### 1. Clonar o repositório
-
-```bash
-git clone https://github.com/ythmxz/prontuario-extensionista.git
-cd prontuario-extensionista
-```
-
-### 2. Instalar dependências
+**Instale as dependências**:
 
 ```bash
 pnpm install
 ```
 
-### 3. Configurar variáveis de ambiente
+**Configure as variáveis de ambiente** (se já não tiver feito isso antes):
 
 ```bash
 cp apps/api/.env.example apps/api/.env
 ```
 
-Abra `apps/api/.env` e ajuste.
+Abra `apps/api/.env` e ajuste. Consulte o arquivo do docker compose para
+saber qual o usuário, banco de dados, senha e porta para conexão com o
+DB.
 
-> **Windows:** Se você já tiver um PostgreSQL local instalado na porta padrão (`5432`), o Docker está configurado para usar a porta `5433` para evitar conflitos.
+TODO: dá para automatizar isso um pouco para a testagem, pelo menos.
 
-### 4. Subir o banco de dados
+**Inicie o banco de dados**:
 
 ```bash
+# iniciar o banco de dados
 docker compose up -d
-```
 
-Verifique se o container está saudável:
-
-```bash
+# verificar se ele está saudável (STATUS deve mostrar "healthy")
 docker compose ps
-# STATUS deve mostrar "healthy"
 ```
 
-### 5. Aplicar as migrations
+**Aplique as migrações e gere o client Prisma**:
+
+Isso deve ser feito inicialmente, e toda vez que o banco de dados for
+inicializado.
 
 ```bash
 pnpm --filter api exec prisma migrate dev
-```
-
-### 6. Gerar o Prisma Client
-
-```bash
 pnpm --filter api exec prisma generate
 ```
 
----
+## Desenvolvimento e testagem
 
-## Desenvolvimento
-
-### Rodar todos os apps
+**Para rodar**:
 
 ```bash
+# rodar apenas o backend ("api")
+pnpm --filter api dev
+
+# rodar apenas o frontend ("web")
+pnpm --filter web dev
+
+# rodar todos
 pnpm dev
 ```
 
-### Rodar apenas o backend
+**Comandos de gerenciamento geral**:
 
 ```bash
-pnpm --filter api dev
+# abrir o Prisma Studio (interface visual do banco)
+pnpm --filter api exec prisma studio
+
+docker compose up -d # iniciar o banco
+docker compose down # parar o banco
+docker compose down -v # parar o banco e apagar TODOS os dados (até as tabelas)
+docker compose logs postgres # ver os logs do banco
+
+# caso algo pareça desatualizado (problemas de cache do Turborepo)
+pnpm build --force
 ```
-
-O servidor estará disponível em `http://localhost:3333`.
-
-### Rodar apenas o frontend
-
-```bash
-pnpm --filter web dev
-```
-
----
-
-## Banco de dados
-
-### Comandos úteis
-
-```bash
-# Criar uma nova migration após alterar o schema
-pnpm --filter @prontuario-extensionista/api exec prisma migrate dev --name nome_da_migration
-
-# Abrir o Prisma Studio (interface visual do banco)
-pnpm --filter @prontuario-extensionista/api exec prisma studio
-
-# Gerar o client após alterações no schema
-pnpm --filter @prontuario-extensionista/api exec prisma generate
-```
-
-### Gerenciar o container Docker
-
-```bash
-# Subir o banco
-docker compose up -d
-
-# Parar o banco (dados preservados)
-docker compose down
-
-# Parar o banco e apagar todos os dados
-docker compose down -v
-
-# Ver logs do container
-docker compose logs postgres
-```
-
-> **Atenção:** `docker compose down -v` apaga todos os dados do banco. Após rodar esse comando, execute `prisma migrate dev` novamente para recriar as tabelas.
-
----
-
-## Build
-
-```bash
-# Build de todos os apps
-pnpm build
-
-# Build apenas do backend
-pnpm --filter @prontuario-extensionista/api build
-```
-
----
-
-## Notas importantes
-
-- O arquivo `.env` **não é versionado**. Use `.env.example` como referência.
-- Ao atualizar o `schema.prisma`, sempre rode `prisma migrate dev` seguido de `prisma generate`.
-- O Turborepo faz cache dos builds — se algo parecer desatualizado, rode `pnpm build --force`.
