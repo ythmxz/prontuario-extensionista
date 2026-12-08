@@ -8,31 +8,39 @@ import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 
-type Pessoa = {
-  id: number;
-  nome: string;
-  cpf?: string | null;
+type Usuario = {
+  id: string;
+  email: string;
+  tipo: string;
 };
 
-type Departamento = {
+type Acao = {
   id: number;
-  nome: string;
+  titulo: string;
+  status: string;
+};
+
+type TipoRelacionamento = "coordenador" | "autor" | "membro";
+
+const ENDPOINT_POR_RELACIONAMENTO: Record<TipoRelacionamento, string> = {
+  coordenador: "/coordenadores-acao",
+  autor: "/autores-acao",
+  membro: "/membros-acao",
 };
 
 export default function NovoMembroPage() {
   const router = useRouter();
 
-  const [pessoas, setPessoas] = useState<Pessoa[]>([]);
-  const [departamentos, setDepartamentos] = useState<Departamento[]>([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [acoes, setAcoes] = useState<Acao[]>([]);
 
-  const [pessoaId, setPessoaId] = useState("");
-  const [departamentoId, setDepartamentoId] = useState("");
-  const [matricula, setMatricula] = useState("");
-  const [vinculo, setVinculo] = useState("");
+  const [userId, setUserId] = useState("");
+  const [acaoId, setAcaoId] = useState("");
+  const [relacionamento, setRelacionamento] =
+    useState<TipoRelacionamento>("membro");
 
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
@@ -44,22 +52,22 @@ export default function NovoMembroPage() {
         setCarregando(true);
         setErro("");
 
-        const [pessoasResponse, departamentosResponse] = await Promise.all([
-          fetch(`${API_URL}/pessoas`),
-          fetch(`${API_URL}/departments`),
+        const [usuariosResponse, acoesResponse] = await Promise.all([
+          fetch(`${API_URL}/users`, { cache: "no-store" }),
+          fetch(`${API_URL}/acoes-extensionistas`, { cache: "no-store" }),
         ]);
 
-        if (!pessoasResponse.ok || !departamentosResponse.ok) {
+        if (!usuariosResponse.ok || !acoesResponse.ok) {
           throw new Error("Não foi possível carregar os dados necessários.");
         }
 
-        const [pessoasData, departamentosData] = await Promise.all([
-          pessoasResponse.json(),
-          departamentosResponse.json(),
+        const [usuariosData, acoesData] = await Promise.all([
+          usuariosResponse.json(),
+          acoesResponse.json(),
         ]);
 
-        setPessoas(pessoasData);
-        setDepartamentos(departamentosData);
+        setUsuarios(Array.isArray(usuariosData) ? usuariosData : []);
+        setAcoes(Array.isArray(acoesData) ? acoesData : []);
       } catch (error) {
         setErro(
           error instanceof Error
@@ -78,29 +86,35 @@ export default function NovoMembroPage() {
     event.preventDefault();
     setErro("");
 
-    if (!pessoaId) {
-      setErro("Selecione uma pessoa.");
+    if (!userId) {
+      setErro("Selecione um usuário.");
+      return;
+    }
+
+    if (!acaoId) {
+      setErro("Selecione uma ação extensionista.");
       return;
     }
 
     try {
       setSalvando(true);
 
-      const response = await fetch(`${API_URL}/membros-equipe`, {
+      const endpoint = ENDPOINT_POR_RELACIONAMENTO[relacionamento];
+      const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          pessoaId: Number(pessoaId),
-          departamentoId: departamentoId ? Number(departamentoId) : undefined,
-          matricula: matricula.trim() || undefined,
-          vinculo: vinculo.trim() || undefined,
+          userId,
+          acaoId: Number(acaoId),
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data?.message || "Não foi possível cadastrar o membro.");
+        throw new Error(
+          data?.message || "Não foi possível cadastrar o vínculo."
+        );
       }
 
       router.push("/membros");
@@ -108,7 +122,7 @@ export default function NovoMembroPage() {
       setErro(
         error instanceof Error
           ? error.message
-          : "Erro ao cadastrar o membro."
+          : "Erro ao cadastrar o vínculo."
       );
     } finally {
       setSalvando(false);
@@ -118,8 +132,8 @@ export default function NovoMembroPage() {
   return (
     <AppShell>
       <PageHeader
-        title="Novo Membro"
-        description="Cadastre uma pessoa como membro da equipe."
+        title="Novo Vínculo na Ação"
+        description="Vincule um usuário como coordenador, autor ou membro de uma ação extensionista."
         backHref="/membros"
         backLabel="Voltar para membros"
       />
@@ -141,40 +155,17 @@ export default function NovoMembroPage() {
           <CardContent>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="pessoaId">Pessoa *</Label>
+                <Label htmlFor="userId">Usuário *</Label>
                 <Select
-                  id="pessoaId"
-                  value={pessoaId}
-                  onChange={(event) => setPessoaId(event.target.value)}
+                  id="userId"
+                  value={userId}
+                  onChange={(event) => setUserId(event.target.value)}
                   required
                 >
-                  <option value="">Selecione uma pessoa</option>
-                  {pessoas.map((pessoa) => (
-                    <option key={pessoa.id} value={pessoa.id}>
-                      {pessoa.nome}
-                      {pessoa.cpf ? ` — CPF: ${pessoa.cpf}` : ""}
-                    </option>
-                  ))}
-                </Select>
-                <Link
-                  href="/pessoas/novo?retorno=/membros/novo"
-                  className="text-xs font-semibold text-primary hover:underline"
-                >
-                  + Cadastrar nova pessoa
-                </Link>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="departamentoId">Departamento</Label>
-                <Select
-                  id="departamentoId"
-                  value={departamentoId}
-                  onChange={(event) => setDepartamentoId(event.target.value)}
-                >
-                  <option value="">Nenhum departamento</option>
-                  {departamentos.map((departamento) => (
-                    <option key={departamento.id} value={departamento.id}>
-                      {departamento.nome}
+                  <option value="">Selecione um usuário</option>
+                  {usuarios.map((usuario) => (
+                    <option key={usuario.id} value={usuario.id}>
+                      {usuario.email} ({usuario.tipo})
                     </option>
                   ))}
                 </Select>
@@ -182,25 +173,38 @@ export default function NovoMembroPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="matricula">Matrícula</Label>
-                  <Input
-                    id="matricula"
-                    type="text"
-                    value={matricula}
-                    onChange={(event) => setMatricula(event.target.value)}
-                    placeholder="Matrícula"
-                  />
+                  <Label htmlFor="acaoId">Ação extensionista *</Label>
+                  <Select
+                    id="acaoId"
+                    value={acaoId}
+                    onChange={(event) => setAcaoId(event.target.value)}
+                    required
+                  >
+                    <option value="">Selecione uma ação</option>
+                    {acoes.map((acao) => (
+                      <option key={acao.id} value={acao.id}>
+                        {acao.titulo}
+                      </option>
+                    ))}
+                  </Select>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="vinculo">Vínculo</Label>
-                  <Input
-                    id="vinculo"
-                    type="text"
-                    value={vinculo}
-                    onChange={(event) => setVinculo(event.target.value)}
-                    placeholder="Ex.: Bolsista, voluntário, servidor..."
-                  />
+                  <Label htmlFor="relacionamento">Papel na ação *</Label>
+                  <Select
+                    id="relacionamento"
+                    value={relacionamento}
+                    onChange={(event) =>
+                      setRelacionamento(
+                        event.target.value as TipoRelacionamento
+                      )
+                    }
+                    required
+                  >
+                    <option value="coordenador">Coordenador da ação</option>
+                    <option value="autor">Autor da ação</option>
+                    <option value="membro">Membro da ação</option>
+                  </Select>
                 </div>
               </div>
 
@@ -209,7 +213,7 @@ export default function NovoMembroPage() {
                   <Link href="/membros">Cancelar</Link>
                 </Button>
                 <Button type="submit" disabled={salvando}>
-                  {salvando ? "Salvando..." : "Cadastrar membro"}
+                  {salvando ? "Salvando..." : "Salvar vínculo"}
                 </Button>
               </div>
             </form>

@@ -13,7 +13,6 @@ import { locaisAcaoRoutes } from "./routes/locaisAcao.ts";
 import { alunosRoutes } from "./routes/alunos.ts";
 import { pessoasRoutes } from "./routes/pessoas.ts";
 import { pacientesRoutes } from "./routes/pacientes.ts";
-import { membrosEquipeRoutes } from "./routes/membrosEquipe.ts";
 import { acoesExtensionistasRoutes } from "./routes/acoesExtensionistas.ts";
 import { documentosAcaoRoutes } from "./routes/documentosAcao.ts";
 import { associacoesAcaoRoutes } from "./routes/associacoesAcao.ts";
@@ -41,7 +40,6 @@ async function apiRoutes(instance: FastifyInstance) {
   instance.register(alunosRoutes);
   instance.register(pessoasRoutes);
   instance.register(pacientesRoutes);
-  instance.register(membrosEquipeRoutes);
   instance.register(acoesExtensionistasRoutes);
   instance.register(documentosAcaoRoutes);
   instance.register(associacoesAcaoRoutes);

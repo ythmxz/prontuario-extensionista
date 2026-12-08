@@ -189,5 +189,11 @@ export async function authRoutes(app: FastifyInstance) {
     return reply.status(200).send(user);
   });
 
+  app.get("/users", async () => {
+    return await prisma.user.findMany({
+      select: safeUserSelect,
+      orderBy: { email: "asc" },
+    });
+  });
 
 }

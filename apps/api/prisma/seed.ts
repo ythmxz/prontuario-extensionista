@@ -10,24 +10,28 @@ async function main() {
 
   const passwordHash = await bcrypt.hash("123456", 10);
 
-  await prisma.user.createMany({
-    data: [
-      {
-        email: "admin@njbv.uesc.br",
-        tipo: "GERENTE",
-        passwordHash,
-      },
-      {
-        email: "coordenacao@njbv.uesc.br",
-        tipo: "PROFESSOR",
-        passwordHash,
-      },
-      {
-        email: "secretaria@njbv.uesc.br",
-        tipo: "MONITOR",
-        passwordHash,
-      },
-    ],
+  const userAdmin = await prisma.user.create({
+    data: {
+      email: "admin@njbv.uesc.br",
+      tipo: "GERENTE",
+      passwordHash,
+    },
+  });
+
+  const userCoordenacao = await prisma.user.create({
+    data: {
+      email: "coordenacao@njbv.uesc.br",
+      tipo: "PROFESSOR",
+      passwordHash,
+    },
+  });
+
+  const userMonitor = await prisma.user.create({
+    data: {
+      email: "secretaria@njbv.uesc.br",
+      tipo: "MONITOR",
+      passwordHash,
+    },
   });
 
   // =========================================================
@@ -690,101 +694,32 @@ async function main() {
   });
 
   // =========================================================
-  // MEMBROS DA EQUIPE
-  //
-  // Os membros 1, 2 e 3 possuem vínculos.
-  // O membro 4 fica sem vínculo para teste.
+  // COORDENADORES, AUTORES E MEMBROS DAS AÇÕES
   // =========================================================
 
-  const membro1 = await prisma.membroEquipe.create({
-    data: {
-      pessoaId: pessoa7.id,
-      departamentoId: departamentoDEC.id,
-      matricula: "202610001",
-      vinculo: "Bolsista de extensão",
-    },
+  await prisma.coordenadorAcao.createMany({
+    data: [
+      { userId: userCoordenacao.id, acaoId: acao1.id },
+      { userId: userAdmin.id, acaoId: acao1.id },
+      { userId: userCoordenacao.id, acaoId: acao2.id },
+    ],
   });
 
-  const membro2 = await prisma.membroEquipe.create({
-    data: {
-      pessoaId: pessoa8.id,
-      departamentoId: departamentoDCSAU.id,
-      matricula: "PROF004",
-      vinculo: "Professor colaborador",
-    },
+  await prisma.autorAcao.createMany({
+    data: [
+      { userId: userCoordenacao.id, acaoId: acao1.id },
+      { userId: userAdmin.id, acaoId: acao3.id },
+      { userId: userCoordenacao.id, acaoId: acao4.id },
+    ],
   });
 
-  const membro3 = await prisma.membroEquipe.create({
-    data: {
-      pessoaId: pessoa10.id,
-      departamentoId: departamentoDFCH.id,
-      matricula: null,
-      vinculo: "Voluntária",
-    },
-  });
-
-  const membro4 = await prisma.membroEquipe.create({
-    data: {
-      pessoaId: pessoa14.id,
-      departamentoId: departamentoDEC.id,
-      matricula: "TEC001",
-      vinculo: "Técnica administrativa",
-    },
-  });
-
-  // =========================================================
-  // VÍNCULOS DOS MEMBROS ÀS AÇÕES
-  // =========================================================
-
-  await prisma.equipeAcao.create({
-    data: {
-      membroId: membro1.id,
-      acaoId: acao1.id,
-      papel: "Bolsista",
-      dataEntrada: new Date("2026-03-01"),
-      horasDedicadas: 20,
-    },
-  });
-
-  await prisma.equipeAcao.create({
-    data: {
-      membroId: membro1.id,
-      acaoId: acao4.id,
-      papel: "Apoio Técnico",
-      dataEntrada: new Date("2026-05-10"),
-      horasDedicadas: 18,
-    },
-  });
-
-  await prisma.equipeAcao.create({
-    data: {
-      membroId: membro2.id,
-      acaoId: acao1.id,
-      papel: "Coordenadora",
-      dataEntrada: new Date("2026-03-01"),
-      horasDedicadas: 40,
-    },
-  });
-
-  await prisma.equipeAcao.create({
-    data: {
-      membroId: membro3.id,
-      acaoId: acao2.id,
-      papel: "Voluntária",
-      dataEntrada: new Date("2026-04-01"),
-      horasDedicadas: 15,
-    },
-  });
-
-  await prisma.equipeAcao.create({
-    data: {
-      membroId: membro3.id,
-      acaoId: acao3.id,
-      papel: "Facilitadora",
-      dataEntrada: new Date("2026-02-01"),
-      dataSaida: new Date("2026-06-30"),
-      horasDedicadas: 12,
-    },
+  await prisma.membroAcao.createMany({
+    data: [
+      { userId: userMonitor.id, acaoId: acao1.id },
+      { userId: userMonitor.id, acaoId: acao2.id },
+      { userId: userMonitor.id, acaoId: acao4.id },
+      { userId: userAdmin.id, acaoId: acao2.id },
+    ],
   });
 
   // =========================================================
@@ -959,7 +894,7 @@ async function main() {
     data: {
       prontuarioId: prontuario1.id,
       acaoId: acao1.id,
-      profissionalId: membro2.id,
+      profissionalId: pessoa8.id,
       dataAtendimento:
         new Date("2026-05-10T08:00:00"),
       tipoAtendimento: "ACOMPANHAMENTO",
@@ -976,7 +911,7 @@ async function main() {
     data: {
       prontuarioId: prontuario2.id,
       acaoId: acao2.id,
-      profissionalId: membro2.id,
+      profissionalId: pessoa8.id,
       dataAtendimento:
         new Date("2026-05-20T10:00:00"),
       tipoAtendimento: "ORIENTACAO",
@@ -992,7 +927,7 @@ async function main() {
     data: {
       prontuarioId: prontuario3.id,
       acaoId: acao4.id,
-      profissionalId: membro1.id,
+      profissionalId: pessoa7.id,
       dataAtendimento:
         new Date("2026-06-05T14:00:00"),
       tipoAtendimento: "TRIAGEM",
@@ -1090,8 +1025,9 @@ async function main() {
   console.log("- 4 locais");
   console.log("- 5 ações extensionistas");
   console.log("- 4 pacientes");
-  console.log("- 4 membros de equipe");
-  console.log("- 5 vínculos equipe/ação");
+  console.log("- 3 vínculos coordenador/ação");
+  console.log("- 3 vínculos autor/ação");
+  console.log("- 4 vínculos membro/ação");
   console.log("- 6 participações");
   console.log("- 5 documentos");
   console.log("- 3 prontuários");

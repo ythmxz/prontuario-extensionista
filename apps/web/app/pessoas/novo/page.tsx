@@ -15,7 +15,7 @@ import { Select } from "@/components/ui/select";
 function NovaPessoaForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const retorno = searchParams.get("retorno") || "/membros/novo";
+  const retorno = searchParams.get("retorno") || "/pacientes";
 
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
@@ -80,7 +80,7 @@ function NovaPessoaForm() {
     <AppShell>
       <PageHeader
         title="Nova Pessoa"
-        description="Cadastre uma pessoa para vinculá-la depois como membro da equipe ou paciente."
+        description="Cadastre uma pessoa para utilizá-la em atendimentos ou vinculá-la como paciente."
         backHref={retorno}
         backLabel="Voltar"
       />

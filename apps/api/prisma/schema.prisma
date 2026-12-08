@@ -79,7 +79,6 @@ model Departamento {
   sigla String @db.VarChar(20)
   colegiados Colegiado[]
   nucleos Nucleo[]
-  membrosEquipe MembroEquipe[]
   professores Professor[]
 
   @@map("departamento")
@@ -209,7 +208,9 @@ model AcaoExtensionista {
   local LocalAcao @relation(fields: [localId], references: [id])
 
   documentos DocumentoAcao[]
-  equipe EquipeAcao[]
+  coordenadores CoordenadorAcao[]
+  autores AutorAcao[]
+  membros MembroAcao[]
   participacoes ParticipacaoAcao[]
   atendimentos Atendimento[]
 
@@ -242,9 +243,9 @@ model Pessoa {
   municipio String? @db.VarChar(100)
   uf String? @db.Char(2)
   paciente Paciente?
-  membroEquipe MembroEquipe?
   aluno Aluno?
   professor Professor?
+  atendimentos Atendimento[]
 
   @@map("pessoa")
 }
@@ -256,6 +257,10 @@ model User {
   passwordHash String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  coordenacoes CoordenadorAcao[]
+  autorias AutorAcao[]
+  membroAcoes MembroAcao[]
 }
 
 // Paciente beneficiado pela ação extensionista
@@ -274,35 +279,40 @@ model Paciente {
   @@map("paciente")
 }
 
-model MembroEquipe {
+model CoordenadorAcao {
   id Int @id @default(autoincrement())
-  pessoaId Int @unique
-  departamentoId Int?
-
-  matricula String? @db.VarChar(30)
-  vinculo String? @db.VarChar(80)
-  pessoa Pessoa @relation(fields: [pessoaId], references: [id])
-  departamento Departamento? @relation(fields: [departamentoId], references: [id])
-  equipeAcoes EquipeAcao[]
-  atendimentos Atendimento[]
-
-  @@map("membro_equipe")
-}
-
-model EquipeAcao {
-  id Int @id @default(autoincrement())
-  membroId Int
+  userId String
   acaoId Int
 
-  papel String @db.VarChar(80)
-  dataEntrada DateTime @db.Date
-  dataSaida DateTime? @db.Date
-  horasDedicadas Decimal? @db.Decimal(6, 1)
-  membro MembroEquipe @relation(fields: [membroId], references: [id])
+  user User @relation(fields: [userId], references: [id])
   acao AcaoExtensionista @relation(fields: [acaoId], references: [id])
 
-  @@unique([membroId, acaoId])
-  @@map("equipe_acao")
+  @@unique([userId, acaoId])
+  @@map("coordenador_acao")
+}
+
+model AutorAcao {
+  id Int @id @default(autoincrement())
+  userId String
+  acaoId Int
+
+  user User @relation(fields: [userId], references: [id])
+  acao AcaoExtensionista @relation(fields: [acaoId], references: [id])
+
+  @@unique([userId, acaoId])
+  @@map("autor_acao")
+}
+
+model MembroAcao {
+  id Int @id @default(autoincrement())
+  userId String
+  acaoId Int
+
+  user User @relation(fields: [userId], references: [id])
+  acao AcaoExtensionista @relation(fields: [acaoId], references: [id])
+
+  @@unique([userId, acaoId])
+  @@map("membro_acao")
 }
 
 // Participação de um paciente em uma ação.
@@ -352,7 +362,7 @@ model Atendimento {
   updatedAt DateTime @updatedAt
   prontuario Prontuario @relation(fields: [prontuarioId], references: [id])
   acao AcaoExtensionista @relation(fields: [acaoId], references: [id])
-  profissional MembroEquipe @relation(fields: [profissionalId], references: [id])
+  profissional Pessoa @relation(fields: [profissionalId], references: [id])
   avaliacaoFisica AvaliacaoFisica?
   prescricoes Prescricao[]
 

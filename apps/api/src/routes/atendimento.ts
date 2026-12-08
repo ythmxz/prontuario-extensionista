@@ -34,20 +34,15 @@ function inteiro(valor: unknown) {
 }
 
 export async function atendimentosRoutes(app: FastifyInstance) {
-  // Profissionais (membros da equipe) com nome, para o formulário
+  // Profissionais (pessoas) com nome, para o formulário
   app.get("/atendimentos/profissionais", async () => {
-    const membros = await prisma.membroEquipe.findMany({
+    return await prisma.pessoa.findMany({
       select: {
         id: true,
-        pessoa: { select: { nome: true } },
+        nome: true,
       },
-      orderBy: { id: "asc" },
+      orderBy: { nome: "asc" },
     });
-
-    return membros.map((membro) => ({
-      id: membro.id,
-      nome: membro.pessoa.nome,
-    }));
   });
 
   app.get("/atendimentos", async () => {
@@ -125,7 +120,7 @@ export async function atendimentosRoutes(app: FastifyInstance) {
     const [paciente, acao, profissional] = await Promise.all([
       prisma.paciente.findUnique({ where: { id: pacienteId } }),
       prisma.acaoExtensionista.findUnique({ where: { id: acaoId } }),
-      prisma.membroEquipe.findUnique({ where: { id: profissionalId } }),
+      prisma.pessoa.findUnique({ where: { id: profissionalId } }),
     ]);
 
     if (!paciente) {

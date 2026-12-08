@@ -10,22 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-type Membro = {
-  id: number;
-  matricula?: string | null;
-  vinculo?: string | null;
-  pessoaId: number;
-  departamentoId?: number | null;
-};
-
-type Pessoa = {
-  id: number;
-  nome: string;
-};
-
-type Departamento = {
-  id: number;
-  nome: string;
+type Usuario = {
+  id: string;
+  email: string;
+  tipo: string;
 };
 
 type Acao = {
@@ -34,22 +22,33 @@ type Acao = {
   status: string;
 };
 
-type EquipeAcao = {
+type VinculoAcao = {
   id: number;
-  membroId: number;
+  userId: string;
   acaoId: number;
-  papel: string;
-  dataEntrada: string;
-  dataSaida?: string | null;
-  horasDedicadas?: number | null;
 };
 
+function formatarStatus(status?: string) {
+  switch (status) {
+    case "PLANEJADA":
+      return "Planejada";
+    case "EM_ANDAMENTO":
+      return "Em andamento";
+    case "CONCLUIDA":
+      return "Concluída";
+    case "CANCELADA":
+      return "Cancelada";
+    default:
+      return status || "Não informado";
+  }
+}
+
 export default function EquipePage() {
-  const [membros, setMembros] = useState<Membro[]>([]);
-  const [pessoas, setPessoas] = useState<Pessoa[]>([]);
-  const [departamentos, setDepartamentos] = useState<Departamento[]>([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [acoes, setAcoes] = useState<Acao[]>([]);
-  const [vinculos, setVinculos] = useState<EquipeAcao[]>([]);
+  const [coordenadores, setCoordenadores] = useState<VinculoAcao[]>([]);
+  const [autores, setAutores] = useState<VinculoAcao[]>([]);
+  const [membros, setMembros] = useState<VinculoAcao[]>([]);
 
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -61,48 +60,50 @@ export default function EquipePage() {
         setErro("");
 
         const [
-          membrosResponse,
-          pessoasResponse,
-          departamentosResponse,
+          usuariosResponse,
           acoesResponse,
-          vinculosResponse,
+          coordenadoresResponse,
+          autoresResponse,
+          membrosResponse,
         ] = await Promise.all([
-          fetch(`${API_URL}/membros-equipe`),
-          fetch(`${API_URL}/pessoas`),
-          fetch(`${API_URL}/departments`),
-          fetch(`${API_URL}/acoes-extensionistas`),
-          fetch(`${API_URL}/equipe-acoes`),
+          fetch(`${API_URL}/users`, { cache: "no-store" }),
+          fetch(`${API_URL}/acoes-extensionistas`, { cache: "no-store" }),
+          fetch(`${API_URL}/coordenadores-acao`, { cache: "no-store" }),
+          fetch(`${API_URL}/autores-acao`, { cache: "no-store" }),
+          fetch(`${API_URL}/membros-acao`, { cache: "no-store" }),
         ]);
 
         if (
-          !membrosResponse.ok ||
-          !pessoasResponse.ok ||
-          !departamentosResponse.ok ||
+          !usuariosResponse.ok ||
           !acoesResponse.ok ||
-          !vinculosResponse.ok
+          !coordenadoresResponse.ok ||
+          !autoresResponse.ok ||
+          !membrosResponse.ok
         ) {
           throw new Error("Não foi possível carregar os dados da equipe.");
         }
 
         const [
-          membrosData,
-          pessoasData,
-          departamentosData,
+          usuariosData,
           acoesData,
-          vinculosData,
+          coordenadoresData,
+          autoresData,
+          membrosData,
         ] = await Promise.all([
-          membrosResponse.json(),
-          pessoasResponse.json(),
-          departamentosResponse.json(),
+          usuariosResponse.json(),
           acoesResponse.json(),
-          vinculosResponse.json(),
+          coordenadoresResponse.json(),
+          autoresResponse.json(),
+          membrosResponse.json(),
         ]);
 
-        setMembros(membrosData);
-        setPessoas(pessoasData);
-        setDepartamentos(departamentosData);
-        setAcoes(acoesData);
-        setVinculos(vinculosData);
+        setUsuarios(Array.isArray(usuariosData) ? usuariosData : []);
+        setAcoes(Array.isArray(acoesData) ? acoesData : []);
+        setCoordenadores(
+          Array.isArray(coordenadoresData) ? coordenadoresData : []
+        );
+        setAutores(Array.isArray(autoresData) ? autoresData : []);
+        setMembros(Array.isArray(membrosData) ? membrosData : []);
       } catch (error) {
         setErro(
           error instanceof Error
@@ -117,42 +118,53 @@ export default function EquipePage() {
     carregarDados();
   }, []);
 
-  const pessoaPorId = useMemo(
-    () => new Map(pessoas.map((pessoa) => [pessoa.id, pessoa])),
-    [pessoas]
+  const usuarioPorId = useMemo(
+    () => new Map(usuarios.map((usuario) => [usuario.id, usuario])),
+    [usuarios]
   );
 
-  const departamentoPorId = useMemo(
-    () =>
-      new Map(departamentos.map((departamento) => [departamento.id, departamento])),
-    [departamentos]
-  );
+  const totalVinculos = coordenadores.length + autores.length + membros.length;
 
-  const acaoPorId = useMemo(
-    () => new Map(acoes.map((acao) => [acao.id, acao])),
-    [acoes]
-  );
-
-  const vinculosPorMembro = useMemo(() => {
-    const mapa = new Map<number, EquipeAcao[]>();
-    for (const vinculo of vinculos) {
-      const atuais = mapa.get(vinculo.membroId) || [];
-      atuais.push(vinculo);
-      mapa.set(vinculo.membroId, atuais);
-    }
-    return mapa;
-  }, [vinculos]);
+  function renderListaUsuarios(
+    titulo: string,
+    lista: VinculoAcao[],
+    badgeVariant: "default" | "secondary" | "outline"
+  ) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {titulo} ({lista.length})
+        </p>
+        {lista.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhum vinculado.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {lista.map((vinculo) => {
+              const usuario = usuarioPorId.get(vinculo.userId);
+              return (
+                <Badge key={vinculo.id} variant={badgeVariant}>
+                  {usuario
+                    ? `${usuario.email} (${usuario.tipo})`
+                    : `Usuário #${vinculo.userId}`}
+                </Badge>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <AppShell>
       <PageHeader
         title="Equipe"
-        description="Visualização dos membros da equipe e das ações extensionistas às quais estão vinculados."
+        description="Visualização de coordenadores, autores e membros vinculados a cada ação extensionista."
         action={
           <Button asChild>
             <Link href="/membros/novo">
               <Plus className="size-4" />
-              Cadastrar membro
+              Vincular usuário
             </Link>
           </Button>
         }
@@ -176,8 +188,8 @@ export default function EquipePage() {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 app-section-gap">
             <StatCard
-              title="Membros"
-              value={membros.length}
+              title="Usuários"
+              value={usuarios.length}
               icon={<Users className="size-5" />}
             />
             <StatCard
@@ -187,94 +199,64 @@ export default function EquipePage() {
             />
             <StatCard
               title="Vínculos"
-              value={vinculos.length}
+              value={totalVinculos}
               icon={<Link2 className="size-5" />}
             />
           </div>
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold text-foreground sm:text-xl">
-              Membros da equipe
+              Equipes por ação extensionista
             </h2>
 
-            {membros.length === 0 ? (
+            {acoes.length === 0 ? (
               <Card>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Nenhum membro cadastrado.
+                    Nenhuma ação extensionista cadastrada.
                   </p>
                 </CardContent>
               </Card>
             ) : (
               <div className="grid app-section-gap">
-                {membros.map((membro) => {
-                  const pessoa = pessoaPorId.get(membro.pessoaId);
-                  const departamento = membro.departamentoId
-                    ? departamentoPorId.get(membro.departamentoId)
-                    : undefined;
-                  const membrosVinculos =
-                    vinculosPorMembro.get(membro.id) || [];
+                {acoes.map((acao) => {
+                  const coordAcao = coordenadores.filter(
+                    (item) => item.acaoId === acao.id
+                  );
+                  const autoresAcao = autores.filter(
+                    (item) => item.acaoId === acao.id
+                  );
+                  const membrosAcao = membros.filter(
+                    (item) => item.acaoId === acao.id
+                  );
 
                   return (
-                    <Card key={membro.id}>
-                      <CardContent className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                        <div className="flex flex-col gap-1">
+                    <Card key={acao.id}>
+                      <CardContent className="flex flex-col gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="text-base font-semibold text-foreground">
-                            {pessoa?.nome || `Pessoa #${membro.pessoaId}`}
+                            {acao.titulo}
                           </h3>
-                          {membro.matricula && (
-                            <p className="text-sm text-muted-foreground">
-                              Matrícula: {membro.matricula}
-                            </p>
-                          )}
-                          {membro.vinculo && (
-                            <p className="text-sm text-muted-foreground">
-                              Vínculo: {membro.vinculo}
-                            </p>
-                          )}
-                          {departamento && (
-                            <p className="text-sm text-muted-foreground">
-                              Departamento: {departamento.nome}
-                            </p>
-                          )}
+                          <Badge variant="default">
+                            {formatarStatus(acao.status)}
+                          </Badge>
                         </div>
 
-                        <div className="flex flex-col gap-2">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                            Ações vinculadas
-                          </p>
-
-                          {membrosVinculos.length === 0 ? (
-                            <p className="text-sm text-destructive">
-                              Não vinculado a nenhuma ação.
-                            </p>
-                          ) : (
-                            <div className="flex flex-col gap-2">
-                              {membrosVinculos.map((vinculo) => {
-                                const acao = acaoPorId.get(vinculo.acaoId);
-                                return (
-                                  <div
-                                    key={vinculo.id}
-                                    className="rounded-xl border border-border bg-muted/40 p-3"
-                                  >
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                      <p className="text-sm font-semibold text-foreground">
-                                        {acao?.titulo ||
-                                          `Ação #${vinculo.acaoId}`}
-                                      </p>
-                                      {acao && (
-                                        <Badge variant="default">
-                                          {acao.status}
-                                        </Badge>
-                                      )}
-                                    </div>
-                                    <p className="mt-1 text-xs text-muted-foreground">
-                                      Papel: {vinculo.papel}
-                                    </p>
-                                  </div>
-                                );
-                              })}
-                            </div>
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                          {renderListaUsuarios(
+                            "Coordenadores",
+                            coordAcao,
+                            "default"
+                          )}
+                          {renderListaUsuarios(
+                            "Autores",
+                            autoresAcao,
+                            "secondary"
+                          )}
+                          {renderListaUsuarios(
+                            "Membros",
+                            membrosAcao,
+                            "outline"
                           )}
                         </div>
                       </CardContent>
@@ -287,7 +269,7 @@ export default function EquipePage() {
 
           <div>
             <Button asChild variant="link" className="px-0">
-              <Link href="/membros">← Gerenciar membros e vínculos</Link>
+              <Link href="/membros">← Gerenciar vínculos de usuários</Link>
             </Button>
           </div>
         </>

@@ -8,59 +8,46 @@ import {
   type FormEvent,
 } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { API_URL } from "@/app/common";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
-type Pessoa = {
-  id: number;
-  nome: string;
-  cpf: string;
-};
-
-type Departamento = {
-  id: number;
-  nome: string;
-  sigla: string;
-};
-
-type Membro = {
-  id: number;
-  pessoaId: number;
-  departamentoId?: number | null;
-  matricula?: string | null;
-  vinculo?: string | null;
+type Usuario = {
+  id: string;
+  email: string;
+  tipo: string;
 };
 
 type Acao = {
   id: number;
   titulo: string;
   status: string;
-  dataInicio?: string;
-  dataFim?: string | null;
 };
 
-type EquipeAcao = {
+type VinculoAcao = {
   id: number;
-  membroId: number;
+  userId: string;
   acaoId: number;
-  papel: string;
-  dataEntrada: string;
-  dataSaida?: string | null;
-  horasDedicadas?: number | string | null;
 };
 
-function formatarData(data?: string | null) {
-  if (!data) return "Não informada";
-  const valor = new Date(data);
-  if (Number.isNaN(valor.getTime())) return data;
-  return valor.toLocaleDateString("pt-BR");
-}
+type TipoRelacionamento = "coordenador" | "autor" | "membro";
+
+const ENDPOINT_POR_RELACIONAMENTO: Record<TipoRelacionamento, string> = {
+  coordenador: "/coordenadores-acao",
+  autor: "/autores-acao",
+  membro: "/membros-acao",
+};
+
+const LABEL_POR_RELACIONAMENTO: Record<TipoRelacionamento, string> = {
+  coordenador: "Coordenador",
+  autor: "Autor",
+  membro: "Membro",
+};
 
 function formatarStatus(status?: string) {
   switch (status) {
@@ -78,34 +65,21 @@ function formatarStatus(status?: string) {
 }
 
 export default function MembrosPage() {
-  const [membros, setMembros] = useState<Membro[]>([]);
-  const [pessoas, setPessoas] = useState<Pessoa[]>([]);
-  const [departamentos, setDepartamentos] = useState<Departamento[]>([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [acoes, setAcoes] = useState<Acao[]>([]);
-  const [vinculos, setVinculos] = useState<EquipeAcao[]>([]);
-  const [membroId, setMembroId] = useState("");
-  const [acaoId, setAcaoId] = useState("");
-  const [papel, setPapel] = useState("");
-  const [dataEntrada, setDataEntrada] = useState(
-    new Date().toISOString().slice(0, 10)
-  );
+  const [coordenadores, setCoordenadores] = useState<VinculoAcao[]>([]);
+  const [autores, setAutores] = useState<VinculoAcao[]>([]);
+  const [membros, setMembros] = useState<VinculoAcao[]>([]);
 
-  const [horasDedicadas, setHorasDedicadas] = useState("");
+  const [userId, setUserId] = useState("");
+  const [acaoId, setAcaoId] = useState("");
+  const [relacionamento, setRelacionamento] =
+    useState<TipoRelacionamento>("membro");
+
   const [loading, setLoading] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
-
-  const pessoaPorId = useMemo(
-    () => new Map(pessoas.map((pessoa) => [pessoa.id, pessoa])),
-    [pessoas]
-  );
-
-  const departamentoPorId = useMemo(
-    () =>
-      new Map(departamentos.map((departamento) => [departamento.id, departamento])),
-    [departamentos]
-  );
 
   const acaoPorId = useMemo(
     () => new Map(acoes.map((acao) => [acao.id, acao])),
@@ -114,47 +88,47 @@ export default function MembrosPage() {
 
   const fetchAllData = useCallback(async () => {
     const [
-      membrosResponse,
-      pessoasResponse,
-      departamentosResponse,
+      usuariosResponse,
       acoesResponse,
-      vinculosResponse,
+      coordenadoresResponse,
+      autoresResponse,
+      membrosResponse,
     ] = await Promise.all([
-      fetch(`${API_URL}/membros-equipe`, { cache: "no-store" }),
-      fetch(`${API_URL}/pessoas`, { cache: "no-store" }),
-      fetch(`${API_URL}/departments`, { cache: "no-store" }),
+      fetch(`${API_URL}/users`, { cache: "no-store" }),
       fetch(`${API_URL}/acoes-extensionistas`, { cache: "no-store" }),
-      fetch(`${API_URL}/equipe-acoes`, { cache: "no-store" }),
+      fetch(`${API_URL}/coordenadores-acao`, { cache: "no-store" }),
+      fetch(`${API_URL}/autores-acao`, { cache: "no-store" }),
+      fetch(`${API_URL}/membros-acao`, { cache: "no-store" }),
     ]);
 
-    if (!membrosResponse.ok) throw new Error("Erro ao carregar membros.");
-    if (!pessoasResponse.ok) throw new Error("Erro ao carregar pessoas.");
-    if (!departamentosResponse.ok) {
-      throw new Error("Erro ao carregar departamentos.");
-    }
+    if (!usuariosResponse.ok) throw new Error("Erro ao carregar usuários.");
     if (!acoesResponse.ok) throw new Error("Erro ao carregar ações.");
-    if (!vinculosResponse.ok) throw new Error("Erro ao carregar vínculos.");
+    if (!coordenadoresResponse.ok) {
+      throw new Error("Erro ao carregar coordenadores.");
+    }
+    if (!autoresResponse.ok) throw new Error("Erro ao carregar autores.");
+    if (!membrosResponse.ok) throw new Error("Erro ao carregar membros.");
 
     const [
-      membrosData,
-      pessoasData,
-      departamentosData,
+      usuariosData,
       acoesData,
-      vinculosData,
+      coordenadoresData,
+      autoresData,
+      membrosData,
     ] = await Promise.all([
-      membrosResponse.json(),
-      pessoasResponse.json(),
-      departamentosResponse.json(),
+      usuariosResponse.json(),
       acoesResponse.json(),
-      vinculosResponse.json(),
+      coordenadoresResponse.json(),
+      autoresResponse.json(),
+      membrosResponse.json(),
     ]);
 
     return {
-      membros: Array.isArray(membrosData) ? membrosData : [],
-      pessoas: Array.isArray(pessoasData) ? pessoasData : [],
-      departamentos: Array.isArray(departamentosData) ? departamentosData : [],
+      usuarios: Array.isArray(usuariosData) ? usuariosData : [],
       acoes: Array.isArray(acoesData) ? acoesData : [],
-      vinculos: Array.isArray(vinculosData) ? vinculosData : [],
+      coordenadores: Array.isArray(coordenadoresData) ? coordenadoresData : [],
+      autores: Array.isArray(autoresData) ? autoresData : [],
+      membros: Array.isArray(membrosData) ? membrosData : [],
     };
   }, []);
 
@@ -164,11 +138,11 @@ export default function MembrosPage() {
     fetchAllData()
       .then((res) => {
         if (ignore) return;
-        setMembros(res.membros);
-        setPessoas(res.pessoas);
-        setDepartamentos(res.departamentos);
+        setUsuarios(res.usuarios);
         setAcoes(res.acoes);
-        setVinculos(res.vinculos);
+        setCoordenadores(res.coordenadores);
+        setAutores(res.autores);
+        setMembros(res.membros);
       })
       .catch((error) => {
         if (ignore) return;
@@ -185,86 +159,125 @@ export default function MembrosPage() {
     };
   }, [fetchAllData]);
 
-  const membrosSemVinculo = membros.filter(
-    (membro) => !vinculos.some((vinculo) => vinculo.membroId === membro.id)
+  const todosVinculos = useMemo(
+    () => [
+      ...coordenadores.map((item) => ({
+        ...item,
+        tipoRelacionamento: "coordenador" as const,
+      })),
+      ...autores.map((item) => ({
+        ...item,
+        tipoRelacionamento: "autor" as const,
+      })),
+      ...membros.map((item) => ({
+        ...item,
+        tipoRelacionamento: "membro" as const,
+      })),
+    ],
+    [coordenadores, autores, membros]
   );
 
-  async function vincularMembro(event: FormEvent) {
+  const usuariosSemVinculo = usuarios.filter(
+    (usuario) => !todosVinculos.some((vinculo) => vinculo.userId === usuario.id)
+  );
+
+  async function vincularUsuario(event: FormEvent) {
     event.preventDefault();
     setErro("");
     setSucesso("");
 
-    if (!membroId || !acaoId || !papel.trim() || !dataEntrada) {
-      setErro("Preencha membro, ação, papel e data de entrada.");
+    if (!userId || !acaoId) {
+      setErro("Selecione o usuário e a ação.");
       return;
     }
 
-    const jaVinculado = vinculos.some(
+    const listaAlvo =
+      relacionamento === "coordenador"
+        ? coordenadores
+        : relacionamento === "autor"
+          ? autores
+          : membros;
+
+    const jaVinculado = listaAlvo.some(
       (vinculo) =>
-        vinculo.membroId === Number(membroId) &&
-        vinculo.acaoId === Number(acaoId)
+        vinculo.userId === userId && vinculo.acaoId === Number(acaoId)
     );
 
     if (jaVinculado) {
-      setErro("Este membro já está vinculado a esta ação.");
+      setErro(
+        `Este usuário já está vinculado como ${LABEL_POR_RELACIONAMENTO[relacionamento].toLowerCase()} nesta ação.`
+      );
       return;
     }
 
     try {
       setSalvando(true);
 
-      const body: Record<string, unknown> = {
-        membroId: Number(membroId),
-        acaoId: Number(acaoId),
-        papel: papel.trim(),
-        dataEntrada,
-      };
-
-      if (horasDedicadas.trim()) {
-        body.horasDedicadas = Number(horasDedicadas);
-      }
-
-      const response = await fetch(`${API_URL}/equipe-acoes`, {
+      const endpoint = ENDPOINT_POR_RELACIONAMENTO[relacionamento];
+      const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          userId,
+          acaoId: Number(acaoId),
+        }),
       });
 
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data?.message || "Erro ao vincular membro.");
+        throw new Error(data?.message || "Erro ao vincular usuário.");
       }
 
-      setSucesso("Membro vinculado à ação com sucesso.");
-      setMembroId("");
+      setSucesso(
+        `Usuário vinculado como ${LABEL_POR_RELACIONAMENTO[relacionamento].toLowerCase()} com sucesso.`
+      );
+      setUserId("");
       setAcaoId("");
-      setPapel("");
-      setHorasDedicadas("");
 
       const refreshed = await fetchAllData();
-      setMembros(refreshed.membros);
-      setPessoas(refreshed.pessoas);
-      setDepartamentos(refreshed.departamentos);
+      setUsuarios(refreshed.usuarios);
       setAcoes(refreshed.acoes);
-      setVinculos(refreshed.vinculos);
+      setCoordenadores(refreshed.coordenadores);
+      setAutores(refreshed.autores);
+      setMembros(refreshed.membros);
     } catch (error) {
       setErro(
-        error instanceof Error ? error.message : "Erro ao vincular membro."
+        error instanceof Error ? error.message : "Erro ao vincular usuário."
       );
     } finally {
       setSalvando(false);
     }
   }
 
-  function nomePessoa(pessoaId: number) {
-    return pessoaPorId.get(pessoaId)?.nome || `Pessoa #${pessoaId}`;
-  }
+  async function removerVinculo(
+    tipo: TipoRelacionamento,
+    vinculoId: number
+  ) {
+    setErro("");
+    setSucesso("");
 
-  function nomeDepartamento(departamentoId?: number | null) {
-    if (!departamentoId) return "Sem departamento";
-    const departamento = departamentoPorId.get(departamentoId);
-    if (!departamento) return `Departamento #${departamentoId}`;
-    return `${departamento.nome} (${departamento.sigla})`;
+    try {
+      const endpoint = ENDPOINT_POR_RELACIONAMENTO[tipo];
+      const response = await fetch(`${API_URL}${endpoint}/${vinculoId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Não foi possível remover o vínculo.");
+      }
+
+      setSucesso("Vínculo removido com sucesso.");
+      const refreshed = await fetchAllData();
+      setUsuarios(refreshed.usuarios);
+      setAcoes(refreshed.acoes);
+      setCoordenadores(refreshed.coordenadores);
+      setAutores(refreshed.autores);
+      setMembros(refreshed.membros);
+    } catch (error) {
+      setErro(
+        error instanceof Error ? error.message : "Erro ao remover vínculo."
+      );
+    }
   }
 
   function nomeAcao(acaoIdValue: number) {
@@ -274,13 +287,13 @@ export default function MembrosPage() {
   return (
     <AppShell>
       <PageHeader
-        title="Membros da Equipe"
-        description="Cadastre membros e faça a vinculação deles às ações extensionistas."
+        title="Membros das Ações"
+        description="Vincule usuários como coordenadores, autores ou membros das ações extensionistas."
         action={
           <Button asChild>
             <Link href="/membros/novo">
               <Plus className="size-4" />
-              Cadastrar novo membro
+              Novo vínculo
             </Link>
           </Button>
         }
@@ -308,22 +321,22 @@ export default function MembrosPage() {
         <>
           <Card>
             <CardHeader>
-              <CardTitle>Vincular membro a uma ação</CardTitle>
+              <CardTitle>Vincular usuário a uma ação</CardTitle>
             </CardHeader>
             <CardContent>
               <form
-                onSubmit={vincularMembro}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                onSubmit={vincularUsuario}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
               >
                 <Select
-                  value={membroId}
-                  onChange={(event) => setMembroId(event.target.value)}
+                  value={userId}
+                  onChange={(event) => setUserId(event.target.value)}
                   required
                 >
-                  <option value="">Selecione o membro</option>
-                  {membros.map((membro) => (
-                    <option key={membro.id} value={membro.id}>
-                      {nomePessoa(membro.pessoaId)}
+                  <option value="">Selecione o usuário</option>
+                  {usuarios.map((usuario) => (
+                    <option key={usuario.id} value={usuario.id}>
+                      {usuario.email} ({usuario.tipo})
                     </option>
                   ))}
                 </Select>
@@ -341,28 +354,17 @@ export default function MembrosPage() {
                   ))}
                 </Select>
 
-                <Input
-                  placeholder="Papel na ação"
-                  value={papel}
-                  onChange={(event) => setPapel(event.target.value)}
+                <Select
+                  value={relacionamento}
+                  onChange={(event) =>
+                    setRelacionamento(event.target.value as TipoRelacionamento)
+                  }
                   required
-                />
-
-                <Input
-                  type="date"
-                  value={dataEntrada}
-                  onChange={(event) => setDataEntrada(event.target.value)}
-                  required
-                />
-
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  placeholder="Horas dedicadas"
-                  value={horasDedicadas}
-                  onChange={(event) => setHorasDedicadas(event.target.value)}
-                />
+                >
+                  <option value="coordenador">Coordenador da ação</option>
+                  <option value="autor">Autor da ação</option>
+                  <option value="membro">Membro da ação</option>
+                </Select>
 
                 <Button type="submit" disabled={salvando}>
                   {salvando ? "Vinculando..." : "Vincular"}
@@ -373,38 +375,26 @@ export default function MembrosPage() {
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold text-foreground sm:text-xl">
-              Membros ainda não vinculados
+              Usuários ainda não vinculados
             </h2>
 
-            {membrosSemVinculo.length === 0 ? (
+            {usuariosSemVinculo.length === 0 ? (
               <Card>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Todos os membros já estão vinculados a pelo menos uma ação.
+                    Todos os usuários já estão vinculados a pelo menos uma ação.
                   </p>
                 </CardContent>
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 app-section-gap">
-                {membrosSemVinculo.map((membro) => (
-                  <Card key={membro.id}>
-                    <CardContent className="flex flex-col gap-1 text-sm">
-                      <h3 className="text-base font-semibold text-foreground">
-                        {nomePessoa(membro.pessoaId)}
-                      </h3>
-                      <p className="text-muted-foreground">
-                        Departamento: {nomeDepartamento(membro.departamentoId)}
-                      </p>
-                      {membro.matricula && (
-                        <p className="text-muted-foreground">
-                          Matrícula: {membro.matricula}
-                        </p>
-                      )}
-                      {membro.vinculo && (
-                        <p className="text-muted-foreground">
-                          Vínculo: {membro.vinculo}
-                        </p>
-                      )}
+                {usuariosSemVinculo.map((usuario) => (
+                  <Card key={usuario.id}>
+                    <CardContent className="flex items-center justify-between gap-2 text-sm">
+                      <span className="truncate font-semibold text-foreground">
+                        {usuario.email}
+                      </span>
+                      <Badge variant="outline">{usuario.tipo}</Badge>
                     </CardContent>
                   </Card>
                 ))}
@@ -414,45 +404,32 @@ export default function MembrosPage() {
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold text-foreground sm:text-xl">
-              Membros vinculados às ações
+              Vínculos por usuário
             </h2>
 
-            {membros.length === 0 ? (
+            {usuarios.length === 0 ? (
               <Card>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Nenhum membro cadastrado.
+                    Nenhum usuário cadastrado.
                   </p>
                 </CardContent>
               </Card>
             ) : (
               <div className="grid app-section-gap">
-                {membros.map((membro) => {
-                  const meusVinculos = vinculos.filter(
-                    (vinculo) => vinculo.membroId === membro.id
+                {usuarios.map((usuario) => {
+                  const meusVinculos = todosVinculos.filter(
+                    (vinculo) => vinculo.userId === usuario.id
                   );
 
                   return (
-                    <Card key={membro.id}>
+                    <Card key={usuario.id}>
                       <CardContent className="flex flex-col gap-3 text-sm">
-                        <div className="flex flex-col gap-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="text-base font-semibold text-foreground">
-                            {nomePessoa(membro.pessoaId)}
+                            {usuario.email}
                           </h3>
-                          <p className="text-muted-foreground">
-                            Departamento:{" "}
-                            {nomeDepartamento(membro.departamentoId)}
-                          </p>
-                          {membro.matricula && (
-                            <p className="text-muted-foreground">
-                              Matrícula: {membro.matricula}
-                            </p>
-                          )}
-                          {membro.vinculo && (
-                            <p className="text-muted-foreground">
-                              Vínculo: {membro.vinculo}
-                            </p>
-                          )}
+                          <Badge variant="outline">{usuario.tipo}</Badge>
                         </div>
 
                         {meusVinculos.length === 0 ? (
@@ -460,35 +437,53 @@ export default function MembrosPage() {
                             Nenhuma ação vinculada.
                           </p>
                         ) : (
-                          <div className="flex flex-col gap-2">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                              Ações vinculadas
-                            </p>
-                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                              {meusVinculos.map((vinculo) => (
-                                <div
-                                  key={vinculo.id}
-                                  className="rounded-xl border border-border bg-muted/40 p-3.5"
-                                >
-                                  <p className="font-semibold text-foreground">
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {meusVinculos.map((vinculo) => (
+                              <div
+                                key={`${vinculo.tipoRelacionamento}-${vinculo.id}`}
+                                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5"
+                              >
+                                <div className="flex min-w-0 flex-col gap-1">
+                                  <p className="truncate font-semibold text-foreground">
                                     {nomeAcao(vinculo.acaoId)}
                                   </p>
-                                  <p className="mt-1 text-xs text-muted-foreground">
-                                    Papel: {vinculo.papel}
-                                  </p>
-                                  <p className="text-xs text-muted-foreground">
-                                    Entrada: {formatarData(vinculo.dataEntrada)}
-                                  </p>
-                                  <p className="text-xs text-muted-foreground">
-                                    Saída: {formatarData(vinculo.dataSaida)}
-                                  </p>
-                                  <p className="text-xs text-muted-foreground">
-                                    Horas dedicadas:{" "}
-                                    {vinculo.horasDedicadas ?? "Não informado"}
-                                  </p>
+                                  <div>
+                                    <Badge
+                                      variant={
+                                        vinculo.tipoRelacionamento ===
+                                        "coordenador"
+                                          ? "default"
+                                          : vinculo.tipoRelacionamento ===
+                                              "autor"
+                                            ? "secondary"
+                                            : "outline"
+                                      }
+                                    >
+                                      {
+                                        LABEL_POR_RELACIONAMENTO[
+                                          vinculo.tipoRelacionamento
+                                        ]
+                                      }
+                                    </Badge>
+                                  </div>
                                 </div>
-                              ))}
-                            </div>
+
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label="Remover vínculo"
+                                  onClick={() =>
+                                    removerVinculo(
+                                      vinculo.tipoRelacionamento,
+                                      vinculo.id
+                                    )
+                                  }
+                                >
+                                  <Trash2 className="size-4 text-destructive" />
+                                </Button>
+                              </div>
+                            ))}
                           </div>
                         )}
                       </CardContent>

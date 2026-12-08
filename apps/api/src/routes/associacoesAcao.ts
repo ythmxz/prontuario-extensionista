@@ -13,22 +13,18 @@ export async function associacoesAcaoRoutes(
     return Number.isNaN(date.getTime()) ? undefined : date;
   };
   // ==========================================================
-  // EQUIPE DA AÇÃO
+  // COORDENADORES DA AÇÃO
   // ==========================================================
 
   setupCrudRoutes({
     app,
-    path: "/equipe-acoes",
-    model: prisma.equipeAcao,
+    path: "/coordenadores-acao",
+    model: prisma.coordenadorAcao,
 
     select: {
       id: true,
-      membroId: true,
+      userId: true,
       acaoId: true,
-      papel: true,
-      dataEntrada: true,
-      dataSaida: true,
-      horasDedicadas: true,
     },
 
     fields: {
@@ -36,31 +32,79 @@ export async function associacoesAcaoRoutes(
         type: "number",
         optional: true,
       },
-      membroId: {
-        type: "number",
-      },
+      userId: trimmedStringFieldConfig,
       acaoId: {
         type: "number",
-      },
-      papel: trimmedStringFieldConfig,
-      dataEntrada: {
-        type: "string",
-        process: parseDate,
-      },
-      dataSaida: {
-        type: "string",
-        optional: true,
-        process: parseDate,
-      },
-      horasDedicadas: {
-        type: "number",
-        optional: true,
       },
     },
 
     messages: {
-      notFound: "Registro de equipe não encontrado.",
-      foreignKey: "Membro ou Ação não existe.",
+      notFound: "Coordenador da ação não encontrado.",
+      foreignKey: "Usuário ou Ação não existe.",
+    },
+  });
+
+  // ==========================================================
+  // AUTORES DA AÇÃO
+  // ==========================================================
+
+  setupCrudRoutes({
+    app,
+    path: "/autores-acao",
+    model: prisma.autorAcao,
+
+    select: {
+      id: true,
+      userId: true,
+      acaoId: true,
+    },
+
+    fields: {
+      id: {
+        type: "number",
+        optional: true,
+      },
+      userId: trimmedStringFieldConfig,
+      acaoId: {
+        type: "number",
+      },
+    },
+
+    messages: {
+      notFound: "Autor da ação não encontrado.",
+      foreignKey: "Usuário ou Ação não existe.",
+    },
+  });
+
+  // ==========================================================
+  // MEMBROS DA AÇÃO
+  // ==========================================================
+
+  setupCrudRoutes({
+    app,
+    path: "/membros-acao",
+    model: prisma.membroAcao,
+
+    select: {
+      id: true,
+      userId: true,
+      acaoId: true,
+    },
+
+    fields: {
+      id: {
+        type: "number",
+        optional: true,
+      },
+      userId: trimmedStringFieldConfig,
+      acaoId: {
+        type: "number",
+      },
+    },
+
+    messages: {
+      notFound: "Membro da ação não encontrado.",
+      foreignKey: "Usuário ou Ação não existe.",
     },
   });
 
