@@ -39,7 +39,6 @@ export async function atendimentosRoutes(app: FastifyInstance) {
     const membros = await prisma.membroEquipe.findMany({
       select: {
         id: true,
-        tipo: true,
         pessoa: { select: { nome: true } },
       },
       orderBy: { id: "asc" },
@@ -47,7 +46,6 @@ export async function atendimentosRoutes(app: FastifyInstance) {
 
     return membros.map((membro) => ({
       id: membro.id,
-      tipo: membro.tipo,
       nome: membro.pessoa.nome,
     }));
   });

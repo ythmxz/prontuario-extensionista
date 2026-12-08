@@ -15,7 +15,6 @@ export async function membrosEquipeRoutes(
 
     select: {
       id: true,
-      tipo: true,
       matricula: true,
       vinculo: true,
       pessoaId: true,
@@ -33,9 +32,6 @@ export async function membrosEquipeRoutes(
       departamentoId: {
         type: "number",
         optional: true,
-      },
-      tipo: {
-        type: "string",
       },
       matricula: {
         ...trimmedStringFieldConfig,

@@ -8,6 +8,10 @@ import {
 export async function associacoesAcaoRoutes(
   app: FastifyInstance
 ) {
+  const parseDate = (value: unknown) => {
+    const date = new Date(String(value));
+    return Number.isNaN(date.getTime()) ? undefined : date;
+  };
   // ==========================================================
   // EQUIPE DA AÇÃO
   // ==========================================================
@@ -41,10 +45,12 @@ export async function associacoesAcaoRoutes(
       papel: trimmedStringFieldConfig,
       dataEntrada: {
         type: "string",
+        process: parseDate,
       },
       dataSaida: {
         type: "string",
         optional: true,
+        process: parseDate,
       },
       horasDedicadas: {
         type: "number",
@@ -94,6 +100,7 @@ export async function associacoesAcaoRoutes(
 
       dataParticipacao: {
         type: "string",
+        process: parseDate,
       },
 
       frequencia: {

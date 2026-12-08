@@ -13,24 +13,18 @@ async function main() {
   await prisma.user.createMany({
     data: [
       {
-        name: "Administrador do Sistema",
         email: "admin@njbv.uesc.br",
-        cpf: "11111111111",
-        phone: "(73) 99999-0001",
+        tipo: "GERENTE",
         passwordHash,
       },
       {
-        name: "Coordenadora de Extensão",
         email: "coordenacao@njbv.uesc.br",
-        cpf: "22222222222",
-        phone: "(73) 99999-0002",
+        tipo: "PROFESSOR",
         passwordHash,
       },
       {
-        name: "Secretaria NJBV",
         email: "secretaria@njbv.uesc.br",
-        cpf: "33333333333",
-        phone: "(73) 99999-0003",
+        tipo: "MONITOR",
         passwordHash,
       },
     ],
@@ -396,7 +390,6 @@ async function main() {
       cursoId: cursoComputacao.id,
       matricula: "20260001",
       periodoAtual: 5,
-      situacao: "ATIVO",
       dataIngresso: new Date("2024-02-15"),
     },
   });
@@ -407,7 +400,6 @@ async function main() {
       cursoId: cursoEnfermagem.id,
       matricula: "20260002",
       periodoAtual: 6,
-      situacao: "ATIVO",
       dataIngresso: new Date("2023-02-15"),
     },
   });
@@ -418,7 +410,6 @@ async function main() {
       cursoId: cursoSaudeColetiva.id,
       matricula: "20250003",
       periodoAtual: 4,
-      situacao: "ATIVO",
       dataIngresso: new Date("2025-02-15"),
     },
   });
@@ -429,7 +420,6 @@ async function main() {
       cursoId: cursoHistoria.id,
       matricula: "20240004",
       periodoAtual: 7,
-      situacao: "ATIVO",
       dataIngresso: new Date("2024-02-15"),
     },
   });
@@ -652,7 +642,7 @@ async function main() {
   });
 
   // =========================================================
-  // PARTICIPANTES
+  // PACIENTES
   // =========================================================
 
   const paciente1 = await prisma.paciente.create({
@@ -710,7 +700,6 @@ async function main() {
     data: {
       pessoaId: pessoa7.id,
       departamentoId: departamentoDEC.id,
-      tipo: "DISCENTE",
       matricula: "202610001",
       vinculo: "Bolsista de extensão",
     },
@@ -720,7 +709,6 @@ async function main() {
     data: {
       pessoaId: pessoa8.id,
       departamentoId: departamentoDCSAU.id,
-      tipo: "DOCENTE",
       matricula: "PROF004",
       vinculo: "Professor colaborador",
     },
@@ -730,7 +718,6 @@ async function main() {
     data: {
       pessoaId: pessoa10.id,
       departamentoId: departamentoDFCH.id,
-      tipo: "VOLUNTARIO",
       matricula: null,
       vinculo: "Voluntária",
     },
@@ -740,7 +727,6 @@ async function main() {
     data: {
       pessoaId: pessoa14.id,
       departamentoId: departamentoDEC.id,
-      tipo: "TECNICO",
       matricula: "TEC001",
       vinculo: "Técnica administrativa",
     },

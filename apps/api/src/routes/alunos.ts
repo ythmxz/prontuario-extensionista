@@ -11,7 +11,6 @@ const alunoSelect = {
   cursoId: true,
   matricula: true,
   periodoAtual: true,
-  situacao: true,
   dataIngresso: true,
 };
 
@@ -32,10 +31,6 @@ export async function alunosRoutes(app: FastifyInstance) {
       matricula: trimmedStringFieldConfig,
       periodoAtual: {
         type: "number",
-        optional: true,
-      },
-      situacao: {
-        type: "string",
         optional: true,
       },
       dataIngresso: {

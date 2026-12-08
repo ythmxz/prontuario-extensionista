@@ -5,11 +5,15 @@ import { Prisma } from "../generated/prisma/client.ts";
 import jwt from "@fastify/jwt";
 import { requireAuth } from "./common.ts";
 
-const userSelect = {
+const safeUserSelect = {
   id: true,
   email: true,
-  passwordHash: true,
   tipo: true,
+};
+
+const authUserSelect = {
+  ...safeUserSelect,
+  passwordHash: true,
 };
 
 export async function authRoutes(app: FastifyInstance) {
@@ -29,10 +33,10 @@ export async function authRoutes(app: FastifyInstance) {
       return reply.status(400).send({ message: "Email e senha sao obrigatorios." });
     }
 
-    const user = await prisma.user.findMany({
+    const user = await prisma.user.findFirst({
       where: { email },
-      select: userSelect,
-    }).then(x => x[0]);
+      select: authUserSelect,
+    });
 
     const authFailReply = () => reply.status(401).send({ message: "Credenciais invalidas." });
 
@@ -61,7 +65,7 @@ export async function authRoutes(app: FastifyInstance) {
 
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: userSelect,
+      select: safeUserSelect,
     });
 
     if (!user) {
@@ -73,21 +77,24 @@ export async function authRoutes(app: FastifyInstance) {
 
   // criação de conta
   app.post("/auth/info", async (request, reply) => {
-    const body = request.body as {
-      name: string;
-      email: string;
-      cpf: string;
-      phone: string;
-      password: string;
+    const body = (request.body ?? {}) as {
+      email?: string;
+      password?: string;
     };
 
-    const name = body.name?.trim();
     const email = body.email?.trim();
-    const cpf = body.cpf?.trim();
-    const phone = body.phone?.trim();
 
-    if (!name || !email || !cpf || !phone || !body.password) {
-      return reply.status(400).send({ message: "Dados obrigatorios ausentes." });
+    if (!email || !body.password) {
+      return reply.status(400).send({ message: "Email e senha sao obrigatorios." });
+    }
+
+    const existing = await prisma.user.findFirst({
+      where: { email },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return reply.status(409).send({ message: "Email ja cadastrado." });
     }
 
     const passwordHash = await bcrypt.hash(body.password, 10);
@@ -95,13 +102,10 @@ export async function authRoutes(app: FastifyInstance) {
     try {
       const user = await prisma.user.create({
         data: {
-          name,
           email,
-          cpf,
-          phone,
           passwordHash,
         },
-        select: userSelect,
+        select: safeUserSelect,
       });
 
       return reply.status(201).send(user);
@@ -120,22 +124,30 @@ export async function authRoutes(app: FastifyInstance) {
     const payload = request.user as { sub: string };
     const id = payload.sub;
 
-    const body = request.body as {
-      name: string;
-      email: string;
-      cpf: string;
-      phone: string;
+    const body = (request.body ?? {}) as {
+      email?: string;
     };
 
+    const email = body.email?.trim();
+    if (!email) {
+      return reply.status(400).send({ message: "Email e obrigatorio." });
+    }
+
+    const existing = await prisma.user.findFirst({
+      where: { email, NOT: { id } },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return reply.status(409).send({ message: "Email ja cadastrado." });
+    }
+
     const ret = await prisma.user.update({
-      where: { id: id },
+      where: { id },
       data: {
-        name: body.name,
-        email: body.email,
-        cpf: body.cpf,
-        phone: body.phone,
+        email,
       },
-      select: userSelect,
+      select: safeUserSelect,
     });
 
     return reply.status(200).send(ret);
@@ -145,22 +157,33 @@ export async function authRoutes(app: FastifyInstance) {
     const payload = request.user as { sub: string };
     const id = payload.sub;
 
-    const body = request.body as {
-      name?: string;
+    const body = (request.body ?? {}) as {
       email?: string;
-      cpf?: string;
-      phone?: string;
     };
 
+    const email = body.email !== undefined ? body.email.trim() : undefined;
+
+    if (email !== undefined) {
+      if (!email) {
+        return reply.status(400).send({ message: "Email invalido." });
+      }
+
+      const existing = await prisma.user.findFirst({
+        where: { email, NOT: { id } },
+        select: { id: true },
+      });
+
+      if (existing) {
+        return reply.status(409).send({ message: "Email ja cadastrado." });
+      }
+    }
+
     const user = await prisma.user.update({
-      where: { id: id },
+      where: { id },
       data: {
-        name: body.name,
-        email: body.email,
-        cpf: body.cpf,
-        phone: body.phone,
+        ...(email !== undefined ? { email } : {}),
       },
-      select: userSelect,
+      select: safeUserSelect,
     });
 
     return reply.status(200).send(user);
