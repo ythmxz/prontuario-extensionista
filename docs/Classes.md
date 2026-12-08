@@ -1,6 +1,6 @@
 ## Diagrama de Classes
 
-Mostra a modelagem do banco de dados definida em [schema.prisma](../apps/api/prisma/schema.prisma): **estrutura acadêmica**, **núcleos e ações extensionistas**, **usuários e vínculos de equipe**, **pessoas e pacientes** e **prontuário/atendimento clínico**.
+Clarificação da modelagem definida em [schema.prisma](../apps/api/prisma/schema.prisma).
 
 ```mermaid
 classDiagram
@@ -219,21 +219,22 @@ classDiagram
 | `Curso` | Curso da universidade vinculado a um `Colegiado`, que agrega pessoas vinculadas como `alunos`. |
 | `Nucleo` | Núcleo de extensão (ex.: NJBV), opcionalmente associado a um `Departamento`, com resolução CONSEPE e linhas de atuação. |
 | `LinhaAtuacao` | Eixo temático dentro de um `Nucleo` que orienta e agrupa ações extensionistas. |
-| `TipoAcao` | Classificação da ação extensionista (ex.: Projeto, Programa, Curso, Oficina, Evento, Prestação de Serviços). |
-| `LocalAcao` | Local onde a ação ocorre (campus, escola, UBS, comunidade ou outro), com endereço e município. |
-| `AcaoExtensionista` | Ação de extensão propriamente dita, contendo período, carga horária, modalidade, público-alvo, status, linha de atuação (opcional), tipo, local, documentos, equipe, participações e atendimentos. |
-| `DocumentoAcao` | Arquivo ou registro documental anexado a uma `AcaoExtensionista` (relatórios, materiais educativos, fotos, vídeos, etc.). |
-| `User` | Conta de acesso ao sistema (`id`, `email`, `passwordHash`, `tipo`), opcionalmente vinculada 1-1 a uma `Pessoa`. Um usuário pode participar de múltiplos vínculos em ações (`CoordenadorAcao`, `AutorAcao`, `MembroAcao`). |
-| `CoordenadorAcao` | Entidade associativa (única por `userId` e `acaoId`) que vincula coordenadores (`User`) a uma `AcaoExtensionista` (N-1 com a ação). |
-| `AutorAcao` | Entidade associativa (única por `userId` e `acaoId`) que vincula autores (`User`) a uma `AcaoExtensionista` (N-1 com a ação). |
-| `MembroAcao` | Entidade associativa (única por `userId` e `acaoId`) que vincula monitores/membros (`User`) a uma `AcaoExtensionista` (N-1 com a ação). |
-| `Pessoa` | Cadastro unificado de pessoa física (CPF único, dados pessoais e contato) que também concentra opcionalmente dados acadêmicos (`cursoId`, `departamentoId`, `matricula`, `periodoAtual`, `dataIngresso`, `vinculo`). Pode atuar como `profissional` em atendimentos e/ou possuir perfil de `Paciente`. |
-| `Paciente` | Perfil clínico/extensionista (1-1 opcional com `Pessoa`) de quem é beneficiado pelas ações, guardando escolaridade, responsável, observações, participações e prontuário. |
-| `ParticipacaoAcao` | Registro único por `(pacienteId, acaoId)` da participação e frequência de um `Paciente` em uma `AcaoExtensionista`. |
-| `Prontuario` | Prontuário clínico único por `Paciente` (`numeroProntuario` único), com data de abertura, tipo sanguíneo, alergias, observações gerais e histórico de atendimentos. |
-| `Atendimento` | Registro de atendimento clínico dentro de um `Prontuario`, associado a uma `AcaoExtensionista` e a uma `Pessoa` (`profissional`), podendo possuir avaliação física e prescrições. |
-| `AvaliacaoFisica` | Sinais vitais e medidas antropométricas (peso, altura, IMC, pressão arterial, frequência cardíaca, temperatura e saturação de O₂) vinculados 1-1 a um `Atendimento`. |
-| `Prescricao` | Orientação ou prescrição registrada em um `Atendimento`, com descrição, validade e observações. |
+| `TipoAcao` | Classificação da ação extensionista (ex.: Curso, Oficina, Evento, Prestação de Serviços). |
+| `LocalAcao` | Local onde a ação ocorre (ex.: campus, escola), com endereço e município. |
+| `AcaoExtensionista` | Ação de extensão propriamente dita. |
+| `DocumentoAcao` | documento anexado a uma ação (relatórios, materiais educativos, fotos, vídeos, etc.). |
+| `User` | Conta de acesso ao sistema, associada a uma `Pessoa`. Um usuário pode participar de múltiplos vínculos em ações (`CoordenadorAcao`, `AutorAcao`, `MembroAcao`). |
+| `CoordenadorAcao` | Entidade associativa que vincula coordenadores (`User`) a uma ação. |
+| `AutorAcao` | Entidade associativa que vincula autores a uma ação. |
+| `MembroAcao` | Entidade associativa que vincula membros (monitores) a uma ação. |
+| `Pessoa` | Cadastro unificado de pessoa física (CPF único, dados pessoais e contato) que também concentra opcionalmente dados acadêmicos. Pode atuar como profissional, coordenador, gerente ou paciente. |
+| `Paciente` | Perfil clínico/extensionista de quem é beneficiado pelas ações, guardando escolaridade, responsável, observações, participações e prontuário. |
+| `ParticipacaoAcao` | Registro único da participação e frequência de um paciente em uma ação. |
+| `Prontuario` | Prontuário clínico único por paciente, com data de abertura, tipo sanguíneo, alergias, observações gerais e histórico de atendimentos. |
+| `Atendimento` | Registro de atendimento clínico dentro de um prontuario, associado a uma ação e a uma pessoa, podendo possuir avaliação física e prescrições. |
+| `AvaliacaoFisica` | Sinais vitais e medidas antropométricas em um
+atendimento. |
+| `Prescricao` | Orientação ou prescrição registrada em um atendimento, com descrição, validade e observações. |
 
 ### Enums
 
