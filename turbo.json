@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": [
+    "VERCEL",
     "DATABASE_URL",
     "PRISMA_DATABASE_URL",
     "POSTGRES_URL",

@@ -21,13 +21,6 @@ const inputStyle: CSSProperties = {
   outline: "none",
 };
 
-const grid: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "1fr 1fr",
-  gap: 16,
-  marginBottom: 18,
-};
-
 function Campo({
   label,
   htmlFor,
@@ -251,7 +244,7 @@ export default function NovoPacientePage() {
               </Campo>
             </div>
 
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="CPF *" htmlFor="cpf">
                 <input
                   id="cpf"
@@ -278,7 +271,7 @@ export default function NovoPacientePage() {
               </Campo>
             </div>
 
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="Sexo *" htmlFor="sexo">
                 <select
                   id="sexo"
@@ -309,7 +302,7 @@ export default function NovoPacientePage() {
 
             <Titulo>Contato e endereço</Titulo>
 
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="Telefone" htmlFor="telefone">
                 <input
                   id="telefone"
@@ -348,14 +341,7 @@ export default function NovoPacientePage() {
               </Campo>
             </div>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "3fr 1fr",
-                gap: 16,
-                marginBottom: 18,
-              }}
-            >
+            <div className={styles.formGrid31}>
               <Campo label="Município" htmlFor="municipio">
                 <input
                   id="municipio"
@@ -382,7 +368,7 @@ export default function NovoPacientePage() {
 
             <Titulo>Responsável</Titulo>
 
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="Nome do responsável" htmlFor="nomeResponsavel">
                 <input
                   id="nomeResponsavel"
@@ -418,13 +404,7 @@ export default function NovoPacientePage() {
               </Campo>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 12,
-              }}
-            >
+            <div className={styles.formActions}>
               <Link
                 href="/pacientes"
                 style={{

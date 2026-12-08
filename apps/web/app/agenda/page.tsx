@@ -167,21 +167,9 @@ export default function Agenda() {
           </div>
 
           {/* TOP */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginTop: 20,
-              marginBottom: 20,
-            }}
-          >
+          <div className={styles.toolbar}>
             {/* CARDS */}
-            <div
-              style={{
-                display: "flex",
-                gap: 20,
-              }}
-            >
+            <div className={styles.miniCardsRow}>
               <MiniCard
                 title="Atendimentos Hoje"
                 value={loading ? "-" : atendimentosHoje.length}
@@ -196,21 +184,7 @@ export default function Agenda() {
             </div>
 
             {/* BUTTON */}
-            <Link
-              href="/agenda/novo"
-              style={{
-                background: "#2563eb",
-                color: "white",
-                borderRadius: 14,
-                padding: "12px 18px",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontWeight: 600,
-                height: "fit-content",
-                textDecoration: "none",
-              }}
-            >
+            <Link href="/agenda/novo" className={styles.primaryCta}>
               <Plus size={18} />
               Novo Atendimento
             </Link>
@@ -231,13 +205,7 @@ export default function Agenda() {
           )}
 
           {/* CONTENT */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "2fr 1fr",
-              gap: 20,
-            }}
-          >
+          <div className={styles.middle}>
             {/* ATENDIMENTOS */}
             <div className={styles.box}>
               <h3>Atendimentos de Hoje</h3>
@@ -278,15 +246,7 @@ export default function Agenda() {
                 {MESES[agora.getMonth()]} {agora.getFullYear()}
               </h3>
 
-              <div
-                style={{
-                  marginTop: 20,
-                  display: "grid",
-                  gridTemplateColumns: "repeat(7, 1fr)",
-                  gap: 10,
-                  textAlign: "center",
-                }}
-              >
+              <div className={styles.calendarGrid}>
                 {calendario.map((item, index) => {
                   const hoje = item === agora.getDate();
                   const temAtendimento =
@@ -295,13 +255,11 @@ export default function Agenda() {
                   return (
                     <div
                       key={index}
+                      className={styles.calendarCell}
                       style={{
-                        padding: 10,
-                        borderRadius: 10,
                         background: hoje ? "#2563eb" : "transparent",
                         color: hoje ? "white" : "#0f172a",
                         fontWeight: typeof item === "number" ? 600 : 400,
-                        position: "relative",
                       }}
                     >
                       {item}
@@ -310,7 +268,7 @@ export default function Agenda() {
                         <span
                           style={{
                             position: "absolute",
-                            bottom: 4,
+                            bottom: 3,
                             left: "50%",
                             transform: "translateX(-50%)",
                             width: 5,
@@ -342,18 +300,8 @@ function MiniCard({
   icon: ReactNode;
 }) {
   return (
-    <div
-      className={styles.card}
-      style={{
-        minWidth: 180,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-        }}
-      >
+    <div className={`${styles.card} ${styles.miniCard}`}>
+      <div className={styles.cardTop}>
         <p>{title}</p>
 
         <div className={styles.icon}>{icon}</div>
@@ -378,49 +326,18 @@ function Appointment({
   const realizado = status === "Realizado";
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: "18px 0",
-        borderBottom: "1px solid #e2e8f0",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 16,
-        }}
-      >
+    <div className={styles.appointmentRow}>
+      <div className={styles.appointmentMain}>
         {/* HOUR */}
-        <div
-          style={{
-            background: "#eff6ff",
-            color: "#2563eb",
-            padding: "10px 14px",
-            borderRadius: 12,
-            fontWeight: 600,
-            minWidth: 80,
-            textAlign: "center",
-          }}
-        >
-          {hour}
-        </div>
+        <div className={styles.appointmentHour}>{hour}</div>
 
         {/* USER */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-          }}
-        >
+        <div className={styles.appointmentUser}>
           <div
             style={{
-              width: 42,
-              height: 42,
+              width: 40,
+              height: 40,
+              flexShrink: 0,
               borderRadius: "50%",
               background: "#dbeafe",
               display: "flex",
@@ -432,8 +349,8 @@ function Appointment({
             <User size={18} />
           </div>
 
-          <div>
-            <strong>{patient}</strong>
+          <div style={{ minWidth: 0 }}>
+            <strong style={{ wordBreak: "break-word" }}>{patient}</strong>
 
             <p
               style={{

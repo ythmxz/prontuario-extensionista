@@ -28,14 +28,7 @@ export default function Configuracoes() {
           </div>
 
           {/* GRID */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 20,
-              marginTop: 20,
-            }}
-          >
+          <div className={styles.twoColGrid}>
 
             {/* PERFIL */}
             <div className={styles.box}>
@@ -152,14 +145,7 @@ export default function Configuracoes() {
           </div>
 
           {/* PREFERÊNCIAS */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 20,
-              marginTop: 20,
-            }}
-          >
+          <div className={styles.twoColGrid}>
 
             {/* NOTIFICAÇÕES */}
             <div className={styles.box}>
@@ -246,12 +232,13 @@ function ToggleItem({
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
+        gap: 14,
         padding: "16px 0",
         borderBottom: "1px solid #e2e8f0",
       }}
     >
 
-      <div>
+      <div style={{ minWidth: 0 }}>
         <strong>{title}</strong>
 
         <p
@@ -270,6 +257,7 @@ function ToggleItem({
         style={{
           width: 50,
           height: 28,
+          flexShrink: 0,
           background: "#2563eb",
           borderRadius: 999,
           padding: 4,

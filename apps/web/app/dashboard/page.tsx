@@ -83,21 +83,23 @@ export default function Dashboard() {
             <div className={styles.box}>
               <h3>Atendimentos nos últimos 7 dias</h3>
 
-              <ResponsiveContainer width="100%" height={250}>
-                <AreaChart data={data}>
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
+              <div style={{ width: "100%", height: 250, marginTop: 12 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data}>
+                    <XAxis dataKey="name" />
+                    <YAxis width={36} />
+                    <Tooltip />
 
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#2563eb"
-                    fill="#bfdbfe"
-                    strokeWidth={3}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke="#2563eb"
+                      fill="#bfdbfe"
+                      strokeWidth={3}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </div>
 
             <div className={styles.box}>

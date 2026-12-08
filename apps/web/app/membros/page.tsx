@@ -348,11 +348,7 @@ export default function MembrosPage() {
 
   if (loading) {
     return (
-      <main
-        style={{
-          padding: 40,
-        }}
-      >
+      <main className="page-shell">
         Carregando...
       </main>
     );
@@ -360,35 +356,31 @@ export default function MembrosPage() {
 
   return (
     <ProtectedArea>
-      <main
-        style={{
-          padding: 40,
-          maxWidth: 1200,
-          margin: "0 auto",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent:
-              "space-between",
-            alignItems: "center",
-            gap: 20,
-          }}
-        >
+      <main className="page-shell">
+        <div className="page-header">
           <div>
             <h1>
               Membros da Equipe
             </h1>
 
-            <p>
+            <p style={{ marginTop: "0.5rem", color: "#666" }}>
               Cadastre membros e faça a
               vinculação deles às ações
               extensionistas.
             </p>
           </div>
 
-          <Link href="/membros/novo">
+          <Link
+            href="/membros/novo"
+            style={{
+              padding: "0.75rem 1rem",
+              borderRadius: "6px",
+              background: "#0070f3",
+              color: "#fff",
+              textDecoration: "none",
+              fontWeight: "bold",
+            }}
+          >
             Cadastrar novo membro
           </Link>
         </div>
@@ -417,7 +409,7 @@ export default function MembrosPage() {
 
         <section
           style={{
-            marginTop: 40,
+            marginTop: 32,
           }}
         >
           <h2>
@@ -426,11 +418,8 @@ export default function MembrosPage() {
 
           <form
             onSubmit={vincularMembro}
+            className="page-inline-form"
             style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: 16,
               marginTop: 16,
             }}
           >

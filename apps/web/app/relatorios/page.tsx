@@ -76,37 +76,29 @@ export default function Relatorios() {
 
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "2fr 1fr",
-              gap: 20,
-              marginTop: 20,
-            }}
-          >
+          <div className={styles.middle}>
 
             <div className={styles.box}>
 
               <h3>Participação da Comunidade</h3>
 
-              <ResponsiveContainer
-                width="100%"
-                height={320}
-              >
-                <AreaChart data={data}>
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
+              <div style={{ width: "100%", height: 280, marginTop: 12 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data}>
+                    <XAxis dataKey="name" />
+                    <YAxis width={36} />
+                    <Tooltip />
 
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#2563eb"
-                    fill="#bfdbfe"
-                    strokeWidth={3}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke="#2563eb"
+                      fill="#bfdbfe"
+                      strokeWidth={3}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
 
             </div>
 
@@ -155,59 +147,64 @@ export default function Relatorios() {
 
             <h3>Resumo Comunitário</h3>
 
-            <table
-              style={{
-                width: "100%",
-                marginTop: 20,
-                borderCollapse: "collapse",
-              }}
-            >
+            <div className={styles.tableWrapper}>
+              <table
+                style={{
+                  width: "100%",
+                  minWidth: 520,
+                  marginTop: 16,
+                  borderCollapse: "collapse",
+                }}
+              >
 
-              <thead>
-                <tr
-                  style={{
-                    textAlign: "left",
-                    color: "#64748b",
-                  }}
-                >
-                  <th style={{ paddingBottom: 20 }}>
-                    Mês
-                  </th>
+                <thead>
+                  <tr
+                    style={{
+                      textAlign: "left",
+                      color: "#64748b",
+                    }}
+                  >
+                    <th style={{ padding: "0 12px 16px 0" }}>
+                      Mês
+                    </th>
 
-                  <th>Atendimentos</th>
+                    <th style={{ padding: "0 12px 16px" }}>Atendimentos</th>
 
-                  <th>Pessoas</th>
+                    <th style={{ padding: "0 12px 16px" }}>Pessoas</th>
 
-                  <th>Famílias Acompanhadas</th>
-                </tr>
-              </thead>
+                    <th style={{ padding: "0 0 16px 12px" }}>
+                      Famílias Acompanhadas
+                    </th>
+                  </tr>
+                </thead>
 
-              <tbody>
+                <tbody>
 
-                <TableRow
-                  month="Janeiro"
-                  consultas="124"
-                  pacientes="98"
-                  impacto="84 famílias"
-                />
+                  <TableRow
+                    month="Janeiro"
+                    consultas="124"
+                    pacientes="98"
+                    impacto="84 famílias"
+                  />
 
-                <TableRow
-                  month="Fevereiro"
-                  consultas="156"
-                  pacientes="112"
-                  impacto="102 famílias"
-                />
+                  <TableRow
+                    month="Fevereiro"
+                    consultas="156"
+                    pacientes="112"
+                    impacto="102 famílias"
+                  />
 
-                <TableRow
-                  month="Março"
-                  consultas="210"
-                  pacientes="145"
-                  impacto="128 famílias"
-                />
+                  <TableRow
+                    month="Março"
+                    consultas="210"
+                    pacientes="145"
+                    impacto="128 famílias"
+                  />
 
-              </tbody>
+                </tbody>
 
-            </table>
+              </table>
+            </div>
 
           </div>
 
@@ -321,12 +318,12 @@ function TableRow({ month, consultas, pacientes, impacto }: TableRowProps) {
         borderTop: "1px solid #e2e8f0",
       }}
     >
-      <td style={{ padding: "18px 0" }}>
+      <td style={{ padding: "16px 12px 16px 0", whiteSpace: "nowrap" }}>
         {month}
       </td>
-      <td>{consultas}</td>
-      <td>{pacientes}</td>
-      <td>{impacto}</td>
+      <td style={{ padding: "16px 12px", whiteSpace: "nowrap" }}>{consultas}</td>
+      <td style={{ padding: "16px 12px", whiteSpace: "nowrap" }}>{pacientes}</td>
+      <td style={{ padding: "16px 0 16px 12px", whiteSpace: "nowrap" }}>{impacto}</td>
     </tr>
   );
 }

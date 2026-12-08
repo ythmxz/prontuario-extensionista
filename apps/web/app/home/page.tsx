@@ -15,15 +15,7 @@ const paginas = [
 
 export default function HomeFidelis() {
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        padding: "2rem",
-        maxWidth: "900px",
-        margin: "0 auto",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
+    <main className="page-shell-narrow">
       <h1
         style={{
           margin: 0,
@@ -43,8 +35,8 @@ export default function HomeFidelis() {
 
       <div
         style={{
-          display: "flex",
-          flexDirection: "column",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))",
           gap: "12px",
           marginTop: "24px",
         }}
@@ -57,6 +49,12 @@ export default function HomeFidelis() {
               color: "#0070f3",
               textDecoration: "none",
               fontSize: "1rem",
+              fontWeight: 600,
+              padding: "14px 16px",
+              borderRadius: "10px",
+              border: "1px solid #e2e8f0",
+              background: "#f8fafc",
+              display: "block",
             }}
           >
             {pagina.nome}

@@ -26,13 +26,6 @@ const inputStyle: CSSProperties = {
   outline: "none",
 };
 
-const grid: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "1fr 1fr",
-  gap: 16,
-  marginBottom: 18,
-};
-
 function Campo({
   label,
   htmlFor,
@@ -261,7 +254,7 @@ export default function NovoProntuarioPage() {
               </Campo>
             </div>
 
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="Número do prontuário" htmlFor="numeroProntuario">
                 <input
                   id="numeroProntuario"
@@ -329,13 +322,7 @@ export default function NovoProntuarioPage() {
               </Campo>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 12,
-              }}
-            >
+            <div className={styles.formActions}>
               <Link
                 href="/prontuarios"
                 style={{

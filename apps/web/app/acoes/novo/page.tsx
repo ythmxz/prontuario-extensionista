@@ -166,14 +166,7 @@ export default function NovaAcaoPage() {
 
   return (
     <ProtectedArea>
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "#f5f7fa",
-          padding: "2rem",
-          fontFamily: "Arial, sans-serif",
-        }}
-      >
+      <main className="page-shell-soft">
         <div
           style={{
             maxWidth: "750px",
@@ -202,7 +195,7 @@ export default function NovaAcaoPage() {
             <h1
               style={{
                 margin: 0,
-                fontSize: "2rem",
+                fontSize: "clamp(1.5rem, 3vw, 2rem)",
                 color: "#222",
               }}
             >
@@ -252,15 +245,7 @@ export default function NovaAcaoPage() {
           )}
 
           {/* FORMULÁRIO */}
-          <form
-            onSubmit={handleSubmit}
-            style={{
-              background: "#fff",
-              border: "1px solid #ddd",
-              borderRadius: "10px",
-              padding: "2rem",
-            }}
-          >
+          <form onSubmit={handleSubmit} className="page-form-card">
             {/* TÍTULO */}
             <div style={{ marginBottom: "1.25rem" }}>
               <label
@@ -323,14 +308,7 @@ export default function NovaAcaoPage() {
             </div>
 
             {/* TIPO / LOCAL */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "1rem",
-                marginBottom: "1.25rem",
-              }}
-            >
+            <div className="page-grid-2" style={{ marginBottom: "1.25rem" }}>
               <div>
                 <label
                   htmlFor="tipoAcao"
@@ -426,14 +404,7 @@ export default function NovaAcaoPage() {
             </div>
 
             {/* DATAS */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "1rem",
-                marginBottom: "1.25rem",
-              }}
-            >
+            <div className="page-grid-2" style={{ marginBottom: "1.25rem" }}>
               <div>
                 <label
                   htmlFor="dataInicio"
@@ -523,14 +494,7 @@ export default function NovaAcaoPage() {
             </div>
 
             {/* MODALIDADE / STATUS */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "1rem",
-                marginBottom: "1.25rem",
-              }}
-            >
+            <div className="page-grid-2" style={{ marginBottom: "1.25rem" }}>
               <div>
                 <label
                   htmlFor="modalidade"
@@ -628,13 +592,7 @@ export default function NovaAcaoPage() {
             </div>
 
             {/* BOTÕES */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: "0.75rem",
-              }}
-            >
+            <div className="page-actions">
               <Link
                 href="/acoes"
                 style={{

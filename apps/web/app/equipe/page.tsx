@@ -159,25 +159,8 @@ export default function EquipePage() {
 
   return (
     <ProtectedArea>
-      <main
-        style={{
-          minHeight: "100vh",
-          padding: "2rem",
-          maxWidth: "1200px",
-          margin: "0 auto",
-          fontFamily: "Arial, sans-serif",
-          background: "#fff",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            flexWrap: "wrap",
-          }}
-        >
+      <main className="page-shell">
+        <div className="page-header">
           <div>
             <h1
               style={{
@@ -241,15 +224,7 @@ export default function EquipePage() {
           </p>
         ) : (
           <>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns:
-                  "repeat(auto-fit, minmax(180px, 1fr))",
-                gap: "1rem",
-                marginTop: "2rem",
-              }}
-            >
+            <div className="page-stats-grid" style={{ marginTop: "2rem" }}>
               <div
                 style={{
                   padding: "1.25rem",
@@ -458,7 +433,7 @@ export default function EquipePage() {
 
                           <div
                             style={{
-                              minWidth: "260px",
+                              minWidth: "min(260px, 100%)",
                               flex: "1",
                             }}
                           >

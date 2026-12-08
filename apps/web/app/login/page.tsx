@@ -169,17 +169,15 @@ export default function LoginPage() {
             </p>
           ) : null}
 
-          {(userName !== null) ? <div>
+          {(userName !== null) ? <div className="logged-in-box">
             <p className={`form-feedback ${status}`} aria-live="polite">
               Você já está logado como:<br/>
               {userName}
             </p>
 
-            <p className={`form-feedback ${status}`} aria-live="polite">
-              <button type="submit" onClick={onClick} className="signup-btn">
-                {isLoading ? "Entrando..." : "Entrar"}
-              </button>
-            </p>
+            <button type="button" onClick={onClick} className="signup-btn">
+              {isLoading ? "Entrando..." : "Entrar"}
+            </button>
 
             <div className="divider">
               <span></span>

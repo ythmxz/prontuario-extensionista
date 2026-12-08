@@ -204,66 +204,25 @@ export default function Pacientes() {
           </div>
 
           {/* TOP ACTIONS */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 20,
-              marginBottom: 20,
-              gap: 16,
-              flexWrap: "wrap",
-            }}
-          >
-          {/* SEARCH */}
-          <div
-            style={{
-              background: "white",
-              padding: "12px 18px",
-              borderRadius: 14,
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              width: 320,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-            }}
-          >
-            <Search size={18} color="#64748b" />
+          <div className={styles.toolbar}>
+            {/* SEARCH */}
+            <div className={styles.searchBox}>
+              <Search size={18} color="#64748b" style={{ flexShrink: 0 }} />
 
-            <input
-              type="text"
-              value={busca}
-              onChange={(event) => setBusca(event.target.value)}
-              placeholder="Nome, CPF ou e-mail"
-              aria-label="Buscar paciente"
-              style={{
-                border: "none",
-                outline: "none",
-                width: "100%",
-                fontSize: 14,
-              }}
-            />
-          </div>
+              <input
+                type="text"
+                value={busca}
+                onChange={(event) => setBusca(event.target.value)}
+                placeholder="Nome, CPF ou e-mail"
+                aria-label="Buscar paciente"
+              />
+            </div>
 
-          {/* BUTTON */}
-          <Link
-            href="/pacientes/novo"
-            style={{
-              background: "#2563eb",
-              color: "white",
-              borderRadius: 14,
-              padding: "12px 18px",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            <Plus size={18} />
-            Novo Paciente
-          </Link>
-
+            {/* BUTTON */}
+            <Link href="/pacientes/novo" className={styles.primaryCta}>
+              <Plus size={18} />
+              Novo Paciente
+            </Link>
           </div>
 
           {loading && (
@@ -408,10 +367,13 @@ function Info({ label, value }: { label: string; value: string }) {
         background: "#f8fafc",
         padding: "10px 14px",
         borderRadius: 10,
+        minWidth: 0,
       }}
     >
       <strong style={{ fontSize: 13, color: "#64748b" }}>{label}</strong>
-      <div style={{ fontSize: 14, marginTop: 2 }}>{value}</div>
+      <div style={{ fontSize: 14, marginTop: 2, wordBreak: "break-word" }}>
+        {value}
+      </div>
     </div>
   );
 }
@@ -442,11 +404,20 @@ function CartaoParticipante({
           flexWrap: "wrap",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            minWidth: 0,
+            flex: "1 1 200px",
+          }}
+        >
           <div
             style={{
               width: 40,
               height: 40,
+              flexShrink: 0,
               borderRadius: "50%",
               background: "#dbeafe",
               display: "flex",
@@ -459,8 +430,8 @@ function CartaoParticipante({
             {pessoa.nome.charAt(0)}
           </div>
 
-          <div>
-            <strong>{pessoa.nome}</strong>
+          <div style={{ minWidth: 0 }}>
+            <strong style={{ wordBreak: "break-word" }}>{pessoa.nome}</strong>
             <p style={mutedText}>CPF: {pessoa.cpf}</p>
           </div>
         </div>
@@ -480,14 +451,7 @@ function CartaoParticipante({
       </div>
 
       {!detalhado && (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 12,
-            marginTop: 16,
-          }}
-        >
+        <div className={styles.infoGrid}>
           {pessoa.email && <Info label="E-mail" value={pessoa.email} />}
           {pessoa.telefone && <Info label="Telefone" value={pessoa.telefone} />}
           {participante.escolaridade && (

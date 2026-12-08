@@ -41,10 +41,10 @@ export default function AcoesPage() {
 
   return (
     <ProtectedArea>
-      <div style={{ padding: "2rem", fontFamily: "sans-serif", maxWidth: "800px", margin: "0 auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem" }}>
+      <main className="page-shell-narrow">
+        <div className="page-header" style={{ marginBottom: "2rem" }}>
           <h1>Gerenciamento de Ações Extensionistas</h1>
-          <Link href="/acoes/novo" style={{ background: "#0070f3", color: "#fff", padding: "0.5rem 1rem", textDecoration: "none", borderRadius: "4px", fontWeight: "bold" }}>
+          <Link href="/acoes/novo" style={{ background: "#0070f3", color: "#fff", padding: "0.65rem 1rem", textDecoration: "none", borderRadius: "6px", fontWeight: "bold", whiteSpace: "nowrap" }}>
             + Nova Ação
           </Link>
         </div>
@@ -62,14 +62,14 @@ export default function AcoesPage() {
               <li key={acao.id} style={{ border: "1px solid #ddd", padding: "1rem", borderRadius: "6px", background: "#f9f9f9" }}>
                 <h3 style={{ margin: "0 0 0.5rem 0", color: "#0070f3" }}>{acao.titulo}</h3>
                 <p style={{ margin: "0 0 0.5rem 0" }}>{acao.descricao}</p>
-                <small style={{ color: "#666" }}>
+                <small style={{ color: "#666", lineHeight: 1.5, display: "block" }}>
                   Modalidade: <strong>{acao.modalidade}</strong> | Status: <strong>{acao.status}</strong> | Carga Horária: <strong>{acao.cargaHoraria}h</strong>
                 </small>
               </li>
             ))}
           </ul>
         )}
-      </div>
+      </main>
     </ProtectedArea>
   );
 }

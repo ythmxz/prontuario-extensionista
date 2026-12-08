@@ -37,13 +37,6 @@ const inputStyle: CSSProperties = {
   outline: "none",
 };
 
-const grid: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "1fr 1fr",
-  gap: 16,
-  marginBottom: 18,
-};
-
 function Campo({
   label,
   htmlFor,
@@ -281,7 +274,7 @@ export default function NovoAtendimentoPage() {
             className={styles.box}
             style={{ marginTop: 20, maxWidth: 800 }}
           >
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="Paciente *" htmlFor="paciente">
                 <select
                   id="paciente"
@@ -323,7 +316,7 @@ export default function NovoAtendimentoPage() {
               </Campo>
             </div>
 
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="Profissional *" htmlFor="profissional">
                 <select
                   id="profissional"
@@ -362,7 +355,7 @@ export default function NovoAtendimentoPage() {
               </Campo>
             </div>
 
-            <div style={grid}>
+            <div className={styles.formGrid2}>
               <Campo label="Data e hora *" htmlFor="dataAtendimento">
                 <input
                   id="dataAtendimento"
@@ -422,13 +415,7 @@ export default function NovoAtendimentoPage() {
               </Campo>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 12,
-              }}
-            >
+            <div className={styles.formActions}>
               <Link
                 href="/agenda"
                 style={{

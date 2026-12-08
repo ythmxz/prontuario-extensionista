@@ -183,16 +183,7 @@ export default function NovaParticipacaoPage() {
 
   return (
     <ProtectedArea>
-      <main
-        style={{
-          minHeight: "100vh",
-          padding: "2rem",
-          maxWidth: "800px",
-          margin: "0 auto",
-          fontFamily: "Arial, sans-serif",
-          background: "#fff",
-        }}
-      >
+      <main className="page-shell-narrow">
         <div
           style={{
             marginBottom: "2rem",
@@ -453,13 +444,7 @@ export default function NovaParticipacaoPage() {
               />
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                gap: "0.75rem",
-                marginTop: "0.5rem",
-              }}
-            >
+            <div className="page-actions-start" style={{ marginTop: "0.5rem" }}>
               <button
                 type="submit"
                 disabled={salvando}
