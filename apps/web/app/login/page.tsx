@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, type ChangeEvent, type FormEvent } from "react";
-import { API_URL, Result } from "../common";
+import { API_URL, getWithAuth, Result } from "@/app/common";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,6 +35,27 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const isLoading = status === "loading";
 
+  const [userName, setUserName] = useState<string | null>(null);
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const response = await getWithAuth(`${API_URL}/auth/info`);
+
+        if (!response.ok) {
+          console.log("TODO: handle error");
+          return;
+        }
+
+        const json = await response.json();
+        setUserName(json.name);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+
+    loadData();
+  }, []);
+
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
@@ -50,6 +71,10 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     setReturnTo(params.get("returnTo"));
   }, []);
+
+  const onClick = async () => {
+    router.push("/dashboard");
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -143,6 +168,25 @@ export default function LoginPage() {
               Por favor faça o login antes de acessar a página.
             </p>
           ) : null}
+
+          {(userName !== null) ? <div>
+            <p className={`form-feedback ${status}`} aria-live="polite">
+              Você já está logado como:<br/>
+              {userName}
+            </p>
+
+            <p className={`form-feedback ${status}`} aria-live="polite">
+              <button type="submit" onClick={onClick} className="signup-btn">
+                {isLoading ? "Entrando..." : "Entrar"}
+              </button>
+            </p>
+
+            <div className="divider">
+              <span></span>
+              <p>ou</p>
+              <span></span>
+            </div>
+          </div> : null}
 
           <form className="register-form" onSubmit={handleSubmit}>
             <input
