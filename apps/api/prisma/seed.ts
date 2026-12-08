@@ -354,43 +354,39 @@ async function main() {
   });
 
   // =========================================================
-  // PROFESSORES
+  // DADOS ACADÊMICOS EM PESSOAS (PROFESSORES E ALUNOS)
   // =========================================================
 
-  await prisma.professor.create({
+  await prisma.pessoa.update({
+    where: { id: pessoa1.id },
     data: {
-      pessoaId: pessoa1.id,
       departamentoId: departamentoDEC.id,
       matricula: "PROF001",
       vinculo: "Professor efetivo",
     },
   });
 
-  await prisma.professor.create({
+  await prisma.pessoa.update({
+    where: { id: pessoa2.id },
     data: {
-      pessoaId: pessoa2.id,
       departamentoId: departamentoDCSAU.id,
       matricula: "PROF002",
       vinculo: "Professor efetivo",
     },
   });
 
-  await prisma.professor.create({
+  await prisma.pessoa.update({
+    where: { id: pessoa11.id },
     data: {
-      pessoaId: pessoa11.id,
       departamentoId: departamentoDFCH.id,
       matricula: "PROF003",
       vinculo: "Professor efetivo",
     },
   });
 
-  // =========================================================
-  // ALUNOS
-  // =========================================================
-
-  await prisma.aluno.create({
+  await prisma.pessoa.update({
+    where: { id: pessoa3.id },
     data: {
-      pessoaId: pessoa3.id,
       cursoId: cursoComputacao.id,
       matricula: "20260001",
       periodoAtual: 5,
@@ -398,9 +394,9 @@ async function main() {
     },
   });
 
-  await prisma.aluno.create({
+  await prisma.pessoa.update({
+    where: { id: pessoa4.id },
     data: {
-      pessoaId: pessoa4.id,
       cursoId: cursoEnfermagem.id,
       matricula: "20260002",
       periodoAtual: 6,
@@ -408,9 +404,9 @@ async function main() {
     },
   });
 
-  await prisma.aluno.create({
+  await prisma.pessoa.update({
+    where: { id: pessoa13.id },
     data: {
-      pessoaId: pessoa13.id,
       cursoId: cursoSaudeColetiva.id,
       matricula: "20250003",
       periodoAtual: 4,
@@ -418,9 +414,9 @@ async function main() {
     },
   });
 
-  await prisma.aluno.create({
+  await prisma.pessoa.update({
+    where: { id: pessoa15.id },
     data: {
-      pessoaId: pessoa15.id,
       cursoId: cursoHistoria.id,
       matricula: "20240004",
       periodoAtual: 7,
@@ -1016,9 +1012,7 @@ async function main() {
   console.log("- 3 departamentos");
   console.log("- 4 colegiados");
   console.log("- 4 cursos");
-  console.log("- 15 pessoas");
-  console.log("- 3 professores");
-  console.log("- 4 alunos");
+  console.log("- 15 pessoas (incluindo 3 professores e 4 alunos)");
   console.log("- 2 núcleos");
   console.log("- 3 linhas de atuação");
   console.log("- 3 tipos de ação");

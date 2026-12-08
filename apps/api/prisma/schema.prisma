@@ -79,7 +79,7 @@ model Departamento {
   sigla String @db.VarChar(20)
   colegiados Colegiado[]
   nucleos Nucleo[]
-  professores Professor[]
+  professores Pessoa[]
 
   @@map("departamento")
 }
@@ -105,36 +105,9 @@ model Curso {
   cargaHoraria Int?
   duracaoPeriodos Int?
   colegiado Colegiado @relation(fields: [colegiadoId], references: [id])
-  alunos Aluno[]
+  alunos Pessoa[]
 
   @@map("curso")
-}
-
-model Aluno {
-  id Int @id @default(autoincrement())
-  pessoaId Int @unique
-  cursoId Int
-
-  matricula String @unique @db.VarChar(30)
-  periodoAtual Int?
-  dataIngresso DateTime @db.Date
-  pessoa Pessoa @relation(fields: [pessoaId], references: [id])
-  curso Curso @relation(fields: [cursoId], references: [id])
-
-  @@map("aluno")
-}
-
-model Professor {
-  id Int @id @default(autoincrement())
-  pessoaId Int @unique
-  departamentoId Int
-
-  matricula String @unique @db.VarChar(30)
-  vinculo String? @db.VarChar(80)
-  pessoa Pessoa @relation(fields: [pessoaId], references: [id])
-  departamento Departamento @relation(fields: [departamentoId], references: [id])
-
-  @@map("professor")
 }
 
 model Nucleo {
@@ -232,6 +205,8 @@ model DocumentoAcao {
 
 model Pessoa {
   id Int @id @default(autoincrement())
+  cursoId Int?
+  departamentoId Int?
 
   cpf String @unique @db.VarChar(11)
   nome String @db.VarChar(200)
@@ -242,9 +217,14 @@ model Pessoa {
   endereco String? @db.Text
   municipio String? @db.VarChar(100)
   uf String? @db.Char(2)
+  matricula String? @unique @db.VarChar(30)
+  periodoAtual Int?
+  dataIngresso DateTime? @db.Date
+  vinculo String? @db.VarChar(80)
+
+  curso Curso? @relation(fields: [cursoId], references: [id])
+  departamento Departamento? @relation(fields: [departamentoId], references: [id])
   paciente Paciente?
-  aluno Aluno?
-  professor Professor?
   atendimentos Atendimento[]
 
   @@map("pessoa")
