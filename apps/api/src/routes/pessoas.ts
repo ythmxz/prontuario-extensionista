@@ -7,6 +7,8 @@ import {
 
 const pessoaSelect = {
   id: true,
+  cursoId: true,
+  departamentoId: true,
   cpf: true,
   nome: true,
   dataNascimento: true,
@@ -16,6 +18,10 @@ const pessoaSelect = {
   endereco: true,
   municipio: true,
   uf: true,
+  matricula: true,
+  periodoAtual: true,
+  dataIngresso: true,
+  vinculo: true,
 };
 
 export async function pessoasRoutes(app: FastifyInstance) {
@@ -65,6 +71,40 @@ export async function pessoasRoutes(app: FastifyInstance) {
       },
 
       uf: {
+        ...trimmedStringFieldConfig,
+        optional: true,
+      },
+
+      cursoId: {
+        type: "number",
+        optional: true,
+      },
+
+      departamentoId: {
+        type: "number",
+        optional: true,
+      },
+
+      matricula: {
+        ...trimmedStringFieldConfig,
+        optional: true,
+      },
+
+      periodoAtual: {
+        type: "number",
+        optional: true,
+      },
+
+      dataIngresso: {
+        type: "string",
+        optional: true,
+        process: (value) => {
+          const date = new Date(String(value));
+          return Number.isNaN(date.getTime()) ? undefined : date;
+        },
+      },
+
+      vinculo: {
         ...trimmedStringFieldConfig,
         optional: true,
       },
