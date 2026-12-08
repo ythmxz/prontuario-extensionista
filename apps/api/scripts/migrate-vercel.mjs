@@ -10,4 +10,6 @@ const hasDbUrl = Boolean(
 if (process.env.VERCEL && hasDbUrl) {
   console.log("Running prisma migrate deploy on Vercel...");
   execSync("pnpm exec prisma migrate deploy", { stdio: "inherit" });
+  console.log("Running idempotent base seed on Vercel...");
+  execSync("pnpm run seed:base", { stdio: "inherit" });
 }

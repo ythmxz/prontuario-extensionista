@@ -8,10 +8,12 @@
     "dev": "tsx watch src/server.mts",
     "lint": "tsc --noEmit",
     "start": "node dist/server.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "seed:base": "tsx prisma/seed-base.ts",
+    "seed:demo": "tsx prisma/seed.ts"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed-base.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.2.0",
