@@ -109,11 +109,18 @@ docker compose ps
 **Aplique as migrações e gere o client Prisma**:
 
 Isso deve ser feito inicialmente, e toda vez que o banco de dados for
-inicializado.
+atualizado (nem sempre todos precisam ser rodados, mas rodar todos não
+irá causar problemas).
 
 ```bash
+# aplicar as migrações
 pnpm --filter api exec prisma migrate dev
+
+# gerar o código do prisma para uso no backend
 pnpm --filter api exec prisma generate
+
+# atualizar os registros base requeridos pelo banco de dados
+pnpm --filter api seed:base
 ```
 
 ## Desenvolvimento e testagem
