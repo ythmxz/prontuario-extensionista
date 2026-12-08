@@ -26,7 +26,7 @@ type Participacao = {
   };
 };
 
-type Participante = {
+type Paciente = {
   id: number;
   pessoaId: number;
   escolaridade?: string | null;
@@ -92,54 +92,54 @@ function acaoAnterior(participacao: Participacao) {
 }
 
 export default function Pacientes() {
-  const [participantes, setParticipantes] = useState<Participante[]>([]);
+  const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
 
   useEffect(() => {
-    async function carregarParticipantes() {
+    async function carregarPacientes() {
       try {
         setLoading(true);
         setErro("");
 
-        const response = await fetch(`${API_URL}/participantes`, {
+        const response = await fetch(`${API_URL}/pacientes`, {
           method: "GET",
           cache: "no-store",
         });
 
         if (!response.ok) {
           throw new Error(
-            `Erro ao carregar participantes: ${response.status} ${response.statusText}`
+            `Erro ao carregar pacientes: ${response.status} ${response.statusText}`
           );
         }
 
         const data = await response.json();
-        setParticipantes(Array.isArray(data) ? data : []);
+        setPacientes(Array.isArray(data) ? data : []);
       } catch (error) {
-        console.error("Erro ao buscar participantes:", error);
+        console.error("Erro ao buscar pacientes:", error);
         setErro(
           error instanceof Error
             ? error.message
-            : "Não foi possível carregar os participantes."
+            : "Não foi possível carregar os pacientes."
         );
-        setParticipantes([]);
+        setPacientes([]);
       } finally {
         setLoading(false);
       }
     }
 
-    carregarParticipantes();
+    carregarPacientes();
   }, []);
 
-  const participantesFiltrados = useMemo(() => {
+  const pacientesFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    if (!termo) return participantes;
+    if (!termo) return pacientes;
 
-    return participantes.filter((participante) => {
-      const nome = participante.pessoa.nome.toLowerCase();
-      const cpf = participante.pessoa.cpf.toLowerCase();
-      const email = participante.pessoa.email?.toLowerCase() || "";
+    return pacientes.filter((paciente) => {
+      const nome = paciente.pessoa.nome.toLowerCase();
+      const cpf = paciente.pessoa.cpf.toLowerCase();
+      const email = paciente.pessoa.email?.toLowerCase() || "";
 
       return (
         nome.includes(termo) ||
@@ -147,37 +147,37 @@ export default function Pacientes() {
         email.includes(termo)
       );
     });
-  }, [participantes, busca]);
+  }, [pacientes, busca]);
 
-  const participantesAtuais = useMemo(() => {
-    return participantesFiltrados
-      .map((participante) => ({
-        ...participante,
-        participacoes: participante.participacoes.filter(acaoEmAndamento),
+  const pacientesAtuais = useMemo(() => {
+    return pacientesFiltrados
+      .map((paciente) => ({
+        ...paciente,
+        participacoes: paciente.participacoes.filter(acaoEmAndamento),
       }))
-      .filter((participante) => participante.participacoes.length > 0);
-  }, [participantesFiltrados]);
+      .filter((paciente) => paciente.participacoes.length > 0);
+  }, [pacientesFiltrados]);
 
-  const participantesSemAcoes = useMemo(() => {
-    return participantesFiltrados.filter(
-      (participante) => participante.participacoes.length === 0
+  const pacientesSemAcoes = useMemo(() => {
+    return pacientesFiltrados.filter(
+      (paciente) => paciente.participacoes.length === 0
     );
-  }, [participantesFiltrados]);
+  }, [pacientesFiltrados]);
 
-  const participantesHistoricos = useMemo(() => {
-    return participantesFiltrados
-      .map((participante) => ({
-        ...participante,
-        participacoes: participante.participacoes.filter(acaoAnterior),
+  const pacientesHistoricos = useMemo(() => {
+    return pacientesFiltrados
+      .map((paciente) => ({
+        ...paciente,
+        participacoes: paciente.participacoes.filter(acaoAnterior),
       }))
-      .filter((participante) => participante.participacoes.length > 0);
-  }, [participantesFiltrados]);
+      .filter((paciente) => paciente.participacoes.length > 0);
+  }, [pacientesFiltrados]);
 
   return (
     <AppShell>
       <PageHeader
         title="Pacientes"
-        description="Participantes das ações extensionistas em andamento e histórico de ações anteriores."
+        description="Pacientes das ações extensionistas em andamento e histórico de ações anteriores."
         action={
           <Button asChild>
             <Link href="/pacientes/novo">
@@ -205,7 +205,7 @@ export default function Pacientes() {
         <Card>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Carregando participantes...
+              Carregando pacientes...
             </p>
           </CardContent>
         </Card>
@@ -213,7 +213,7 @@ export default function Pacientes() {
 
       {erro && (
         <Alert variant="destructive">
-          <AlertTitle>Erro ao carregar participantes</AlertTitle>
+          <AlertTitle>Erro ao carregar pacientes</AlertTitle>
           <AlertDescription>{erro}</AlertDescription>
         </Alert>
       )}
@@ -221,16 +221,16 @@ export default function Pacientes() {
       {!loading && (
         <div className="app-section-stack">
           <Secao
-            titulo="Participantes em ações em andamento"
-            descricao="Participantes atualmente vinculados a ações em andamento."
-            total={participantesAtuais.length}
-            vazio="Nenhum participante encontrado em ações em andamento."
+            titulo="Pacientes em ações em andamento"
+            descricao="Pacientes atualmente vinculados a ações em andamento."
+            total={pacientesAtuais.length}
+            vazio="Nenhum paciente encontrado em ações em andamento."
           >
-            {participantesAtuais.map((participante) => (
-              <CartaoParticipante
-                key={participante.id}
-                participante={participante}
-                badge="Participante atual"
+            {pacientesAtuais.map((paciente) => (
+              <CartaoPaciente
+                key={paciente.id}
+                paciente={paciente}
+                badge="Paciente atual"
                 tituloLista="Ações em andamento"
                 detalhado={false}
               />
@@ -240,13 +240,13 @@ export default function Pacientes() {
           <Secao
             titulo="Pacientes sem ações"
             descricao="Pacientes cadastrados que ainda não participaram de nenhuma ação."
-            total={participantesSemAcoes.length}
+            total={pacientesSemAcoes.length}
             vazio="Nenhum paciente sem ações encontrado."
           >
-            {participantesSemAcoes.map((participante) => (
-              <CartaoParticipante
-                key={participante.id}
-                participante={participante}
+            {pacientesSemAcoes.map((paciente) => (
+              <CartaoPaciente
+                key={paciente.id}
+                paciente={paciente}
                 badge="Sem ações"
                 tituloLista=""
                 detalhado={false}
@@ -255,15 +255,15 @@ export default function Pacientes() {
           </Secao>
 
           <Secao
-            titulo="Participantes de ações anteriores"
-            descricao="Histórico de participantes de ações já concluídas."
-            total={participantesHistoricos.length}
-            vazio="Nenhum participante encontrado no histórico de ações anteriores."
+            titulo="Pacientes de ações anteriores"
+            descricao="Histórico de pacientes de ações já concluídas."
+            total={pacientesHistoricos.length}
+            vazio="Nenhum paciente encontrado no histórico de ações anteriores."
           >
-            {participantesHistoricos.map((participante) => (
-              <CartaoParticipante
-                key={participante.id}
-                participante={participante}
+            {pacientesHistoricos.map((paciente) => (
+              <CartaoPaciente
+                key={paciente.id}
+                paciente={paciente}
                 badge="Histórico"
                 tituloLista="Histórico de ações"
                 detalhado
@@ -300,7 +300,7 @@ function Secao({
         </div>
 
         <Badge variant="default">
-          {total} {total === 1 ? "participante" : "participantes"}
+          {total} {total === 1 ? "paciente" : "pacientes"}
         </Badge>
       </div>
 
@@ -326,20 +326,20 @@ function Info({ label, value }: { label: string; value: string }) {
   );
 }
 
-function CartaoParticipante({
-  participante,
+function CartaoPaciente({
+  paciente,
   badge,
   tituloLista,
   detalhado,
 }: {
-  participante: Participante;
+  paciente: Paciente;
   badge: string;
   tituloLista: string;
   detalhado: boolean;
 }) {
-  const { pessoa } = participante;
-  const atual = participante.participacoes.length > 0 && !detalhado;
-  const semAcoes = participante.participacoes.length === 0;
+  const { pessoa } = paciente;
+  const atual = paciente.participacoes.length > 0 && !detalhado;
+  const semAcoes = paciente.participacoes.length === 0;
 
   return (
     <Card>
@@ -363,14 +363,14 @@ function CartaoParticipante({
         </div>
 
         {!detalhado &&
-          (pessoa.email || pessoa.telefone || participante.escolaridade) && (
+          (pessoa.email || pessoa.telefone || paciente.escolaridade) && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {pessoa.email && <Info label="E-mail" value={pessoa.email} />}
               {pessoa.telefone && (
                 <Info label="Telefone" value={pessoa.telefone} />
               )}
-              {participante.escolaridade && (
-                <Info label="Escolaridade" value={participante.escolaridade} />
+              {paciente.escolaridade && (
+                <Info label="Escolaridade" value={paciente.escolaridade} />
               )}
             </div>
           )}
@@ -382,7 +382,7 @@ function CartaoParticipante({
             </h4>
 
             <div className="flex flex-col divide-y divide-border">
-              {participante.participacoes.map((participacao) => (
+              {paciente.participacoes.map((participacao) => (
                 <div
                   key={participacao.id}
                   className="py-3 first:pt-0 last:pb-0 text-sm leading-relaxed"

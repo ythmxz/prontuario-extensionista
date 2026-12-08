@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma.ts";
 
 type NovoProntuarioBody = {
-  participanteId?: number | string;
+  pacienteId?: number | string;
   numeroProntuario?: string;
   dataAbertura?: string;
   tipoSanguineo?: string;
@@ -22,13 +22,13 @@ export async function prontuariosRoutes(app: FastifyInstance) {
     return await prisma.prontuario.findMany({
       select: {
         id: true,
-        participanteId: true,
+        pacienteId: true,
         numeroProntuario: true,
         dataAbertura: true,
         tipoSanguineo: true,
         alergias: true,
         obsGerais: true,
-        participante: {
+        paciente: {
           select: {
             pessoa: {
               select: { nome: true, cpf: true, email: true },
@@ -52,13 +52,13 @@ export async function prontuariosRoutes(app: FastifyInstance) {
   app.post("/prontuarios", async (request, reply) => {
     const body = (request.body ?? {}) as NovoProntuarioBody;
 
-    const participanteId = Number(body.participanteId);
+    const pacienteId = Number(body.pacienteId);
     const tipoSanguineo = body.tipoSanguineo?.trim().toUpperCase();
     const dataAbertura = body.dataAbertura
       ? new Date(body.dataAbertura)
       : undefined;
 
-    if (!Number.isInteger(participanteId) || participanteId <= 0) {
+    if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
       return reply.status(400).send({ message: "Paciente e obrigatorio." });
     }
 
@@ -70,16 +70,16 @@ export async function prontuariosRoutes(app: FastifyInstance) {
       return reply.status(400).send({ message: "Data de abertura invalida." });
     }
 
-    const participante = await prisma.participante.findUnique({
-      where: { id: participanteId },
+    const paciente = await prisma.paciente.findUnique({
+      where: { id: pacienteId },
     });
 
-    if (!participante) {
+    if (!paciente) {
       return reply.status(404).send({ message: "Paciente nao encontrado." });
     }
 
     const existente = await prisma.prontuario.findUnique({
-      where: { participanteId },
+      where: { pacienteId },
     });
 
     if (existente) {
@@ -90,7 +90,7 @@ export async function prontuariosRoutes(app: FastifyInstance) {
 
     const numeroProntuario =
       body.numeroProntuario?.trim() ||
-      `PRT-${String(participanteId).padStart(6, "0")}`;
+      `PRT-${String(pacienteId).padStart(6, "0")}`;
 
     if (numeroProntuario.length > 30) {
       return reply
@@ -110,7 +110,7 @@ export async function prontuariosRoutes(app: FastifyInstance) {
 
     const prontuario = await prisma.prontuario.create({
       data: {
-        participanteId,
+        pacienteId,
         numeroProntuario,
         dataAbertura,
         tipoSanguineo: tipoSanguineo || null,

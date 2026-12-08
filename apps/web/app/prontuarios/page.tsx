@@ -29,13 +29,13 @@ type AtendimentoResumo = {
 
 type Prontuario = {
   id: number;
-  participanteId: number;
+  pacienteId: number;
   numeroProntuario: string;
   dataAbertura: string;
   tipoSanguineo?: string | null;
   alergias?: string | null;
   obsGerais?: string | null;
-  participante: {
+  paciente: {
     pessoa: { nome: string; cpf: string; email?: string | null };
   };
   atendimentos: AtendimentoResumo[];
@@ -106,7 +106,7 @@ export default function Prontuarios() {
     if (!termo) return prontuarios;
 
     return prontuarios.filter((p) => {
-      const { nome, cpf, email } = p.participante.pessoa;
+      const { nome, cpf, email } = p.paciente.pessoa;
       return (
         nome.toLowerCase().includes(termo) ||
         cpf.includes(termo) ||
@@ -252,7 +252,7 @@ export default function Prontuarios() {
 }
 
 function RecordDetails({ prontuario }: { prontuario: Prontuario }) {
-  const { pessoa } = prontuario.participante;
+  const { pessoa } = prontuario.paciente;
   const comAtendimentos = prontuario.atendimentos.length > 0;
 
   return (
@@ -306,7 +306,7 @@ function MobileRecordCard({
   aberto: boolean;
   onToggle: () => void;
 }) {
-  const { pessoa } = prontuario.participante;
+  const { pessoa } = prontuario.paciente;
   const ultimo = prontuario.atendimentos[0];
   const comAtendimentos = prontuario.atendimentos.length > 0;
 
@@ -392,7 +392,7 @@ function RecordRow({
   aberto: boolean;
   onToggle: () => void;
 }) {
-  const { pessoa } = prontuario.participante;
+  const { pessoa } = prontuario.paciente;
   const ultimo = prontuario.atendimentos[0];
   const comAtendimentos = prontuario.atendimentos.length > 0;
 

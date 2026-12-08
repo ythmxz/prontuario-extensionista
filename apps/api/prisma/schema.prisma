@@ -241,7 +241,7 @@ model Pessoa {
   endereco String? @db.Text
   municipio String? @db.VarChar(100)
   uf String? @db.Char(2)
-  participante Participante?
+  paciente Paciente?
   membroEquipe MembroEquipe?
   aluno Aluno?
   professor Professor?
@@ -259,7 +259,7 @@ model User {
 }
 
 // Paciente beneficiado pela ação extensionista
-model Participante {
+model Paciente {
   id Int @id @default(autoincrement())
   pessoaId Int @unique
 
@@ -271,7 +271,7 @@ model Participante {
   participacoes ParticipacaoAcao[]
   prontuario Prontuario?
 
-  @@map("participante")
+  @@map("paciente")
 }
 
 model MembroEquipe {
@@ -308,29 +308,29 @@ model EquipeAcao {
 // Participação de um paciente em uma ação.
 model ParticipacaoAcao {
   id Int @id @default(autoincrement())
-  participanteId Int
+  pacienteId Int
   acaoId Int
 
   dataParticipacao DateTime @db.Date
   frequencia FrequenciaParticipacao @default(PRESENTE)
   observacoes String? @db.Text
-  participante Participante @relation(fields: [participanteId], references: [id])
+  paciente Paciente @relation(fields: [pacienteId], references: [id])
   acao AcaoExtensionista @relation(fields: [acaoId], references: [id])
 
-  @@unique([participanteId, acaoId])
+  @@unique([pacienteId, acaoId])
   @@map("participacao_acao")
 }
 
 model Prontuario {
   id Int @id @default(autoincrement())
-  participanteId Int @unique
+  pacienteId Int @unique
 
   numeroProntuario String @unique @db.VarChar(30)
   dataAbertura DateTime @default(now()) @db.Date
   tipoSanguineo String? @db.VarChar(5)
   alergias String? @db.Text
   obsGerais String? @db.Text
-  participante Participante @relation(fields: [participanteId], references: [id])
+  paciente Paciente @relation(fields: [pacienteId], references: [id])
   atendimentos Atendimento[]
 
   @@map("prontuario")

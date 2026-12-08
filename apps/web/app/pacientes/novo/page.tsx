@@ -70,7 +70,7 @@ export default function NovoPacientePage() {
         throw new Error("A UF deve ter 2 letras.");
       }
 
-      const response = await fetch(`${API_URL}/participantes`, {
+      const response = await fetch(`${API_URL}/pacientes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

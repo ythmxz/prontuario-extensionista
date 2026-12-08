@@ -24,7 +24,7 @@ type Atendimento = {
   tipoAtendimento: string;
   motivoConsulta: string;
   prontuario: {
-    participante: {
+    paciente: {
       pessoa: { nome: string };
     };
   };
@@ -221,7 +221,7 @@ export default function Agenda() {
                           <Avatar fallback={<User className="size-4" />} />
                           <div className="min-w-0">
                             <p className="break-words font-semibold text-foreground">
-                              {atendimento.prontuario.participante.pessoa.nome}
+                              {atendimento.prontuario.paciente.pessoa.nome}
                             </p>
                             <p className="text-xs text-muted-foreground">
                               {TIPOS[atendimento.tipoAtendimento] ??

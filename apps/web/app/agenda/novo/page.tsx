@@ -68,7 +68,7 @@ export default function NovoAtendimentoPage() {
   const [acoes, setAcoes] = useState<AcaoOpcao[]>([]);
   const [profissionais, setProfissionais] = useState<ProfissionalOpcao[]>([]);
 
-  const [participanteId, setParticipanteId] = useState("");
+  const [pacienteId, setPacienteId] = useState("");
   const [acaoId, setAcaoId] = useState("");
   const [profissionalId, setProfissionalId] = useState("");
   const [tipoAtendimento, setTipoAtendimento] = useState("");
@@ -88,7 +88,7 @@ export default function NovoAtendimentoPage() {
       try {
         const [listaPacientes, listaAcoes, listaProfissionais] =
           await Promise.all([
-            buscarLista<PacienteOpcao>("/participantes"),
+            buscarLista<PacienteOpcao>("/pacientes"),
             buscarLista<AcaoOpcao>("/acoes-extensionistas"),
             buscarLista<ProfissionalOpcao>("/atendimentos/profissionais"),
           ]);
@@ -118,7 +118,7 @@ export default function NovoAtendimentoPage() {
     setSucesso(false);
 
     try {
-      if (!participanteId) throw new Error("Selecione o paciente.");
+      if (!pacienteId) throw new Error("Selecione o paciente.");
       if (!acaoId) throw new Error("Selecione a ação.");
       if (!profissionalId) throw new Error("Selecione o profissional.");
       if (!tipoAtendimento) throw new Error("Selecione o tipo de atendimento.");
@@ -133,7 +133,7 @@ export default function NovoAtendimentoPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          participanteId: Number(participanteId),
+          pacienteId: Number(pacienteId),
           acaoId: Number(acaoId),
           profissionalId: Number(profissionalId),
           tipoAtendimento,
@@ -205,8 +205,8 @@ export default function NovoAtendimentoPage() {
               <Campo label="Paciente *" htmlFor="paciente">
                 <Select
                   id="paciente"
-                  value={participanteId}
-                  onChange={(e) => setParticipanteId(e.target.value)}
+                  value={pacienteId}
+                  onChange={(e) => setPacienteId(e.target.value)}
                   disabled={carregando}
                   required
                 >

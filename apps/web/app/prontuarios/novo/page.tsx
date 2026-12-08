@@ -49,7 +49,7 @@ export default function NovoProntuarioPage() {
 
   const [pacientes, setPacientes] = useState<PacienteOpcao[]>([]);
 
-  const [participanteId, setParticipanteId] = useState("");
+  const [pacienteId, setPacienteId] = useState("");
   const [numeroProntuario, setNumeroProntuario] = useState("");
   const [dataAbertura, setDataAbertura] = useState("");
   const [tipoSanguineo, setTipoSanguineo] = useState("");
@@ -64,13 +64,13 @@ export default function NovoProntuarioPage() {
   useEffect(() => {
     async function carregarOpcoes() {
       try {
-        const [participantes, prontuarios] = await Promise.all([
-          buscarLista<PacienteOpcao>("/participantes"),
-          buscarLista<{ participanteId: number }>("/prontuarios"),
+        const [pacientes, prontuarios] = await Promise.all([
+          buscarLista<PacienteOpcao>("/pacientes"),
+          buscarLista<{ pacienteId: number }>("/prontuarios"),
         ]);
 
-        const comProntuario = new Set(prontuarios.map((p) => p.participanteId));
-        setPacientes(participantes.filter((p) => !comProntuario.has(p.id)));
+        const comProntuario = new Set(prontuarios.map((p) => p.pacienteId));
+        setPacientes(pacientes.filter((p) => !comProntuario.has(p.id)));
       } catch (error) {
         setErro(
           error instanceof Error
@@ -93,13 +93,13 @@ export default function NovoProntuarioPage() {
     setSucesso(false);
 
     try {
-      if (!participanteId) throw new Error("Selecione o paciente.");
+      if (!pacienteId) throw new Error("Selecione o paciente.");
 
       const response = await fetch(`${API_URL}/prontuarios`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          participanteId: Number(participanteId),
+          pacienteId: Number(pacienteId),
           numeroProntuario,
           dataAbertura: dataAbertura || undefined,
           tipoSanguineo,
@@ -167,8 +167,8 @@ export default function NovoProntuarioPage() {
             <Campo label="Paciente *" htmlFor="paciente">
               <Select
                 id="paciente"
-                value={participanteId}
-                onChange={(e) => setParticipanteId(e.target.value)}
+                value={pacienteId}
+                onChange={(e) => setPacienteId(e.target.value)}
                 disabled={carregando}
                 required
               >

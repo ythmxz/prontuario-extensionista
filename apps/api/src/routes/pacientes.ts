@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma.ts";
 
-type NovoParticipanteBody = {
+type NovoPacienteBody = {
   cpf?: string;
   nome?: string;
   dataNascimento?: string;
@@ -22,9 +22,9 @@ function textoOuNull(valor?: string) {
   return texto ? texto : null;
 }
 
-export async function participantesRoutes(app: FastifyInstance) {
-  app.post("/participantes", async (request, reply) => {
-    const body = (request.body ?? {}) as NovoParticipanteBody;
+export async function pacientesRoutes(app: FastifyInstance) {
+  app.post("/pacientes", async (request, reply) => {
+    const body = (request.body ?? {}) as NovoPacienteBody;
 
     const nome = body.nome?.trim();
     const cpf = body.cpf?.replace(/\D/g, "");
@@ -63,7 +63,7 @@ export async function participantesRoutes(app: FastifyInstance) {
         .send({ message: "Ja existe uma pessoa com este CPF." });
     }
 
-    const participante = await prisma.participante.create({
+    const paciente = await prisma.paciente.create({
       data: {
         escolaridade: textoOuNull(body.escolaridade),
         nomeResponsavel: textoOuNull(body.nomeResponsavel),
@@ -86,11 +86,11 @@ export async function participantesRoutes(app: FastifyInstance) {
       select: { id: true, pessoaId: true },
     });
 
-    return reply.status(201).send(participante);
+    return reply.status(201).send(paciente);
   });
 
-  app.get("/participantes", async () => {
-    return await prisma.participante.findMany({
+  app.get("/pacientes", async () => {
+    return await prisma.paciente.findMany({
       select: {
         id: true,
         pessoaId: true,

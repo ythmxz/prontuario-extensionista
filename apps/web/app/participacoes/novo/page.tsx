@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-type Participante = {
+type Paciente = {
   id: number;
   pessoaId: number;
   pessoa?: {
@@ -31,9 +31,9 @@ type Acao = {
 export default function NovaParticipacaoPage() {
   const router = useRouter();
 
-  const [participantes, setParticipantes] = useState<Participante[]>([]);
+  const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [acoes, setAcoes] = useState<Acao[]>([]);
-  const [participanteId, setParticipanteId] = useState("");
+  const [pacienteId, setPacienteId] = useState("");
   const [acaoId, setAcaoId] = useState("");
   const [dataParticipacao, setDataParticipacao] = useState("");
   const [frequencia, setFrequencia] = useState("");
@@ -49,27 +49,27 @@ export default function NovaParticipacaoPage() {
         setCarregando(true);
         setErro("");
 
-        const [participantesResponse, acoesResponse] = await Promise.all([
-          fetch(`${API_URL}/participantes`),
+        const [pacientesResponse, acoesResponse] = await Promise.all([
+          fetch(`${API_URL}/pacientes`),
           fetch(`${API_URL}/acoes-extensionistas`),
         ]);
 
-        if (!participantesResponse.ok || !acoesResponse.ok) {
+        if (!pacientesResponse.ok || !acoesResponse.ok) {
           throw new Error(
-            "Não foi possível carregar os participantes e as ações."
+            "Não foi possível carregar os pacientes e as ações."
           );
         }
 
-        const [participantesData, acoesData] = await Promise.all([
-          participantesResponse.json(),
+        const [pacientesData, acoesData] = await Promise.all([
+          pacientesResponse.json(),
           acoesResponse.json(),
         ]);
 
-        setParticipantes(participantesData);
+        setPacientes(pacientesData);
         setAcoes(acoesData);
 
-        if (participantesData.length > 0) {
-          setParticipanteId(String(participantesData[0].id));
+        if (pacientesData.length > 0) {
+          setPacienteId(String(pacientesData[0].id));
         }
 
         if (acoesData.length > 0) {
@@ -93,8 +93,8 @@ export default function NovaParticipacaoPage() {
     event.preventDefault();
     setErro("");
 
-    if (!participanteId) {
-      setErro("Selecione um participante.");
+    if (!pacienteId) {
+      setErro("Selecione um paciente.");
       return;
     }
     if (!acaoId) {
@@ -117,7 +117,7 @@ export default function NovaParticipacaoPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          participanteId: Number(participanteId),
+          pacienteId: Number(pacienteId),
           acaoId: Number(acaoId),
           dataParticipacao: `${dataParticipacao}T00:00:00`,
           frequencia: frequencia.trim(),
@@ -148,7 +148,7 @@ export default function NovaParticipacaoPage() {
     <AppShell>
       <PageHeader
         title="Nova Participação"
-        description="Registre a participação de um participante em uma ação extensionista."
+        description="Registre a participação de um paciente em uma ação extensionista."
         backHref="/participacoes"
         backLabel="Voltar para participações"
       />
@@ -170,18 +170,18 @@ export default function NovaParticipacaoPage() {
           <CardContent>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="participanteId">Participante *</Label>
+                <Label htmlFor="pacienteId">Paciente *</Label>
                 <Select
-                  id="participanteId"
-                  value={participanteId}
-                  onChange={(event) => setParticipanteId(event.target.value)}
+                  id="pacienteId"
+                  value={pacienteId}
+                  onChange={(event) => setPacienteId(event.target.value)}
                   required
                 >
-                  <option value="">Selecione um participante</option>
-                  {participantes.map((participante) => (
-                    <option key={participante.id} value={participante.id}>
-                      {participante.pessoa?.nome ||
-                        `Participante #${participante.id}`}
+                  <option value="">Selecione um paciente</option>
+                  {pacientes.map((paciente) => (
+                    <option key={paciente.id} value={paciente.id}>
+                      {paciente.pessoa?.nome ||
+                        `Paciente #${paciente.id}`}
                     </option>
                   ))}
                 </Select>

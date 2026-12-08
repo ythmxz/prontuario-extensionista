@@ -69,7 +69,7 @@ export async function associacoesAcaoRoutes(
 
     select: {
       id: true,
-      participanteId: true,
+      pacienteId: true,
       acaoId: true,
       dataParticipacao: true,
       frequencia: true,
@@ -84,7 +84,7 @@ export async function associacoesAcaoRoutes(
       },
 
       // Obrigatórios
-      participanteId: {
+      pacienteId: {
         type: "number",
       },
 
@@ -112,7 +112,7 @@ export async function associacoesAcaoRoutes(
         "Participação não encontrada.",
 
       foreignKey:
-        "Participante ou Ação não existe.",
+        "Paciente ou Ação não existe.",
     },
   });
 }

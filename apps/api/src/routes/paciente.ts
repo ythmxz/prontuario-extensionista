@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma.ts";
 import { setupCrudRoutes, trimmedStringFieldConfig } from "./common.ts";
 
-const participanteSelect = {
+const pacienteSelect = {
   id: true,
   pessoaId: true,
   escolaridade: true,
@@ -12,12 +12,12 @@ const participanteSelect = {
   // TODO: como acessar "linhas de atuação"?
 };
 
-export async function participantesRoutes(app: FastifyInstance) {
+export async function pacientesRoutes(app: FastifyInstance) {
   setupCrudRoutes({
     app,
-    path: "/participantes",
-    model: prisma.participante,
-    select: participanteSelect,
+    path: "/pacientes",
+    model: prisma.paciente,
+    select: pacienteSelect,
 
     fields: {
       id: { type: "number" },
@@ -29,7 +29,7 @@ export async function participantesRoutes(app: FastifyInstance) {
     },
 
     messages: {
-      notFound: "Participante nao encontrado.",
+      notFound: "Paciente nao encontrado.",
       foreignKey: "Pessoa informado nao existe.",
       hasRelations: "Pessoa possui registros vinculados.",
     },

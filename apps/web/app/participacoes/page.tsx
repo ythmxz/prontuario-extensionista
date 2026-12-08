@@ -20,14 +20,14 @@ import {
 
 type Participacao = {
   id: number;
-  participanteId: number;
+  pacienteId: number;
   acaoId: number;
   dataParticipacao: string;
   frequencia: string;
   observacoes?: string | null;
 };
 
-type Participante = {
+type Paciente = {
   id: number;
   pessoaId: number;
   pessoa?: {
@@ -44,7 +44,7 @@ type Acao = {
 
 export default function ParticipacoesPage() {
   const [participacoes, setParticipacoes] = useState<Participacao[]>([]);
-  const [participantes, setParticipantes] = useState<Participante[]>([]);
+  const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [acoes, setAcoes] = useState<Acao[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -57,31 +57,31 @@ export default function ParticipacoesPage() {
 
         const [
           participacoesResponse,
-          participantesResponse,
+          pacientesResponse,
           acoesResponse,
         ] = await Promise.all([
           fetch(`${API_URL}/participacoes-acao`),
-          fetch(`${API_URL}/participantes`),
+          fetch(`${API_URL}/pacientes`),
           fetch(`${API_URL}/acoes-extensionistas`),
         ]);
 
         if (
           !participacoesResponse.ok ||
-          !participantesResponse.ok ||
+          !pacientesResponse.ok ||
           !acoesResponse.ok
         ) {
           throw new Error("Não foi possível carregar as participações.");
         }
 
-        const [participacoesData, participantesData, acoesData] =
+        const [participacoesData, pacientesData, acoesData] =
           await Promise.all([
             participacoesResponse.json(),
-            participantesResponse.json(),
+            pacientesResponse.json(),
             acoesResponse.json(),
           ]);
 
         setParticipacoes(participacoesData);
-        setParticipantes(participantesData);
+        setPacientes(pacientesData);
         setAcoes(acoesData);
       } catch (error) {
         setErro(
@@ -97,12 +97,12 @@ export default function ParticipacoesPage() {
     carregarDados();
   }, []);
 
-  const participantePorId = useMemo(
+  const pacientePorId = useMemo(
     () =>
       new Map(
-        participantes.map((participante) => [participante.id, participante])
+        pacientes.map((paciente) => [paciente.id, paciente])
       ),
-    [participantes]
+    [pacientes]
   );
 
   const acaoPorId = useMemo(
@@ -110,9 +110,9 @@ export default function ParticipacoesPage() {
     [acoes]
   );
 
-  function obterNomeParticipante(participanteId: number) {
-    const participante = participantePorId.get(participanteId);
-    return participante?.pessoa?.nome || `Participante #${participanteId}`;
+  function obterNomePaciente(pacienteId: number) {
+    const paciente = pacientePorId.get(pacienteId);
+    return paciente?.pessoa?.nome || `Paciente #${pacienteId}`;
   }
 
   function formatarData(data: string) {
@@ -126,7 +126,7 @@ export default function ParticipacoesPage() {
     <AppShell>
       <PageHeader
         title="Participações"
-        description="Registros de participação dos participantes nas ações extensionistas."
+        description="Registros de participação dos pacientes nas ações extensionistas."
         action={
           <Button asChild>
             <Link href="/participacoes/novo">
@@ -160,8 +160,8 @@ export default function ParticipacoesPage() {
               icon={<ClipboardCheck className="size-5" />}
             />
             <StatCard
-              title="Participantes"
-              value={participantes.length}
+              title="Pacientes"
+              value={pacientes.length}
               icon={<Users className="size-5" />}
             />
             <StatCard
@@ -184,7 +184,7 @@ export default function ParticipacoesPage() {
                 <Table className="min-w-[780px]">
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Participante</TableHead>
+                      <TableHead>Paciente</TableHead>
                       <TableHead>Ação</TableHead>
                       <TableHead>Data</TableHead>
                       <TableHead>Frequência</TableHead>
@@ -198,7 +198,7 @@ export default function ParticipacoesPage() {
                       return (
                         <TableRow key={participacao.id}>
                           <TableCell className="font-medium">
-                            {obterNomeParticipante(participacao.participanteId)}
+                            {obterNomePaciente(participacao.pacienteId)}
                           </TableCell>
                           <TableCell>
                             {acao?.titulo || `Ação #${participacao.acaoId}`}
@@ -230,7 +230,7 @@ export default function ParticipacoesPage() {
 
           <div>
             <Button asChild variant="link" className="px-0">
-              <Link href="/pacientes">← Ver participantes</Link>
+              <Link href="/pacientes">← Ver pacientes</Link>
             </Button>
           </div>
         </>

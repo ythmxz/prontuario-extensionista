@@ -25,7 +25,7 @@ classDiagram
     class Monitor {
         matricula
     }
-    class Participante {
+    class Paciente {
         serie
     }
 
@@ -105,7 +105,7 @@ classDiagram
 
     Pessoa <|-- Professor
     Pessoa <|-- Monitor
-    Pessoa <|-- Participante
+    Pessoa <|-- Paciente
 
     User "0..1" --> "1" Pessoa : é
 
@@ -119,12 +119,12 @@ classDiagram
     Acao "*" --> "1" LocalAcao
     Acao "1" *-- "*" Documento
 
-    Participante "*" --> "0..1" Escola
-    Participante "1" --> "*" Participacao
+    Paciente "*" --> "0..1" Escola
+    Paciente "1" --> "*" Participacao
     Acao "1" --> "*" Participacao
     Participacao "1" --> "0..1" Autorizacao
 
-    Participante "1" -- "1" Prontuario
+    Paciente "1" -- "1" Prontuario
     Prontuario "1" *-- "*" Atendimento
     Atendimento "*" --> "1" Acao
     Atendimento "*" --> "1" Monitor : profissional
@@ -143,8 +143,8 @@ classDiagram
 | `Projeto` | Projeto de extensão, **com prazo** (~24 meses) ou de **ação continuada** (sem `dataFim`). |
 | `Acao` | Atividade curta dentro de um projeto, com coordenador e equipe próprios (`EquipeAcao`) e descrição no formato de proposta. |
 | `Participacao` / `Autorizacao` | Lista de presença por ação e controle de entrega da autorização dos responsáveis. |
-| `Escola` | Origem dos participantes; a `serie` fica no participante para facilitar a seleção. |
-| `Prontuario` → `Atendimento` → `AvaliacaoFisica` / `Prescricao` | Núcleo clínico, ligado ao participante e à ação em que ocorreu o atendimento. |
+| `Escola` | Origem dos pacientes; a `serie` fica no paciente para facilitar a seleção. |
+| `Prontuario` → `Atendimento` → `AvaliacaoFisica` / `Prescricao` | Núcleo clínico, ligado ao paciente e à ação em que ocorreu o atendimento. |
 
 | Enum | Significado |
 |---|---|

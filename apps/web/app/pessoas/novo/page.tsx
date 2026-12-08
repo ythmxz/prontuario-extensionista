@@ -80,7 +80,7 @@ function NovaPessoaForm() {
     <AppShell>
       <PageHeader
         title="Nova Pessoa"
-        description="Cadastre uma pessoa para vinculá-la depois como membro da equipe ou participante."
+        description="Cadastre uma pessoa para vinculá-la depois como membro da equipe ou paciente."
         backHref={retorno}
         backLabel="Voltar"
       />

@@ -12,7 +12,7 @@ const TIPOS_ATENDIMENTO = [
 type TipoAtendimento = (typeof TIPOS_ATENDIMENTO)[number];
 
 type NovoAtendimentoBody = {
-  participanteId?: number | string;
+  pacienteId?: number | string;
   acaoId?: number | string;
   profissionalId?: number | string;
   dataAtendimento?: string;
@@ -67,7 +67,7 @@ export async function atendimentosRoutes(app: FastifyInstance) {
         retornoPrevisto: true,
         prontuario: {
           select: {
-            participante: {
+            paciente: {
               select: { pessoa: { select: { nome: true } } },
             },
           },
@@ -80,7 +80,7 @@ export async function atendimentosRoutes(app: FastifyInstance) {
   app.post("/atendimentos", async (request, reply) => {
     const body = (request.body ?? {}) as NovoAtendimentoBody;
 
-    const participanteId = inteiro(body.participanteId);
+    const pacienteId = inteiro(body.pacienteId);
     const acaoId = inteiro(body.acaoId);
     const profissionalId = inteiro(body.profissionalId);
     const motivoConsulta = body.motivoConsulta?.trim();
@@ -91,7 +91,7 @@ export async function atendimentosRoutes(app: FastifyInstance) {
       ? new Date(body.retornoPrevisto)
       : null;
 
-    if (!participanteId) {
+    if (!pacienteId) {
       return reply.status(400).send({ message: "Paciente e obrigatorio." });
     }
 
@@ -124,13 +124,13 @@ export async function atendimentosRoutes(app: FastifyInstance) {
       return reply.status(400).send({ message: "Retorno previsto invalido." });
     }
 
-    const [participante, acao, profissional] = await Promise.all([
-      prisma.participante.findUnique({ where: { id: participanteId } }),
+    const [paciente, acao, profissional] = await Promise.all([
+      prisma.paciente.findUnique({ where: { id: pacienteId } }),
       prisma.acaoExtensionista.findUnique({ where: { id: acaoId } }),
       prisma.membroEquipe.findUnique({ where: { id: profissionalId } }),
     ]);
 
-    if (!participante) {
+    if (!paciente) {
       return reply.status(404).send({ message: "Paciente nao encontrado." });
     }
 
@@ -144,14 +144,14 @@ export async function atendimentosRoutes(app: FastifyInstance) {
 
     // Todo atendimento fica num prontuario; cria o do paciente se ainda nao existir
     let prontuario = await prisma.prontuario.findUnique({
-      where: { participanteId },
+      where: { pacienteId },
     });
 
     if (!prontuario) {
       prontuario = await prisma.prontuario.create({
         data: {
-          participanteId,
-          numeroProntuario: `PRT-${String(participanteId).padStart(6, "0")}`,
+          pacienteId,
+          numeroProntuario: `PRT-${String(pacienteId).padStart(6, "0")}`,
         },
       });
     }

@@ -655,47 +655,47 @@ async function main() {
   // PARTICIPANTES
   // =========================================================
 
-  const participante1 = await prisma.participante.create({
+  const paciente1 = await prisma.paciente.create({
     data: {
       pessoaId: pessoa5.id,
       escolaridade: "Ensino Médio Completo",
       nomeResponsavel: "Helena Oliveira",
       telResponsavel: "(73) 97777-1001",
       observacoes:
-        "Participante frequente das atividades comunitárias.",
+        "Paciente frequente das atividades comunitárias.",
     },
   });
 
-  const participante2 = await prisma.participante.create({
+  const paciente2 = await prisma.paciente.create({
     data: {
       pessoaId: pessoa6.id,
       escolaridade: "Ensino Fundamental Completo",
       nomeResponsavel: "José Almeida",
       telResponsavel: "(73) 97777-1002",
       observacoes:
-        "Participante do projeto de inclusão digital.",
+        "Paciente do projeto de inclusão digital.",
     },
   });
 
-  const participante3 = await prisma.participante.create({
+  const paciente3 = await prisma.paciente.create({
     data: {
       pessoaId: pessoa9.id,
       escolaridade: "Ensino Superior Incompleto",
       nomeResponsavel: null,
       telResponsavel: null,
       observacoes:
-        "Participante voluntário das atividades.",
+        "Paciente voluntário das atividades.",
     },
   });
 
-  const participante4 = await prisma.participante.create({
+  const paciente4 = await prisma.paciente.create({
     data: {
       pessoaId: pessoa12.id,
       escolaridade: "Ensino Médio Completo",
       nomeResponsavel: "Fernanda Alves",
       telResponsavel: "(73) 97777-1004",
       observacoes:
-        "Participante ativa em ações de saúde.",
+        "Paciente ativa em ações de saúde.",
     },
   });
 
@@ -807,7 +807,7 @@ async function main() {
 
   await prisma.participacaoAcao.create({
     data: {
-      participanteId: participante1.id,
+      pacienteId: paciente1.id,
       acaoId: acao1.id,
       dataParticipacao: new Date("2026-05-10"),
       frequencia: "PRESENTE",
@@ -818,7 +818,7 @@ async function main() {
 
   await prisma.participacaoAcao.create({
     data: {
-      participanteId: participante1.id,
+      pacienteId: paciente1.id,
       acaoId: acao3.id,
       dataParticipacao: new Date("2026-04-10"),
       frequencia: "PRESENTE",
@@ -829,7 +829,7 @@ async function main() {
 
   await prisma.participacaoAcao.create({
     data: {
-      participanteId: participante2.id,
+      pacienteId: paciente2.id,
       acaoId: acao1.id,
       dataParticipacao: new Date("2026-05-10"),
       frequencia: "PRESENTE",
@@ -839,7 +839,7 @@ async function main() {
 
   await prisma.participacaoAcao.create({
     data: {
-      participanteId: participante2.id,
+      pacienteId: paciente2.id,
       acaoId: acao2.id,
       dataParticipacao: new Date("2026-05-20"),
       frequencia: "JUSTIFICADO",
@@ -850,7 +850,7 @@ async function main() {
 
   await prisma.participacaoAcao.create({
     data: {
-      participanteId: participante3.id,
+      pacienteId: paciente3.id,
       acaoId: acao3.id,
       dataParticipacao: new Date("2026-05-22"),
       frequencia: "PRESENTE",
@@ -861,7 +861,7 @@ async function main() {
 
   await prisma.participacaoAcao.create({
     data: {
-      participanteId: participante4.id,
+      pacienteId: paciente4.id,
       acaoId: acao4.id,
       dataParticipacao: new Date("2026-06-05"),
       frequencia: "PRESENTE",
@@ -930,7 +930,7 @@ async function main() {
 
   const prontuario1 = await prisma.prontuario.create({
     data: {
-      participanteId: participante1.id,
+      pacienteId: paciente1.id,
       numeroProntuario: "PRT-2026-0001",
       dataAbertura: new Date("2026-05-10"),
       tipoSanguineo: "O+",
@@ -942,7 +942,7 @@ async function main() {
 
   const prontuario2 = await prisma.prontuario.create({
     data: {
-      participanteId: participante2.id,
+      pacienteId: paciente2.id,
       numeroProntuario: "PRT-2026-0002",
       dataAbertura: new Date("2026-05-20"),
       tipoSanguineo: "A+",
@@ -955,7 +955,7 @@ async function main() {
 
   const prontuario3 = await prisma.prontuario.create({
     data: {
-      participanteId: participante3.id,
+      pacienteId: paciente3.id,
       numeroProntuario: "PRT-2026-0003",
       dataAbertura: new Date("2026-06-05"),
       tipoSanguineo: "B+",
@@ -1103,7 +1103,7 @@ async function main() {
   console.log("- 3 tipos de ação");
   console.log("- 4 locais");
   console.log("- 5 ações extensionistas");
-  console.log("- 4 participantes");
+  console.log("- 4 pacientes");
   console.log("- 4 membros de equipe");
   console.log("- 5 vínculos equipe/ação");
   console.log("- 6 participações");

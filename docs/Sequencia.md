@@ -111,10 +111,10 @@ sequenceDiagram
     participant Sistema as Sistema
     participant Banco as Banco de Dados
 
-    Monitor->>Interface: Abre a lista de participantes da ação
-    Interface->>Sistema: Solicita participantes (filtro por escola e série)
-    Sistema->>Banco: Busca participantes da ação
-    Banco-->>Sistema: Retorna participantes
+    Monitor->>Interface: Abre a lista de pacientes da ação
+    Interface->>Sistema: Solicita pacientes (filtro por escola e série)
+    Sistema->>Banco: Busca pacientes da ação
+    Banco-->>Sistema: Retorna pacientes
     Sistema-->>Interface: Exibe lista
 
     Monitor->>Interface: Marca presença e entrega da autorização
@@ -133,9 +133,9 @@ sequenceDiagram
     participant Sistema as Sistema
     participant Banco as Banco de Dados
 
-    Profissional->>Interface: Inicia atendimento de um participante
+    Profissional->>Interface: Inicia atendimento de um paciente
     Interface->>Sistema: Consulta prontuário
-    Sistema->>Banco: Busca prontuário do participante
+    Sistema->>Banco: Busca prontuário do paciente
 
     alt Sem prontuário
         Sistema->>Banco: Cria prontuário
