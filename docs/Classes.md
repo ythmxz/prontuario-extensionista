@@ -6,7 +6,7 @@ Mostra as partes principais do negócio: **projetos e ações de extensão**, **
 classDiagram
     direction LR
 
-    class Usuario {
+    class User {
         nome
         email
         senha
@@ -107,7 +107,7 @@ classDiagram
     Pessoa <|-- Monitor
     Pessoa <|-- Participante
 
-    Usuario "0..1" --> "1" Pessoa : é
+    User "0..1" --> "1" Pessoa : é
 
     Professor "1" --> "*" Projeto : coordena
     Projeto "1" *-- "*" Acao : possui
@@ -136,10 +136,20 @@ classDiagram
 
 | Classe | Papel no negócio |
 |---|---|
-| `Usuario` | Quem acessa o sistema (perfil: Gerente, Professor ou Monitor). O público **não** é usuário. |
-| `Pessoa` | Cadastro único; especializada em `Professor`, `Monitor` e `Participante` (público beneficiado). |
+| `Pessoa` | Uma pessoa mencionada pelo sistema. Pode ser um usuário, ou alguém do público. |
+| `User` (espec. `Pessoa`) | Quem acessa o sistema, podendo um dos vários tipos em `TipoUsuario`. |
+| `Curso`, `Colegiado`, `Departamento` | Informações de cursos da UESC aos qual o projeto está vinculado. |
+
 | `Projeto` | Projeto de extensão, **com prazo** (~24 meses) ou de **ação continuada** (sem `dataFim`). |
 | `Acao` | Atividade curta dentro de um projeto, com coordenador e equipe próprios (`EquipeAcao`) e descrição no formato de proposta. |
 | `Participacao` / `Autorizacao` | Lista de presença por ação e controle de entrega da autorização dos responsáveis. |
 | `Escola` | Origem dos participantes; a `serie` fica no participante para facilitar a seleção. |
 | `Prontuario` → `Atendimento` → `AvaliacaoFisica` / `Prescricao` | Núcleo clínico, ligado ao participante e à ação em que ocorreu o atendimento. |
+
+| Enum | Significado |
+|---|---|
+| `TipoUsuario` | Tipo do usuário: Gerente, Professor ou Monitor. O público **não** é um usuário. |
+| `Sexo` | Masculino, Feminino ou Outro. |
+| `ModalidadeAcao` | Modalidade da ação: Presencial, Remoto ou Híbrido. |
+| `StatusAcao` | Status da ação extensionista. |
+| `TipoLocal` | Tipo do local onde a ação extensionista é realizada. |

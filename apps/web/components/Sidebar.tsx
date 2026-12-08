@@ -59,7 +59,7 @@ export default function Sidebar() {
         const response = await getWithAuth(`${API_URL}/auth/info`);
         if (!response.ok) return;
         const json = await response.json();
-        setUserName(json.name ?? "");
+        setUserName(json.name ?? "???");
         setUserType(json.tipo ?? "");
       } catch (error) {
         console.log(error);
@@ -214,7 +214,7 @@ export default function Sidebar() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white">
-                {userName || "Usuário"}
+                {userName}
               </p>
               {userType && (
                 <p className="truncate text-xs text-white/65">{userType}</p>

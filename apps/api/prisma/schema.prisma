@@ -1,3 +1,5 @@
+// Arquivo de schema para o BD do sistema. Olhe `/docs/Classes.md` para uma compreensão mais profunda.
+
 generator client {
   provider = "prisma-client"
   output = "../src/generated/prisma"
@@ -5,23 +7,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-}
-
-// Usuário do sistema.
-//
-// Note que atualmente só é necessário um model para
-// todos os tipos, mas futuramente pode ser pensada
-// numa arquitetura de herança.
-model User {
-  id String @id @default(cuid())
-  email String @unique
-  name String
-  cpf String @unique
-  phone String
-  passwordHash String
-  tipo TipoUsuario @default(MONITOR)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 enum TipoUsuario {
@@ -65,14 +50,6 @@ enum TipoDocumento {
   OUTRO
 }
 
-enum TipoMembro {
-  COORDENADOR
-  DOCENTE
-  DISCENTE
-  VOLUNTARIO
-  TECNICO
-}
-
 enum FrequenciaParticipacao {
   PRESENTE
   AUSENTE
@@ -92,14 +69,7 @@ enum NivelCurso {
   ESPECIALIZACAO
   MESTRADO
   DOUTORADO
-}
-
-enum SituacaoAluno {
-  ATIVO
-  TRANCADO
-  FORMADO
-  EVADIDO
-  JUBILADO
+  OUTRO
 }
 
 model Departamento {
@@ -148,7 +118,6 @@ model Aluno {
 
   matricula String @unique @db.VarChar(30)
   periodoAtual Int?
-  situacao SituacaoAluno @default(ATIVO)
   dataIngresso DateTime @db.Date
   pessoa Pessoa @relation(fields: [pessoaId], references: [id])
   curso Curso @relation(fields: [cursoId], references: [id])
@@ -280,6 +249,15 @@ model Pessoa {
   @@map("pessoa")
 }
 
+model User {
+  id String @id @default(cuid())
+  tipo TipoUsuario @default(MONITOR)
+  email String @db.VarChar(150)
+  passwordHash String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 // Paciente beneficiado pela ação extensionista
 model Participante {
   id Int @id @default(autoincrement())
@@ -301,7 +279,6 @@ model MembroEquipe {
   pessoaId Int @unique
   departamentoId Int?
 
-  tipo TipoMembro
   matricula String? @db.VarChar(30)
   vinculo String? @db.VarChar(80)
   pessoa Pessoa @relation(fields: [pessoaId], references: [id])
@@ -328,8 +305,7 @@ model EquipeAcao {
   @@map("equipe_acao")
 }
 
-// Participação de um Participante em uma ação.
-// TODO: provavelmente é uma participação só por ação. Acho que do jeito que tá aqui dá para ter múltiplas?
+// Participação de um paciente em uma ação.
 model ParticipacaoAcao {
   id Int @id @default(autoincrement())
   participanteId Int
@@ -341,6 +317,7 @@ model ParticipacaoAcao {
   participante Participante @relation(fields: [participanteId], references: [id])
   acao AcaoExtensionista @relation(fields: [acaoId], references: [id])
 
+  @@unique([participanteId, acaoId])
   @@map("participacao_acao")
 }
 

@@ -7,10 +7,7 @@ import { requireAuth } from "./common.ts";
 
 const userSelect = {
   id: true,
-  name: true,
   email: true,
-  cpf: true,
-  phone: true,
   passwordHash: true,
   tipo: true,
 };
@@ -32,10 +29,10 @@ export async function authRoutes(app: FastifyInstance) {
       return reply.status(400).send({ message: "Email e senha sao obrigatorios." });
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await prisma.user.findMany({
       where: { email },
       select: userSelect,
-    });
+    }).then(x => x[0]);
 
     const authFailReply = () => reply.status(401).send({ message: "Credenciais invalidas." });
 
