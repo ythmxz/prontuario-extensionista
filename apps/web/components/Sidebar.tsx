@@ -59,7 +59,7 @@ export default function Sidebar() {
         const response = await getWithAuth(`${API_URL}/auth/info`);
         if (!response.ok) return;
         const json = await response.json();
-        setUserName(json.email ?? "");
+        setUserName(json.pessoa?.nome || json.email || "");
         setUserType(json.tipo ?? "");
       } catch (error) {
         console.log(error);
@@ -67,6 +67,13 @@ export default function Sidebar() {
     }
 
     loadData();
+    const handleAuthUpdated = () => {
+      loadData();
+    };
+    window.addEventListener("njbv-auth-updated", handleAuthUpdated);
+    return () => {
+      window.removeEventListener("njbv-auth-updated", handleAuthUpdated);
+    };
   }, []);
 
   useEffect(() => {

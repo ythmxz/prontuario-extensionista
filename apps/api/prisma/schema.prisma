@@ -224,6 +224,7 @@ model Pessoa {
 
   curso Curso? @relation(fields: [cursoId], references: [id])
   departamento Departamento? @relation(fields: [departamentoId], references: [id])
+  user User?
   paciente Paciente?
   atendimentos Atendimento[]
 
@@ -232,12 +233,14 @@ model Pessoa {
 
 model User {
   id String @id @default(cuid())
+  pessoaId Int? @unique
   tipo TipoUsuario @default(MONITOR)
   email String @db.VarChar(150)
   passwordHash String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  pessoa Pessoa? @relation(fields: [pessoaId], references: [id])
   coordenacoes CoordenadorAcao[]
   autorias AutorAcao[]
   membroAcoes MembroAcao[]

@@ -57,7 +57,7 @@ export default function LoginPage() {
         const response = await getWithAuth(`${API_URL}/auth/info`);
         if (!response.ok) return;
         const json = await response.json();
-        setUserEmail(json.email ?? null);
+        setUserEmail(json.pessoa?.nome || json.email || null);
       } catch (error) {
         console.log(error);
       }
