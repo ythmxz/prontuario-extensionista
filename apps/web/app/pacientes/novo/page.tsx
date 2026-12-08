@@ -1,25 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import type { CSSProperties, FormEvent, ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import Sidebar from "@/components/Sidebar";
-import styles from "../../dashboard/dashboard.module.css";
 import { API_URL } from "../../common";
-import ProtectedArea from "@/components/ProtectedArea";
-
-const inputStyle: CSSProperties = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "12px 14px",
-  border: "1px solid #e2e8f0",
-  borderRadius: 12,
-  fontSize: 14,
-  background: "#fff",
-  outline: "none",
-};
+import { AppShell, PageHeader } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 
 function Campo({
   label,
@@ -31,35 +24,10 @@ function Campo({
   children: ReactNode;
 }) {
   return (
-    <div>
-      <label
-        htmlFor={htmlFor}
-        style={{
-          display: "block",
-          marginBottom: 6,
-          fontSize: 14,
-          fontWeight: 600,
-          color: "#334155",
-        }}
-      >
-        {label}
-      </label>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={htmlFor}>{label}</Label>
       {children}
     </div>
-  );
-}
-
-function Titulo({ children }: { children: ReactNode }) {
-  return (
-    <h3
-      style={{
-        margin: "8px 0 16px",
-        fontSize: 16,
-        color: "#64748b",
-      }}
-    >
-      {children}
-    </h3>
   );
 }
 
@@ -92,22 +60,12 @@ export default function NovoPacientePage() {
     setSucesso(false);
 
     try {
-      if (!nome.trim()) {
-        throw new Error("Informe o nome do paciente.");
-      }
-
+      if (!nome.trim()) throw new Error("Informe o nome do paciente.");
       if (cpf.replace(/\D/g, "").length !== 11) {
         throw new Error("Informe um CPF com 11 dígitos.");
       }
-
-      if (!dataNascimento) {
-        throw new Error("Informe a data de nascimento.");
-      }
-
-      if (!sexo) {
-        throw new Error("Selecione o sexo.");
-      }
-
+      if (!dataNascimento) throw new Error("Informe a data de nascimento.");
+      if (!sexo) throw new Error("Selecione o sexo.");
       if (uf.trim() && uf.trim().length !== 2) {
         throw new Error("A UF deve ter 2 letras.");
       }
@@ -134,21 +92,16 @@ export default function NovoPacientePage() {
 
       if (!response.ok) {
         let mensagem = "Não foi possível cadastrar o paciente.";
-
         try {
           const resposta = (await response.json()) as { message?: string };
-          if (resposta?.message) {
-            mensagem = resposta.message;
-          }
+          if (resposta?.message) mensagem = resposta.message;
         } catch {
           // mantém a mensagem padrão
         }
-
         throw new Error(mensagem);
       }
 
       setSucesso(true);
-
       setTimeout(() => {
         router.push("/pacientes");
         router.refresh();
@@ -165,88 +118,53 @@ export default function NovoPacientePage() {
   }
 
   return (
-    <ProtectedArea>
-      <div className={styles.container}>
-        <Sidebar />
+    <AppShell>
+      <PageHeader
+        title="Novo Paciente"
+        description="Preencha os dados abaixo para cadastrar um novo paciente."
+        backHref="/pacientes"
+        backLabel="Voltar para pacientes"
+      />
 
-        <main className={styles.main}>
-          <Link
-            href="/pacientes"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              color: "#2563eb",
-              textDecoration: "none",
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            <ArrowLeft size={16} />
-            Voltar para pacientes
-          </Link>
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            <strong>Erro: </strong>
+            {erro}
+          </AlertDescription>
+        </Alert>
+      )}
 
-          <div className={styles.header} style={{ marginTop: 16 }}>
-            <h1>Novo Paciente</h1>
-            <p>Preencha os dados abaixo para cadastrar um novo paciente.</p>
-          </div>
+      {sucesso && (
+        <Alert variant="success">
+          <AlertDescription>
+            Paciente cadastrado com sucesso! Redirecionando...
+          </AlertDescription>
+        </Alert>
+      )}
 
-          {erro && (
-            <div
-              style={{
-                marginTop: 20,
-                padding: 14,
-                borderRadius: 12,
-                background: "#fee2e2",
-                color: "#dc2626",
-                fontSize: 14,
-              }}
-            >
-              <strong>Erro: </strong>
-              {erro}
-            </div>
-          )}
+      <Card className="max-w-3xl">
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Dados pessoais
+            </h3>
 
-          {sucesso && (
-            <div
-              style={{
-                marginTop: 20,
-                padding: 14,
-                borderRadius: 12,
-                background: "#dcfce7",
-                color: "#16a34a",
-                fontSize: 14,
-              }}
-            >
-              Paciente cadastrado com sucesso! Redirecionando...
-            </div>
-          )}
+            <Campo label="Nome completo *" htmlFor="nome">
+              <Input
+                id="nome"
+                type="text"
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex.: Maria Oliveira"
+                maxLength={200}
+                required
+              />
+            </Campo>
 
-          <form
-            onSubmit={handleSubmit}
-            className={styles.box}
-            style={{ marginTop: 20, maxWidth: 800 }}
-          >
-            <Titulo>Dados pessoais</Titulo>
-
-            <div style={{ marginBottom: 18 }}>
-              <Campo label="Nome completo *" htmlFor="nome">
-                <input
-                  id="nome"
-                  type="text"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  placeholder="Ex.: Maria Oliveira"
-                  maxLength={200}
-                  required
-                  style={inputStyle}
-                />
-              </Campo>
-            </div>
-
-            <div className={styles.formGrid2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo label="CPF *" htmlFor="cpf">
-                <input
+                <Input
                   id="cpf"
                   type="text"
                   inputMode="numeric"
@@ -255,189 +173,161 @@ export default function NovoPacientePage() {
                   placeholder="Somente números"
                   maxLength={14}
                   required
-                  style={inputStyle}
                 />
               </Campo>
 
               <Campo label="Data de nascimento *" htmlFor="dataNascimento">
-                <input
+                <Input
                   id="dataNascimento"
                   type="date"
                   value={dataNascimento}
                   onChange={(e) => setDataNascimento(e.target.value)}
                   required
-                  style={inputStyle}
                 />
               </Campo>
             </div>
 
-            <div className={styles.formGrid2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo label="Sexo *" htmlFor="sexo">
-                <select
+                <Select
                   id="sexo"
                   value={sexo}
                   onChange={(e) => setSexo(e.target.value)}
                   required
-                  style={inputStyle}
                 >
                   <option value="">Selecione o sexo</option>
                   <option value="F">Feminino</option>
                   <option value="M">Masculino</option>
                   <option value="OUTRO">Outro</option>
-                </select>
+                </Select>
               </Campo>
 
               <Campo label="Escolaridade" htmlFor="escolaridade">
-                <input
+                <Input
                   id="escolaridade"
                   type="text"
                   value={escolaridade}
                   onChange={(e) => setEscolaridade(e.target.value)}
                   placeholder="Ex.: Ensino médio completo"
                   maxLength={80}
-                  style={inputStyle}
                 />
               </Campo>
             </div>
 
-            <Titulo>Contato e endereço</Titulo>
+            <Separator />
 
-            <div className={styles.formGrid2}>
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Contato e endereço
+            </h3>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo label="Telefone" htmlFor="telefone">
-                <input
+                <Input
                   id="telefone"
                   type="tel"
                   value={telefone}
                   onChange={(e) => setTelefone(e.target.value)}
                   placeholder="(00) 00000-0000"
                   maxLength={20}
-                  style={inputStyle}
                 />
               </Campo>
 
               <Campo label="E-mail" htmlFor="email">
-                <input
+                <Input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="paciente@email.com"
                   maxLength={150}
-                  style={inputStyle}
                 />
               </Campo>
             </div>
 
-            <div style={{ marginBottom: 18 }}>
-              <Campo label="Endereço" htmlFor="endereco">
-                <input
-                  id="endereco"
-                  type="text"
-                  value={endereco}
-                  onChange={(e) => setEndereco(e.target.value)}
-                  placeholder="Rua, número, bairro"
-                  style={inputStyle}
-                />
-              </Campo>
-            </div>
+            <Campo label="Endereço" htmlFor="endereco">
+              <Input
+                id="endereco"
+                type="text"
+                value={endereco}
+                onChange={(e) => setEndereco(e.target.value)}
+                placeholder="Rua, número, bairro"
+              />
+            </Campo>
 
-            <div className={styles.formGrid31}>
-              <Campo label="Município" htmlFor="municipio">
-                <input
-                  id="municipio"
-                  type="text"
-                  value={municipio}
-                  onChange={(e) => setMunicipio(e.target.value)}
-                  maxLength={100}
-                  style={inputStyle}
-                />
-              </Campo>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+              <div className="sm:col-span-3">
+                <Campo label="Município" htmlFor="municipio">
+                  <Input
+                    id="municipio"
+                    type="text"
+                    value={municipio}
+                    onChange={(e) => setMunicipio(e.target.value)}
+                    maxLength={100}
+                  />
+                </Campo>
+              </div>
 
               <Campo label="UF" htmlFor="uf">
-                <input
+                <Input
                   id="uf"
                   type="text"
                   value={uf}
                   onChange={(e) => setUf(e.target.value.toUpperCase())}
                   placeholder="UF"
                   maxLength={2}
-                  style={inputStyle}
                 />
               </Campo>
             </div>
 
-            <Titulo>Responsável</Titulo>
+            <Separator />
 
-            <div className={styles.formGrid2}>
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Responsável
+            </h3>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo label="Nome do responsável" htmlFor="nomeResponsavel">
-                <input
+                <Input
                   id="nomeResponsavel"
                   type="text"
                   value={nomeResponsavel}
                   onChange={(e) => setNomeResponsavel(e.target.value)}
                   maxLength={200}
-                  style={inputStyle}
                 />
               </Campo>
 
               <Campo label="Telefone do responsável" htmlFor="telResponsavel">
-                <input
+                <Input
                   id="telResponsavel"
                   type="tel"
                   value={telResponsavel}
                   onChange={(e) => setTelResponsavel(e.target.value)}
                   maxLength={20}
-                  style={inputStyle}
                 />
               </Campo>
             </div>
 
-            <div style={{ marginBottom: 24 }}>
-              <Campo label="Observações" htmlFor="observacoes">
-                <textarea
-                  id="observacoes"
-                  value={observacoes}
-                  onChange={(e) => setObservacoes(e.target.value)}
-                  rows={4}
-                  style={{ ...inputStyle, resize: "vertical" }}
-                />
-              </Campo>
-            </div>
+            <Campo label="Observações" htmlFor="observacoes">
+              <Textarea
+                id="observacoes"
+                value={observacoes}
+                onChange={(e) => setObservacoes(e.target.value)}
+                rows={4}
+              />
+            </Campo>
 
-            <div className={styles.formActions}>
-              <Link
-                href="/pacientes"
-                style={{
-                  padding: "12px 18px",
-                  borderRadius: 14,
-                  background: "#eff6ff",
-                  color: "#2563eb",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                }}
-              >
-                Cancelar
-              </Link>
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+              <Button asChild variant="secondary">
+                <Link href="/pacientes">Cancelar</Link>
+              </Button>
 
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  background: loading ? "#93c5fd" : "#2563eb",
-                  color: "white",
-                  border: "none",
-                  borderRadius: 14,
-                  padding: "12px 18px",
-                  fontWeight: 600,
-                  cursor: loading ? "not-allowed" : "pointer",
-                }}
-              >
+              <Button type="submit" disabled={loading}>
                 {loading ? "Cadastrando..." : "Cadastrar Paciente"}
-              </button>
+              </Button>
             </div>
           </form>
-        </main>
-      </div>
-    </ProtectedArea>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

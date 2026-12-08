@@ -2,8 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { Plus, Users, HeartHandshake, Link2 } from "lucide-react";
 import { API_URL } from "../common";
-import ProtectedArea from "@/components/ProtectedArea";
+import { AppShell, PageHeader, StatCard } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 type Membro = {
   id: number;
@@ -43,13 +48,9 @@ type EquipeAcao = {
 export default function EquipePage() {
   const [membros, setMembros] = useState<Membro[]>([]);
   const [pessoas, setPessoas] = useState<Pessoa[]>([]);
-  const [departamentos, setDepartamentos] = useState<
-    Departamento[]
-  >([]);
+  const [departamentos, setDepartamentos] = useState<Departamento[]>([]);
   const [acoes, setAcoes] = useState<Acao[]>([]);
-  const [vinculos, setVinculos] = useState<EquipeAcao[]>(
-    []
-  );
+  const [vinculos, setVinculos] = useState<EquipeAcao[]>([]);
 
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -81,9 +82,7 @@ export default function EquipePage() {
           !acoesResponse.ok ||
           !vinculosResponse.ok
         ) {
-          throw new Error(
-            "Não foi possível carregar os dados da equipe."
-          );
+          throw new Error("Não foi possível carregar os dados da equipe.");
         }
 
         const [
@@ -119,451 +118,184 @@ export default function EquipePage() {
     carregarDados();
   }, []);
 
-  const pessoaPorId = useMemo(() => {
-    return new Map(
-      pessoas.map((pessoa) => [
-        pessoa.id,
-        pessoa,
-      ])
-    );
-  }, [pessoas]);
+  const pessoaPorId = useMemo(
+    () => new Map(pessoas.map((pessoa) => [pessoa.id, pessoa])),
+    [pessoas]
+  );
 
-  const departamentoPorId = useMemo(() => {
-    return new Map(
-      departamentos.map((departamento) => [
-        departamento.id,
-        departamento,
-      ])
-    );
-  }, [departamentos]);
+  const departamentoPorId = useMemo(
+    () =>
+      new Map(departamentos.map((departamento) => [departamento.id, departamento])),
+    [departamentos]
+  );
 
-  const acaoPorId = useMemo(() => {
-    return new Map(
-      acoes.map((acao) => [acao.id, acao])
-    );
-  }, [acoes]);
+  const acaoPorId = useMemo(
+    () => new Map(acoes.map((acao) => [acao.id, acao])),
+    [acoes]
+  );
 
   const vinculosPorMembro = useMemo(() => {
     const mapa = new Map<number, EquipeAcao[]>();
-
     for (const vinculo of vinculos) {
       const atuais = mapa.get(vinculo.membroId) || [];
-
       atuais.push(vinculo);
-
       mapa.set(vinculo.membroId, atuais);
     }
-
     return mapa;
   }, [vinculos]);
 
   return (
-    <ProtectedArea>
-      <main className="page-shell">
-        <div className="page-header">
-          <div>
-            <h1
-              style={{
-                margin: 0,
-                color: "#222",
-              }}
-            >
-              Equipe
-            </h1>
+    <AppShell>
+      <PageHeader
+        title="Equipe"
+        description="Visualização dos membros da equipe e das ações extensionistas às quais estão vinculados."
+        action={
+          <Button asChild>
+            <Link href="/membros/novo">
+              <Plus className="size-4" />
+              Cadastrar membro
+            </Link>
+          </Button>
+        }
+      />
 
-            <p
-              style={{
-                marginTop: "0.5rem",
-                color: "#666",
-              }}
-            >
-              Visualização dos membros da equipe e das
-              ações extensionistas às quais estão
-              vinculados.
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
+
+      {carregando ? (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Carregando equipe...
             </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 app-section-gap">
+            <StatCard
+              title="Membros"
+              value={membros.length}
+              icon={<Users className="size-5" />}
+            />
+            <StatCard
+              title="Ações"
+              value={acoes.length}
+              icon={<HeartHandshake className="size-5" />}
+            />
+            <StatCard
+              title="Vínculos"
+              value={vinculos.length}
+              icon={<Link2 className="size-5" />}
+            />
           </div>
 
-          <Link
-            href="/membros/novo"
-            style={{
-              padding: "0.75rem 1rem",
-              borderRadius: "6px",
-              background: "#0070f3",
-              color: "#fff",
-              textDecoration: "none",
-              fontWeight: "bold",
-            }}
-          >
-            Cadastrar membro
-          </Link>
-        </div>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold text-foreground sm:text-xl">
+              Membros da equipe
+            </h2>
 
-        {erro && (
-          <div
-            style={{
-              marginTop: "1.5rem",
-              padding: "1rem",
-              borderRadius: "6px",
-              background: "#ffe5e5",
-              color: "#b00020",
-              border: "1px solid #ffb3b3",
-            }}
-          >
-            {erro}
-          </div>
-        )}
+            {membros.length === 0 ? (
+              <Card>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Nenhum membro cadastrado.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid app-section-gap">
+                {membros.map((membro) => {
+                  const pessoa = pessoaPorId.get(membro.pessoaId);
+                  const departamento = membro.departamentoId
+                    ? departamentoPorId.get(membro.departamentoId)
+                    : undefined;
+                  const membrosVinculos =
+                    vinculosPorMembro.get(membro.id) || [];
 
-        {carregando ? (
-          <p
-            style={{
-              marginTop: "2rem",
-              color: "#666",
-            }}
-          >
-            Carregando equipe...
-          </p>
-        ) : (
-          <>
-            <div className="page-stats-grid" style={{ marginTop: "2rem" }}>
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {membros.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Membros
-                </span>
-              </div>
-
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {acoes.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Ações
-                </span>
-              </div>
-
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {vinculos.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Vínculos
-                </span>
-              </div>
-            </div>
-
-            <section
-              style={{
-                marginTop: "2rem",
-              }}
-            >
-              <h2
-                style={{
-                  marginBottom: "1rem",
-                  color: "#222",
-                }}
-              >
-                Membros da equipe
-              </h2>
-
-              {membros.length === 0 ? (
-                <p
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Nenhum membro cadastrado.
-                </p>
-              ) : (
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "1rem",
-                  }}
-                >
-                  {membros.map((membro) => {
-                    const pessoa = pessoaPorId.get(
-                      membro.pessoaId
-                    );
-
-                    const departamento =
-                      membro.departamentoId
-                        ? departamentoPorId.get(
-                            membro.departamentoId
-                          )
-                        : undefined;
-
-                    const membrosVinculos =
-                      vinculosPorMembro.get(
-                        membro.id
-                      ) || [];
-
-                    return (
-                      <article
-                        key={membro.id}
-                        style={{
-                          border: "1px solid #ddd",
-                          borderRadius: "8px",
-                          padding: "1.25rem",
-                          background: "#fff",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent:
-                              "space-between",
-                            gap: "1rem",
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <div>
-                            <h3
-                              style={{
-                                margin: 0,
-                                color: "#222",
-                              }}
-                            >
-                              {pessoa?.nome ||
-                                `Pessoa #${membro.pessoaId}`}
-                            </h3>
-
-                            <p
-                              style={{
-                                margin:
-                                  "0.5rem 0 0",
-                                color: "#666",
-                              }}
-                            >
-                              Tipo: {membro.tipo}
+                  return (
+                    <Card key={membro.id}>
+                      <CardContent className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        <div className="flex flex-col gap-1">
+                          <h3 className="text-base font-semibold text-foreground">
+                            {pessoa?.nome || `Pessoa #${membro.pessoaId}`}
+                          </h3>
+                          <p className="text-sm text-muted-foreground">
+                            Tipo: {membro.tipo}
+                          </p>
+                          {membro.matricula && (
+                            <p className="text-sm text-muted-foreground">
+                              Matrícula: {membro.matricula}
                             </p>
-
-                            {membro.matricula && (
-                              <p
-                                style={{
-                                  margin:
-                                    "0.25rem 0 0",
-                                  color: "#666",
-                                }}
-                              >
-                                Matrícula:{" "}
-                                {membro.matricula}
-                              </p>
-                            )}
-
-                            {membro.vinculo && (
-                              <p
-                                style={{
-                                  margin:
-                                    "0.25rem 0 0",
-                                  color: "#666",
-                                }}
-                              >
-                                Vínculo:{" "}
-                                {membro.vinculo}
-                              </p>
-                            )}
-
-                            {departamento && (
-                              <p
-                                style={{
-                                  margin:
-                                    "0.25rem 0 0",
-                                  color: "#666",
-                                }}
-                              >
-                                Departamento:{" "}
-                                {departamento.nome}
-                              </p>
-                            )}
-                          </div>
-
-                          <div
-                            style={{
-                              minWidth: "min(260px, 100%)",
-                              flex: "1",
-                            }}
-                          >
-                            <strong
-                              style={{
-                                display: "block",
-                                marginBottom: "0.75rem",
-                              }}
-                            >
-                              Ações vinculadas
-                            </strong>
-
-                            {membrosVinculos.length ===
-                            0 ? (
-                              <span
-                                style={{
-                                  color: "#a00",
-                                }}
-                              >
-                                Não vinculado a
-                                nenhuma ação.
-                              </span>
-                            ) : (
-                              <div
-                                style={{
-                                  display: "flex",
-                                  flexDirection:
-                                    "column",
-                                  gap: "0.5rem",
-                                }}
-                              >
-                                {membrosVinculos.map(
-                                  (vinculo) => {
-                                    const acao =
-                                      acaoPorId.get(
-                                        vinculo.acaoId
-                                      );
-
-                                    return (
-                                      <div
-                                        key={
-                                          vinculo.id
-                                        }
-                                        style={{
-                                          padding:
-                                            "0.75rem",
-                                          border:
-                                            "1px solid #eee",
-                                          borderRadius:
-                                            "6px",
-                                          background:
-                                            "#f8f8f8",
-                                        }}
-                                      >
-                                        <div
-                                          style={{
-                                            fontWeight:
-                                              "bold",
-                                            color:
-                                              "#222",
-                                          }}
-                                        >
-                                          {acao?.titulo ||
-                                            `Ação #${vinculo.acaoId}`}
-                                        </div>
-
-                                        <div
-                                          style={{
-                                            marginTop:
-                                              "0.25rem",
-                                            fontSize:
-                                              "0.9rem",
-                                            color:
-                                              "#666",
-                                          }}
-                                        >
-                                          Papel:{" "}
-                                          {vinculo.papel}
-                                        </div>
-
-                                        {acao && (
-                                          <div
-                                            style={{
-                                              marginTop:
-                                                "0.25rem",
-                                              fontSize:
-                                                "0.9rem",
-                                              color:
-                                                "#666",
-                                            }}
-                                          >
-                                            Status:{" "}
-                                            {
-                                              acao.status
-                                            }
-                                          </div>
-                                        )}
-                                      </div>
-                                    );
-                                  }
-                                )}
-                              </div>
-                            )}
-                          </div>
+                          )}
+                          {membro.vinculo && (
+                            <p className="text-sm text-muted-foreground">
+                              Vínculo: {membro.vinculo}
+                            </p>
+                          )}
+                          {departamento && (
+                            <p className="text-sm text-muted-foreground">
+                              Departamento: {departamento.nome}
+                            </p>
+                          )}
                         </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
 
-            <div
-              style={{
-                marginTop: "2rem",
-              }}
-            >
-              <Link
-                href="/membros"
-                style={{
-                  color: "#0070f3",
-                  textDecoration: "none",
-                }}
-              >
-                ← Gerenciar membros e vínculos
-              </Link>
-            </div>
-          </>
-        )}
-      </main>
-    </ProtectedArea>
+                        <div className="flex flex-col gap-2">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            Ações vinculadas
+                          </p>
+
+                          {membrosVinculos.length === 0 ? (
+                            <p className="text-sm text-destructive">
+                              Não vinculado a nenhuma ação.
+                            </p>
+                          ) : (
+                            <div className="flex flex-col gap-2">
+                              {membrosVinculos.map((vinculo) => {
+                                const acao = acaoPorId.get(vinculo.acaoId);
+                                return (
+                                  <div
+                                    key={vinculo.id}
+                                    className="rounded-xl border border-border bg-muted/40 p-3"
+                                  >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <p className="text-sm font-semibold text-foreground">
+                                        {acao?.titulo ||
+                                          `Ação #${vinculo.acaoId}`}
+                                      </p>
+                                      {acao && (
+                                        <Badge variant="default">
+                                          {acao.status}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                      Papel: {vinculo.papel}
+                                    </p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <div>
+            <Button asChild variant="link" className="px-0">
+              <Link href="/membros">← Gerenciar membros e vínculos</Link>
+            </Button>
+          </div>
+        </>
+      )}
+    </AppShell>
   );
 }

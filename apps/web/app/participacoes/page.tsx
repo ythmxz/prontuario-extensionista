@@ -2,8 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Plus, ClipboardCheck, Users, HeartHandshake } from "lucide-react";
 import { API_URL } from "../common";
-import ProtectedArea from "@/components/ProtectedArea";
+import { AppShell, PageHeader, StatCard } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type Participacao = {
   id: number;
@@ -30,17 +43,10 @@ type Acao = {
 };
 
 export default function ParticipacoesPage() {
-  const [participacoes, setParticipacoes] =
-    useState<Participacao[]>([]);
-
-  const [participantes, setParticipantes] =
-    useState<Participante[]>([]);
-
+  const [participacoes, setParticipacoes] = useState<Participacao[]>([]);
+  const [participantes, setParticipantes] = useState<Participante[]>([]);
   const [acoes, setAcoes] = useState<Acao[]>([]);
-
-  const [carregando, setCarregando] =
-    useState(true);
-
+  const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
   useEffect(() => {
@@ -64,20 +70,15 @@ export default function ParticipacoesPage() {
           !participantesResponse.ok ||
           !acoesResponse.ok
         ) {
-          throw new Error(
-            "Não foi possível carregar as participações."
-          );
+          throw new Error("Não foi possível carregar as participações.");
         }
 
-        const [
-          participacoesData,
-          participantesData,
-          acoesData,
-        ] = await Promise.all([
-          participacoesResponse.json(),
-          participantesResponse.json(),
-          acoesResponse.json(),
-        ]);
+        const [participacoesData, participantesData, acoesData] =
+          await Promise.all([
+            participacoesResponse.json(),
+            participantesResponse.json(),
+            acoesResponse.json(),
+          ]);
 
         setParticipacoes(participacoesData);
         setParticipantes(participantesData);
@@ -96,406 +97,144 @@ export default function ParticipacoesPage() {
     carregarDados();
   }, []);
 
-  const participantePorId = useMemo(() => {
-    return new Map(
-      participantes.map((participante) => [
-        participante.id,
-        participante,
-      ])
-    );
-  }, [participantes]);
+  const participantePorId = useMemo(
+    () =>
+      new Map(
+        participantes.map((participante) => [participante.id, participante])
+      ),
+    [participantes]
+  );
 
-  const acaoPorId = useMemo(() => {
-    return new Map(
-      acoes.map((acao) => [acao.id, acao])
-    );
-  }, [acoes]);
+  const acaoPorId = useMemo(
+    () => new Map(acoes.map((acao) => [acao.id, acao])),
+    [acoes]
+  );
 
-  function obterNomeParticipante(
-    participanteId: number
-  ) {
-    const participante =
-      participantePorId.get(participanteId);
-
-    return (
-      participante?.pessoa?.nome ||
-      `Participante #${participanteId}`
-    );
+  function obterNomeParticipante(participanteId: number) {
+    const participante = participantePorId.get(participanteId);
+    return participante?.pessoa?.nome || `Participante #${participanteId}`;
   }
 
   function formatarData(data: string) {
-    const somenteData = data.includes("T")
-      ? data.split("T")[0]
-      : data;
-
+    const somenteData = data.includes("T") ? data.split("T")[0] : data;
     const partes = somenteData.split("-");
-
-    if (partes.length !== 3) {
-      return data;
-    }
-
+    if (partes.length !== 3) return data;
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
   }
 
   return (
-    <ProtectedArea>
-      <main className="page-shell">
-        <div className="page-header">
-          <div>
-            <h1
-              style={{
-                margin: 0,
-                color: "#222",
-              }}
-            >
-              Participações
-            </h1>
+    <AppShell>
+      <PageHeader
+        title="Participações"
+        description="Registros de participação dos participantes nas ações extensionistas."
+        action={
+          <Button asChild>
+            <Link href="/participacoes/novo">
+              <Plus className="size-4" />
+              Nova participação
+            </Link>
+          </Button>
+        }
+      />
 
-            <p
-              style={{
-                marginTop: "0.5rem",
-                color: "#666",
-              }}
-            >
-              Registros de participação dos
-              participantes nas ações extensionistas.
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
+
+      {carregando ? (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Carregando participações...
             </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 app-section-gap">
+            <StatCard
+              title="Registros"
+              value={participacoes.length}
+              icon={<ClipboardCheck className="size-5" />}
+            />
+            <StatCard
+              title="Participantes"
+              value={participantes.length}
+              icon={<Users className="size-5" />}
+            />
+            <StatCard
+              title="Ações"
+              value={acoes.length}
+              icon={<HeartHandshake className="size-5" />}
+            />
           </div>
 
-          <Link
-            href="/participacoes/novo"
-            style={{
-              padding: "0.75rem 1rem",
-              borderRadius: "6px",
-              background: "#0070f3",
-              color: "#fff",
-              textDecoration: "none",
-              fontWeight: "bold",
-            }}
-          >
-            Nova participação
-          </Link>
-        </div>
-
-        {erro && (
-          <div
-            style={{
-              marginTop: "1.5rem",
-              padding: "1rem",
-              borderRadius: "6px",
-              background: "#ffe5e5",
-              color: "#b00020",
-              border: "1px solid #ffb3b3",
-            }}
-          >
-            {erro}
-          </div>
-        )}
-
-        {carregando ? (
-          <p
-            style={{
-              marginTop: "2rem",
-              color: "#666",
-            }}
-          >
-            Carregando participações...
-          </p>
-        ) : (
-          <>
-            <div className="page-stats-grid" style={{ marginTop: "2rem" }}>
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {participacoes.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Registros
-                </span>
-              </div>
-
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {participantes.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Participantes
-                </span>
-              </div>
-
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {acoes.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Ações
-                </span>
-              </div>
-            </div>
-
-            <section
-              style={{
-                marginTop: "2rem",
-              }}
-            >
-              <h2
-                style={{
-                  marginBottom: "1rem",
-                  color: "#222",
-                }}
-              >
-                Registros de participação
-              </h2>
-
+          <Card>
+            <CardHeader>
+              <CardTitle>Registros de participação</CardTitle>
+            </CardHeader>
+            <CardContent>
               {participacoes.length === 0 ? (
-                <div
-                  style={{
-                    padding: "1.5rem",
-                    border: "1px solid #ddd",
-                    borderRadius: "8px",
-                    color: "#666",
-                  }}
-                >
+                <p className="text-sm text-muted-foreground">
                   Nenhuma participação cadastrada.
-                </div>
+                </p>
               ) : (
-                <div className="page-table-wrap">
-                  <table
-                    style={{
-                      width: "100%",
-                      borderCollapse: "collapse",
-                      minWidth: "850px",
-                    }}
-                  >
-                    <thead>
-                      <tr
-                        style={{
-                          background: "#f5f5f5",
-                        }}
-                      >
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Participante
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Ação
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Data
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Frequência
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Status da ação
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Observações
-                        </th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {participacoes.map(
-                        (participacao) => {
-                          const acao = acaoPorId.get(
-                            participacao.acaoId
-                          );
-
-                          return (
-                            <tr key={participacao.id}>
-                              <td
-                                style={{
-                                  padding: "0.9rem",
-                                  borderBottom:
-                                    "1px solid #eee",
-                                }}
-                              >
-                                {
-                                  obterNomeParticipante(
-                                    participacao.participanteId
-                                  )
-                                }
-                              </td>
-
-                              <td
-                                style={{
-                                  padding: "0.9rem",
-                                  borderBottom:
-                                    "1px solid #eee",
-                                }}
-                              >
-                                {acao?.titulo ||
-                                  `Ação #${participacao.acaoId}`}
-                              </td>
-
-                              <td
-                                style={{
-                                  padding: "0.9rem",
-                                  borderBottom:
-                                    "1px solid #eee",
-                                }}
-                              >
-                                {formatarData(
-                                  participacao.dataParticipacao
-                                )}
-                              </td>
-
-                              <td
-                                style={{
-                                  padding: "0.9rem",
-                                  borderBottom:
-                                    "1px solid #eee",
-                                }}
-                              >
-                                {participacao.frequencia}
-                              </td>
-
-                              <td
-                                style={{
-                                  padding: "0.9rem",
-                                  borderBottom:
-                                    "1px solid #eee",
-                                }}
-                              >
-                                {acao?.status || "-"}
-                              </td>
-
-                              <td
-                                style={{
-                                  padding: "0.9rem",
-                                  borderBottom:
-                                    "1px solid #eee",
-                                  color: "#666",
-                                }}
-                              >
-                                {participacao.observacoes ||
-                                  "-"}
-                              </td>
-                            </tr>
-                          );
-                        }
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                <Table className="min-w-[780px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Participante</TableHead>
+                      <TableHead>Ação</TableHead>
+                      <TableHead>Data</TableHead>
+                      <TableHead>Frequência</TableHead>
+                      <TableHead>Status da ação</TableHead>
+                      <TableHead>Observações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {participacoes.map((participacao) => {
+                      const acao = acaoPorId.get(participacao.acaoId);
+                      return (
+                        <TableRow key={participacao.id}>
+                          <TableCell className="font-medium">
+                            {obterNomeParticipante(participacao.participanteId)}
+                          </TableCell>
+                          <TableCell>
+                            {acao?.titulo || `Ação #${participacao.acaoId}`}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            {formatarData(participacao.dataParticipacao)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="default">
+                              {participacao.frequencia}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">
+                              {acao?.status || "-"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {participacao.observacoes || "-"}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               )}
-            </section>
+            </CardContent>
+          </Card>
 
-            <div
-              style={{
-                marginTop: "2rem",
-              }}
-            >
-              <Link
-                href="/pacientes"
-                style={{
-                  color: "#0070f3",
-                  textDecoration: "none",
-                }}
-              >
-                ← Ver participantes
-              </Link>
-            </div>
-          </>
-        )}
-      </main>
-    </ProtectedArea>
+          <div>
+            <Button asChild variant="link" className="px-0">
+              <Link href="/pacientes">← Ver participantes</Link>
+            </Button>
+          </div>
+        </>
+      )}
+    </AppShell>
   );
 }

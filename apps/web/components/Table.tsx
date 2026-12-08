@@ -1,23 +1,41 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table as UiTable,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@/components/ui/table";
+
 export default function Table() {
   return (
-    <div style={box}>
-      <h3>Últimos Pacientes</h3>
-
-      <div style={{ overflowX: "auto", marginTop: 10 }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <tbody>
-            <tr><td>Maria Oliveira</td><td>28 anos</td></tr>
-            <tr><td>João Santos</td><td>35 anos</td></tr>
-            <tr><td>Ana Costa</td><td>42 anos</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Últimos Pacientes</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <UiTable>
+          <TableBody>
+            <TableRow>
+              <TableCell className="font-medium">Maria Oliveira</TableCell>
+              <TableCell className="text-right text-muted-foreground">
+                28 anos
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="font-medium">João Santos</TableCell>
+              <TableCell className="text-right text-muted-foreground">
+                35 anos
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="font-medium">Ana Costa</TableCell>
+              <TableCell className="text-right text-muted-foreground">
+                42 anos
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </UiTable>
+      </CardContent>
+    </Card>
   );
 }
-
-const box = {
-  background: "white",
-  padding: "20px",
-  borderRadius: "15px"
-};

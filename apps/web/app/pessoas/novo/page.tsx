@@ -1,32 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 import { API_URL } from "../../common";
-import ProtectedArea from "@/components/ProtectedArea";
-
-const inputStyle = {
-  width: "100%",
-  padding: "0.75rem",
-  border: "1px solid #ccc",
-  borderRadius: "6px",
-  boxSizing: "border-box" as const,
-  background: "#fff",
-};
-
-const labelStyle = {
-  display: "block",
-  marginBottom: "0.5rem",
-  fontWeight: "bold" as const,
-};
+import { AppShell, PageHeader } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 
 function NovaPessoaForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  // Permite voltar para a tela de origem (ex.: /membros/novo) após salvar.
   const retorno = searchParams.get("retorno") || "/membros/novo";
 
   const [nome, setNome] = useState("");
@@ -42,14 +30,11 @@ function NovaPessoaForm() {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErro("");
 
     const cpfNumerico = cpf.replace(/\D/g, "");
-
     if (cpfNumerico.length !== 11) {
       setErro("O CPF deve ter 11 dígitos.");
       return;
@@ -60,9 +45,7 @@ function NovaPessoaForm() {
 
       const response = await fetch(`${API_URL}/pessoas`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nome,
           cpf: cpfNumerico,
@@ -77,12 +60,8 @@ function NovaPessoaForm() {
       });
 
       const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(
-          data?.message ||
-            "Não foi possível cadastrar a pessoa."
-        );
+        throw new Error(data?.message || "Não foi possível cadastrar a pessoa.");
       }
 
       router.push(retorno);
@@ -98,234 +77,146 @@ function NovaPessoaForm() {
   }
 
   return (
-    <ProtectedArea>
-      <main className="page-shell-narrow">
-        <div style={{ marginBottom: "2rem" }}>
-          <Link
-            href={retorno}
-            style={{
-              color: "#0070f3",
-              textDecoration: "none",
-            }}
-          >
-            ← Voltar
-          </Link>
+    <AppShell>
+      <PageHeader
+        title="Nova Pessoa"
+        description="Cadastre uma pessoa para vinculá-la depois como membro da equipe ou participante."
+        backHref={retorno}
+        backLabel="Voltar"
+      />
 
-          <h1
-            style={{
-              marginTop: "1rem",
-              marginBottom: "0.5rem",
-              color: "#222",
-            }}
-          >
-            Nova pessoa
-          </h1>
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
 
-          <p style={{ margin: 0, color: "#666" }}>
-            Cadastre uma pessoa para vinculá-la depois como
-            membro da equipe ou participante.
-          </p>
-        </div>
-
-        {erro && (
-          <div
-            style={{
-              marginBottom: "1.5rem",
-              padding: "1rem",
-              borderRadius: "6px",
-              background: "#ffe5e5",
-              color: "#b00020",
-              border: "1px solid #ffb3b3",
-            }}
-          >
-            {erro}
-          </div>
-        )}
-
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.25rem",
-          }}
-        >
-          <div>
-            <label htmlFor="nome" style={labelStyle}>
-              Nome
-            </label>
-            <input
-              id="nome"
-              type="text"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              maxLength={200}
-              required
-              style={inputStyle}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="cpf" style={labelStyle}>
-              CPF
-            </label>
-            <input
-              id="cpf"
-              type="text"
-              inputMode="numeric"
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
-              placeholder="Somente números"
-              maxLength={14}
-              required
-              style={inputStyle}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="dataNascimento"
-              style={labelStyle}
-            >
-              Data de nascimento
-            </label>
-            <input
-              id="dataNascimento"
-              type="date"
-              value={dataNascimento}
-              onChange={(e) =>
-                setDataNascimento(e.target.value)
-              }
-              required
-              style={inputStyle}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="sexo" style={labelStyle}>
-              Sexo
-            </label>
-            <select
-              id="sexo"
-              value={sexo}
-              onChange={(e) => setSexo(e.target.value)}
-              required
-              style={inputStyle}
-            >
-              <option value="">Selecione</option>
-              <option value="M">Masculino</option>
-              <option value="F">Feminino</option>
-              <option value="OUTRO">Outro</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="telefone" style={labelStyle}>
-              Telefone
-            </label>
-            <input
-              id="telefone"
-              type="text"
-              value={telefone}
-              onChange={(e) => setTelefone(e.target.value)}
-              maxLength={20}
-              style={inputStyle}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="email" style={labelStyle}>
-              E-mail
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              maxLength={150}
-              style={inputStyle}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="endereco" style={labelStyle}>
-              Endereço
-            </label>
-            <input
-              id="endereco"
-              type="text"
-              value={endereco}
-              onChange={(e) => setEndereco(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          <div className="page-city-uf">
-            <div>
-              <label htmlFor="municipio" style={labelStyle}>
-                Município
-              </label>
-              <input
-                id="municipio"
+      <Card className="max-w-3xl">
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="nome">Nome *</Label>
+              <Input
+                id="nome"
                 type="text"
-                value={municipio}
-                onChange={(e) =>
-                  setMunicipio(e.target.value)
-                }
-                style={inputStyle}
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                maxLength={200}
+                required
               />
             </div>
 
-            <div>
-              <label htmlFor="uf" style={labelStyle}>
-                UF
-              </label>
-              <input
-                id="uf"
-                type="text"
-                value={uf}
-                onChange={(e) => setUf(e.target.value)}
-                maxLength={2}
-                style={inputStyle}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="cpf">CPF *</Label>
+                <Input
+                  id="cpf"
+                  type="text"
+                  inputMode="numeric"
+                  value={cpf}
+                  onChange={(e) => setCpf(e.target.value)}
+                  placeholder="Somente números"
+                  maxLength={14}
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="dataNascimento">Data de nascimento *</Label>
+                <Input
+                  id="dataNascimento"
+                  type="date"
+                  value={dataNascimento}
+                  onChange={(e) => setDataNascimento(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="sexo">Sexo *</Label>
+                <Select
+                  id="sexo"
+                  value={sexo}
+                  onChange={(e) => setSexo(e.target.value)}
+                  required
+                >
+                  <option value="">Selecione</option>
+                  <option value="M">Masculino</option>
+                  <option value="F">Feminino</option>
+                  <option value="OUTRO">Outro</option>
+                </Select>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="telefone">Telefone</Label>
+                <Input
+                  id="telefone"
+                  type="tel"
+                  value={telefone}
+                  onChange={(e) => setTelefone(e.target.value)}
+                  maxLength={20}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">E-mail</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                maxLength={150}
               />
             </div>
-          </div>
 
-          <div className="page-actions-start" style={{ marginTop: "0.5rem" }}>
-            <button
-              type="submit"
-              disabled={salvando}
-              style={{
-                padding: "0.8rem 1.2rem",
-                border: "none",
-                borderRadius: "6px",
-                background: salvando ? "#999" : "#0070f3",
-                color: "#fff",
-                fontWeight: "bold",
-                cursor: salvando ? "not-allowed" : "pointer",
-              }}
-            >
-              {salvando ? "Salvando..." : "Cadastrar pessoa"}
-            </button>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="endereco">Endereço</Label>
+              <Input
+                id="endereco"
+                type="text"
+                value={endereco}
+                onChange={(e) => setEndereco(e.target.value)}
+              />
+            </div>
 
-            <Link
-              href={retorno}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                padding: "0.8rem 1.2rem",
-                border: "1px solid #ccc",
-                borderRadius: "6px",
-                color: "#333",
-                textDecoration: "none",
-              }}
-            >
-              Cancelar
-            </Link>
-          </div>
-        </form>
-      </main>
-    </ProtectedArea>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+              <div className="flex flex-col gap-2 sm:col-span-3">
+                <Label htmlFor="municipio">Município</Label>
+                <Input
+                  id="municipio"
+                  type="text"
+                  value={municipio}
+                  onChange={(e) => setMunicipio(e.target.value)}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="uf">UF</Label>
+                <Input
+                  id="uf"
+                  type="text"
+                  value={uf}
+                  onChange={(e) => setUf(e.target.value.toUpperCase())}
+                  maxLength={2}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+              <Button asChild variant="secondary">
+                <Link href={retorno}>Cancelar</Link>
+              </Button>
+              <Button type="submit" disabled={salvando}>
+                {salvando ? "Salvando..." : "Cadastrar pessoa"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }
 

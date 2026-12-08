@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL } from "../../common";
-import ProtectedArea from "@/components/ProtectedArea";
+import { AppShell, PageHeader } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 
 type Pessoa = {
   id: number;
@@ -21,19 +27,15 @@ export default function NovoMembroPage() {
   const router = useRouter();
 
   const [pessoas, setPessoas] = useState<Pessoa[]>([]);
-  const [departamentos, setDepartamentos] = useState<
-    Departamento[]
-  >([]);
+  const [departamentos, setDepartamentos] = useState<Departamento[]>([]);
 
   const [pessoaId, setPessoaId] = useState("");
-  const [departamentoId, setDepartamentoId] =
-    useState("");
+  const [departamentoId, setDepartamentoId] = useState("");
   const [tipo, setTipo] = useState("");
   const [matricula, setMatricula] = useState("");
   const [vinculo, setVinculo] = useState("");
 
-  const [carregando, setCarregando] =
-    useState(true);
+  const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
 
@@ -43,28 +45,19 @@ export default function NovoMembroPage() {
         setCarregando(true);
         setErro("");
 
-        const [
-          pessoasResponse,
-          departamentosResponse,
-        ] = await Promise.all([
+        const [pessoasResponse, departamentosResponse] = await Promise.all([
           fetch(`${API_URL}/pessoas`),
           fetch(`${API_URL}/departments`),
         ]);
 
-        if (
-          !pessoasResponse.ok ||
-          !departamentosResponse.ok
-        ) {
-          throw new Error(
-            "Não foi possível carregar os dados necessários."
-          );
+        if (!pessoasResponse.ok || !departamentosResponse.ok) {
+          throw new Error("Não foi possível carregar os dados necessários.");
         }
 
-        const [pessoasData, departamentosData] =
-          await Promise.all([
-            pessoasResponse.json(),
-            departamentosResponse.json(),
-          ]);
+        const [pessoasData, departamentosData] = await Promise.all([
+          pessoasResponse.json(),
+          departamentosResponse.json(),
+        ]);
 
         setPessoas(pessoasData);
         setDepartamentos(departamentosData);
@@ -82,11 +75,8 @@ export default function NovoMembroPage() {
     carregarDados();
   }, []);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     setErro("");
 
     if (!pessoaId) {
@@ -102,30 +92,22 @@ export default function NovoMembroPage() {
     try {
       setSalvando(true);
 
-      const response = await fetch(
-        `${API_URL}/membros-equipe`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            pessoaId: Number(pessoaId),
-            departamentoId: departamentoId ? Number(departamentoId) : undefined,
-            tipo,
-            matricula: matricula.trim() || undefined,
-            vinculo: vinculo.trim() || undefined,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/membros-equipe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pessoaId: Number(pessoaId),
+          departamentoId: departamentoId ? Number(departamentoId) : undefined,
+          tipo,
+          matricula: matricula.trim() || undefined,
+          vinculo: vinculo.trim() || undefined,
+        }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data?.message ||
-            "Não foi possível cadastrar o membro."
-        );
+        throw new Error(data?.message || "Não foi possível cadastrar o membro.");
       }
 
       router.push("/membros");
@@ -141,330 +123,125 @@ export default function NovoMembroPage() {
   }
 
   return (
-    <ProtectedArea>
-      <main className="page-shell-narrow">
-        <div
-          style={{
-            marginBottom: "2rem",
-          }}
-        >
-          <Link
-            href="/membros"
-            style={{
-              color: "#0070f3",
-              textDecoration: "none",
-            }}
-          >
-            ← Voltar para membros
-          </Link>
+    <AppShell>
+      <PageHeader
+        title="Novo Membro"
+        description="Cadastre uma pessoa como membro da equipe."
+        backHref="/membros"
+        backLabel="Voltar para membros"
+      />
 
-          <h1
-            style={{
-              marginTop: "1rem",
-              marginBottom: "0.5rem",
-              color: "#222",
-            }}
-          >
-            Novo membro
-          </h1>
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
 
-          <p
-            style={{
-              margin: 0,
-              color: "#666",
-            }}
-          >
-            Cadastre uma pessoa como membro da equipe.
-          </p>
-        </div>
+      {carregando ? (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">Carregando dados...</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="max-w-3xl">
+          <CardContent>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="pessoaId">Pessoa *</Label>
+                <Select
+                  id="pessoaId"
+                  value={pessoaId}
+                  onChange={(event) => setPessoaId(event.target.value)}
+                  required
+                >
+                  <option value="">Selecione uma pessoa</option>
+                  {pessoas.map((pessoa) => (
+                    <option key={pessoa.id} value={pessoa.id}>
+                      {pessoa.nome}
+                      {pessoa.cpf ? ` — CPF: ${pessoa.cpf}` : ""}
+                    </option>
+                  ))}
+                </Select>
+                <Link
+                  href="/pessoas/novo?retorno=/membros/novo"
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  + Cadastrar nova pessoa
+                </Link>
+              </div>
 
-        {erro && (
-          <div
-            style={{
-              marginBottom: "1.5rem",
-              padding: "1rem",
-              borderRadius: "6px",
-              background: "#ffe5e5",
-              color: "#b00020",
-              border: "1px solid #ffb3b3",
-            }}
-          >
-            {erro}
-          </div>
-        )}
-
-        {carregando ? (
-          <p
-            style={{
-              color: "#666",
-            }}
-          >
-            Carregando dados...
-          </p>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.25rem",
-            }}
-          >
-            <div>
-              <label
-                htmlFor="pessoaId"
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  fontWeight: "bold",
-                }}
-              >
-                Pessoa
-              </label>
-
-              <select
-                id="pessoaId"
-                value={pessoaId}
-                onChange={(event) =>
-                  setPessoaId(event.target.value)
-                }
-                required
-                style={{
-                  width: "100%",
-                  padding: "0.75rem",
-                  border: "1px solid #ccc",
-                  borderRadius: "6px",
-                  background: "#fff",
-                }}
-              >
-                <option value="">
-                  Selecione uma pessoa
-                </option>
-
-                {pessoas.map((pessoa) => (
-                  <option
-                    key={pessoa.id}
-                    value={pessoa.id}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="departamentoId">Departamento</Label>
+                  <Select
+                    id="departamentoId"
+                    value={departamentoId}
+                    onChange={(event) => setDepartamentoId(event.target.value)}
                   >
-                    {pessoa.nome}
-                    {pessoa.cpf
-                      ? ` — CPF: ${pessoa.cpf}`
-                      : ""}
-                  </option>
-                ))}
-              </select>
+                    <option value="">Nenhum departamento</option>
+                    {departamentos.map((departamento) => (
+                      <option key={departamento.id} value={departamento.id}>
+                        {departamento.nome}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
 
-              <Link
-                href="/pessoas/novo?retorno=/membros/novo"
-                style={{
-                  display: "inline-block",
-                  marginTop: "0.5rem",
-                  color: "#0070f3",
-                  fontSize: "0.9rem",
-                  textDecoration: "none",
-                }}
-              >
-                + Cadastrar nova pessoa
-              </Link>
-            </div>
-
-            <div>
-              <label
-                htmlFor="departamentoId"
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  fontWeight: "bold",
-                }}
-              >
-                Departamento
-              </label>
-
-              <select
-                id="departamentoId"
-                value={departamentoId}
-                onChange={(event) =>
-                  setDepartamentoId(
-                    event.target.value
-                  )
-                }
-                style={{
-                  width: "100%",
-                  padding: "0.75rem",
-                  border: "1px solid #ccc",
-                  borderRadius: "6px",
-                  background: "#fff",
-                }}
-              >
-                <option value="">
-                  Nenhum departamento
-                </option>
-
-                {departamentos.map((departamento) => (
-                  <option
-                    key={departamento.id}
-                    value={departamento.id}
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tipo">Tipo do membro *</Label>
+                  <Select
+                    id="tipo"
+                    value={tipo}
+                    onChange={(event) => setTipo(event.target.value)}
+                    required
                   >
-                    {departamento.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
+                    <option value="">Selecione o tipo</option>
+                    <option value="COORDENADOR">Coordenador</option>
+                    <option value="DOCENTE">Docente</option>
+                    <option value="DISCENTE">Discente</option>
+                    <option value="VOLUNTARIO">Voluntário</option>
+                    <option value="TECNICO">Técnico</option>
+                  </Select>
+                </div>
+              </div>
 
-            <div>
-              <label
-                htmlFor="tipo"
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  fontWeight: "bold",
-                }}
-              >
-                Tipo do membro
-              </label>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="matricula">Matrícula</Label>
+                  <Input
+                    id="matricula"
+                    type="text"
+                    value={matricula}
+                    onChange={(event) => setMatricula(event.target.value)}
+                    placeholder="Matrícula"
+                  />
+                </div>
 
-              <select
-                id="tipo"
-                value={tipo}
-                onChange={(event) =>
-                  setTipo(event.target.value)
-                }
-                required
-                style={{
-                  width: "100%",
-                  padding: "0.75rem",
-                  border: "1px solid #ccc",
-                  borderRadius: "6px",
-                  background: "#fff",
-                }}
-              >
-                <option value="">
-                  Selecione o tipo
-                </option>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="vinculo">Vínculo</Label>
+                  <Input
+                    id="vinculo"
+                    type="text"
+                    value={vinculo}
+                    onChange={(event) => setVinculo(event.target.value)}
+                    placeholder="Ex.: Bolsista, voluntário, servidor..."
+                  />
+                </div>
+              </div>
 
-                <option value="COORDENADOR">
-                  Coordenador
-                </option>
-
-                <option value="DOCENTE">
-                  Docente
-                </option>
-
-                <option value="DISCENTE">
-                  Discente
-                </option>
-
-                <option value="VOLUNTARIO">
-                  Voluntário
-                </option>
-
-                <option value="TECNICO">
-                  Técnico
-                </option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="matricula"
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  fontWeight: "bold",
-                }}
-              >
-                Matrícula
-              </label>
-
-              <input
-                id="matricula"
-                type="text"
-                value={matricula}
-                onChange={(event) =>
-                  setMatricula(event.target.value)
-                }
-                placeholder="Matrícula"
-                style={{
-                  width: "100%",
-                  padding: "0.75rem",
-                  border: "1px solid #ccc",
-                  borderRadius: "6px",
-                  boxSizing: "border-box",
-                }}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="vinculo"
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  fontWeight: "bold",
-                }}
-              >
-                Vínculo
-              </label>
-
-              <input
-                id="vinculo"
-                type="text"
-                value={vinculo}
-                onChange={(event) =>
-                  setVinculo(event.target.value)
-                }
-                placeholder="Ex.: Bolsista, voluntário, servidor..."
-                style={{
-                  width: "100%",
-                  padding: "0.75rem",
-                  border: "1px solid #ccc",
-                  borderRadius: "6px",
-                  boxSizing: "border-box",
-                }}
-              />
-            </div>
-
-            <div className="page-actions-start" style={{ marginTop: "0.5rem" }}>
-              <button
-                type="submit"
-                disabled={salvando}
-                style={{
-                  padding: "0.8rem 1.2rem",
-                  border: "none",
-                  borderRadius: "6px",
-                  background: salvando
-                    ? "#999"
-                    : "#0070f3",
-                  color: "#fff",
-                  fontWeight: "bold",
-                  cursor: salvando
-                    ? "not-allowed"
-                    : "pointer",
-                }}
-              >
-                {salvando
-                  ? "Salvando..."
-                  : "Cadastrar membro"}
-              </button>
-
-              <Link
-                href="/membros"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  padding: "0.8rem 1.2rem",
-                  border: "1px solid #ccc",
-                  borderRadius: "6px",
-                  color: "#333",
-                  textDecoration: "none",
-                }}
-              >
-                Cancelar
-              </Link>
-            </div>
-          </form>
-        )}
-      </main>
-    </ProtectedArea>
+              <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                <Button asChild variant="secondary">
+                  <Link href="/membros">Cancelar</Link>
+                </Button>
+                <Button type="submit" disabled={salvando}>
+                  {salvando ? "Salvando..." : "Cadastrar membro"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+    </AppShell>
   );
 }

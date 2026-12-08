@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { CSSProperties, FormEvent, ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import Sidebar from "@/components/Sidebar";
-import styles from "../../dashboard/dashboard.module.css";
 import { API_URL } from "../../common";
-import ProtectedArea from "@/components/ProtectedArea";
+import { AppShell, PageHeader } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 type PacienteOpcao = {
   id: number;
@@ -26,17 +29,6 @@ type ProfissionalOpcao = {
   tipo?: string;
 };
 
-const inputStyle: CSSProperties = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "12px 14px",
-  border: "1px solid #e2e8f0",
-  borderRadius: 12,
-  fontSize: 14,
-  background: "#fff",
-  outline: "none",
-};
-
 function Campo({
   label,
   htmlFor,
@@ -47,19 +39,8 @@ function Campo({
   children: ReactNode;
 }) {
   return (
-    <div>
-      <label
-        htmlFor={htmlFor}
-        style={{
-          display: "block",
-          marginBottom: 6,
-          fontSize: 14,
-          fontWeight: 600,
-          color: "#334155",
-        }}
-      >
-        {label}
-      </label>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={htmlFor}>{label}</Label>
       {children}
     </div>
   );
@@ -73,11 +54,9 @@ function dataHoraLocal() {
 
 async function buscarLista<T>(caminho: string): Promise<T[]> {
   const response = await fetch(`${API_URL}${caminho}`, { cache: "no-store" });
-
   if (!response.ok) {
     throw new Error(`Erro ao carregar dados (${caminho}): ${response.status}`);
   }
-
   const data = await response.json();
   return Array.isArray(data) ? data : [];
 }
@@ -139,26 +118,13 @@ export default function NovoAtendimentoPage() {
     setSucesso(false);
 
     try {
-      if (!participanteId) {
-        throw new Error("Selecione o paciente.");
-      }
-
-      if (!acaoId) {
-        throw new Error("Selecione a ação.");
-      }
-
-      if (!profissionalId) {
-        throw new Error("Selecione o profissional.");
-      }
-
-      if (!tipoAtendimento) {
-        throw new Error("Selecione o tipo de atendimento.");
-      }
-
+      if (!participanteId) throw new Error("Selecione o paciente.");
+      if (!acaoId) throw new Error("Selecione a ação.");
+      if (!profissionalId) throw new Error("Selecione o profissional.");
+      if (!tipoAtendimento) throw new Error("Selecione o tipo de atendimento.");
       if (!dataAtendimento) {
         throw new Error("Informe a data e hora do atendimento.");
       }
-
       if (!motivoConsulta.trim()) {
         throw new Error("Informe o motivo da consulta.");
       }
@@ -181,21 +147,16 @@ export default function NovoAtendimentoPage() {
 
       if (!response.ok) {
         let mensagem = "Não foi possível cadastrar o atendimento.";
-
         try {
           const resposta = (await response.json()) as { message?: string };
-          if (resposta?.message) {
-            mensagem = resposta.message;
-          }
+          if (resposta?.message) mensagem = resposta.message;
         } catch {
           // mantém a mensagem padrão
         }
-
         throw new Error(mensagem);
       }
 
       setSucesso(true);
-
       setTimeout(() => {
         router.push("/agenda");
         router.refresh();
@@ -212,77 +173,42 @@ export default function NovoAtendimentoPage() {
   }
 
   return (
-    <ProtectedArea>
-      <div className={styles.container}>
-        <Sidebar />
+    <AppShell>
+      <PageHeader
+        title="Novo Atendimento"
+        description="Preencha os dados abaixo para registrar um novo atendimento."
+        backHref="/agenda"
+        backLabel="Voltar para agenda"
+      />
 
-        <main className={styles.main}>
-          <Link
-            href="/agenda"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              color: "#2563eb",
-              textDecoration: "none",
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            <ArrowLeft size={16} />
-            Voltar para agenda
-          </Link>
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            <strong>Erro: </strong>
+            {erro}
+          </AlertDescription>
+        </Alert>
+      )}
 
-          <div className={styles.header} style={{ marginTop: 16 }}>
-            <h1>Novo Atendimento</h1>
-            <p>Preencha os dados abaixo para registrar um novo atendimento.</p>
-          </div>
+      {sucesso && (
+        <Alert variant="success">
+          <AlertDescription>
+            Atendimento cadastrado com sucesso! Redirecionando...
+          </AlertDescription>
+        </Alert>
+      )}
 
-          {erro && (
-            <div
-              style={{
-                marginTop: 20,
-                padding: 14,
-                borderRadius: 12,
-                background: "#fee2e2",
-                color: "#dc2626",
-                fontSize: 14,
-              }}
-            >
-              <strong>Erro: </strong>
-              {erro}
-            </div>
-          )}
-
-          {sucesso && (
-            <div
-              style={{
-                marginTop: 20,
-                padding: 14,
-                borderRadius: 12,
-                background: "#dcfce7",
-                color: "#16a34a",
-                fontSize: 14,
-              }}
-            >
-              Atendimento cadastrado com sucesso! Redirecionando...
-            </div>
-          )}
-
-          <form
-            onSubmit={handleSubmit}
-            className={styles.box}
-            style={{ marginTop: 20, maxWidth: 800 }}
-          >
-            <div className={styles.formGrid2}>
+      <Card className="max-w-3xl">
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo label="Paciente *" htmlFor="paciente">
-                <select
+                <Select
                   id="paciente"
                   value={participanteId}
                   onChange={(e) => setParticipanteId(e.target.value)}
                   disabled={carregando}
                   required
-                  style={inputStyle}
                 >
                   <option value="">
                     {carregando ? "Carregando..." : "Selecione o paciente"}
@@ -292,17 +218,16 @@ export default function NovoAtendimentoPage() {
                       {paciente.pessoa.nome} — {paciente.pessoa.cpf}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Campo>
 
               <Campo label="Ação *" htmlFor="acao">
-                <select
+                <Select
                   id="acao"
                   value={acaoId}
                   onChange={(e) => setAcaoId(e.target.value)}
                   disabled={carregando}
                   required
-                  style={inputStyle}
                 >
                   <option value="">
                     {carregando ? "Carregando..." : "Selecione a ação"}
@@ -312,19 +237,18 @@ export default function NovoAtendimentoPage() {
                       {acao.titulo}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Campo>
             </div>
 
-            <div className={styles.formGrid2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo label="Profissional *" htmlFor="profissional">
-                <select
+                <Select
                   id="profissional"
                   value={profissionalId}
                   onChange={(e) => setProfissionalId(e.target.value)}
                   disabled={carregando}
                   required
-                  style={inputStyle}
                 >
                   <option value="">
                     {carregando ? "Carregando..." : "Selecione o profissional"}
@@ -334,16 +258,15 @@ export default function NovoAtendimentoPage() {
                       {profissional.nome}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Campo>
 
               <Campo label="Tipo de atendimento *" htmlFor="tipoAtendimento">
-                <select
+                <Select
                   id="tipoAtendimento"
                   value={tipoAtendimento}
                   onChange={(e) => setTipoAtendimento(e.target.value)}
                   required
-                  style={inputStyle}
                 >
                   <option value="">Selecione o tipo</option>
                   <option value="CONSULTA">Consulta</option>
@@ -351,104 +274,71 @@ export default function NovoAtendimentoPage() {
                   <option value="ORIENTACAO">Orientação</option>
                   <option value="ACOMPANHAMENTO">Acompanhamento</option>
                   <option value="OUTRO">Outro</option>
-                </select>
+                </Select>
               </Campo>
             </div>
 
-            <div className={styles.formGrid2}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Campo label="Data e hora *" htmlFor="dataAtendimento">
-                <input
+                <Input
                   id="dataAtendimento"
                   type="datetime-local"
                   value={dataAtendimento}
                   onChange={(e) => setDataAtendimento(e.target.value)}
                   required
-                  style={inputStyle}
                 />
               </Campo>
 
               <Campo label="Retorno previsto" htmlFor="retornoPrevisto">
-                <input
+                <Input
                   id="retornoPrevisto"
                   type="date"
                   value={retornoPrevisto}
                   onChange={(e) => setRetornoPrevisto(e.target.value)}
-                  style={inputStyle}
                 />
               </Campo>
             </div>
 
-            <div style={{ marginBottom: 18 }}>
-              <Campo label="Motivo da consulta *" htmlFor="motivoConsulta">
-                <textarea
-                  id="motivoConsulta"
-                  value={motivoConsulta}
-                  onChange={(e) => setMotivoConsulta(e.target.value)}
-                  rows={3}
-                  required
-                  style={{ ...inputStyle, resize: "vertical" }}
-                />
-              </Campo>
-            </div>
+            <Campo label="Motivo da consulta *" htmlFor="motivoConsulta">
+              <Textarea
+                id="motivoConsulta"
+                value={motivoConsulta}
+                onChange={(e) => setMotivoConsulta(e.target.value)}
+                rows={3}
+                required
+              />
+            </Campo>
 
-            <div style={{ marginBottom: 18 }}>
-              <Campo label="Hipótese diagnóstica" htmlFor="hipoteseDiagnostica">
-                <textarea
-                  id="hipoteseDiagnostica"
-                  value={hipoteseDiagnostica}
-                  onChange={(e) => setHipoteseDiagnostica(e.target.value)}
-                  rows={3}
-                  style={{ ...inputStyle, resize: "vertical" }}
-                />
-              </Campo>
-            </div>
+            <Campo label="Hipótese diagnóstica" htmlFor="hipoteseDiagnostica">
+              <Textarea
+                id="hipoteseDiagnostica"
+                value={hipoteseDiagnostica}
+                onChange={(e) => setHipoteseDiagnostica(e.target.value)}
+                rows={3}
+              />
+            </Campo>
 
-            <div style={{ marginBottom: 24 }}>
-              <Campo label="Conduta" htmlFor="conduta">
-                <textarea
-                  id="conduta"
-                  value={conduta}
-                  onChange={(e) => setConduta(e.target.value)}
-                  rows={3}
-                  style={{ ...inputStyle, resize: "vertical" }}
-                />
-              </Campo>
-            </div>
+            <Campo label="Conduta" htmlFor="conduta">
+              <Textarea
+                id="conduta"
+                value={conduta}
+                onChange={(e) => setConduta(e.target.value)}
+                rows={3}
+              />
+            </Campo>
 
-            <div className={styles.formActions}>
-              <Link
-                href="/agenda"
-                style={{
-                  padding: "12px 18px",
-                  borderRadius: 14,
-                  background: "#eff6ff",
-                  color: "#2563eb",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                }}
-              >
-                Cancelar
-              </Link>
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+              <Button asChild variant="secondary">
+                <Link href="/agenda">Cancelar</Link>
+              </Button>
 
-              <button
-                type="submit"
-                disabled={loading || carregando}
-                style={{
-                  background: loading ? "#93c5fd" : "#2563eb",
-                  color: "white",
-                  border: "none",
-                  borderRadius: 14,
-                  padding: "12px 18px",
-                  fontWeight: 600,
-                  cursor: loading ? "not-allowed" : "pointer",
-                }}
-              >
+              <Button type="submit" disabled={loading || carregando}>
                 {loading ? "Cadastrando..." : "Cadastrar Atendimento"}
-              </button>
+              </Button>
             </div>
           </form>
-        </main>
-      </div>
-    </ProtectedArea>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

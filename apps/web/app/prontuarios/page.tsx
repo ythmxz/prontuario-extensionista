@@ -1,14 +1,24 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import Link from "next/link";
-import Sidebar from "@/components/Sidebar";
-import styles from "../dashboard/dashboard.module.css";
-import { API_URL } from "../common";
-import ProtectedArea from "@/components/ProtectedArea";
-
 import { FileText, Search, Plus, Eye, EyeOff } from "lucide-react";
+import { API_URL } from "../common";
+import { AppShell, PageHeader, StatCard } from "@/components/AppShell";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type AtendimentoResumo = {
   id: number;
@@ -40,12 +50,8 @@ const TIPOS: Record<string, string> = {
 };
 
 function formatarData(data?: string | null) {
-  if (!data) {
-    return "-";
-  }
-
+  if (!data) return "-";
   const valor = new Date(data);
-
   return Number.isNaN(valor.getTime())
     ? data
     : valor.toLocaleDateString("pt-BR");
@@ -97,14 +103,10 @@ export default function Prontuarios() {
 
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-
-    if (!termo) {
-      return prontuarios;
-    }
+    if (!termo) return prontuarios;
 
     return prontuarios.filter((p) => {
       const { nome, cpf, email } = p.participante.pessoa;
-
       return (
         nome.toLowerCase().includes(termo) ||
         cpf.includes(termo) ||
@@ -115,159 +117,105 @@ export default function Prontuarios() {
   }, [prontuarios, busca]);
 
   const hoje = new Date();
-
   const atualizadosHoje = prontuarios.filter((p) =>
     p.atendimentos.some((a) => mesmoDia(new Date(a.dataAtendimento), hoje))
   ).length;
-
   const comAtendimentos = prontuarios.filter(
     (p) => p.atendimentos.length > 0
   ).length;
-
   const semAtendimentos = prontuarios.length - comAtendimentos;
 
   const valor = (n: number) => (loading ? "-" : n);
 
   return (
-    <ProtectedArea>
-      <div className={styles.container}>
-        <Sidebar />
-
-        <main className={styles.main}>
-          {/* HEADER */}
-          <div className={styles.header}>
-            <h1>Prontuários</h1>
-            <p>Acompanhe registros e históricos de atendimento</p>
-          </div>
-
-          {/* CARDS */}
-          <div className={styles.cards}>
-            <TopCard
-              title="Prontuários"
-              value={valor(prontuarios.length)}
-              icon={<FileText size={18} />}
-              color="#2563eb"
-            />
-
-            <TopCard
-              title="Atualizados Hoje"
-              value={valor(atualizadosHoje)}
-              icon={<FileText size={18} />}
-              color="#16a34a"
-            />
-
-            <TopCard
-              title="Com Atendimentos"
-              value={valor(comAtendimentos)}
-              icon={<FileText size={18} />}
-              color="#ea580c"
-            />
-
-            <TopCard
-              title="Sem Atendimentos"
-              value={valor(semAtendimentos)}
-              icon={<FileText size={18} />}
-              color="#9333ea"
-            />
-          </div>
-
-          {/* ACTIONS */}
-          <div className={styles.toolbar}>
-            {/* SEARCH */}
-            <div className={styles.searchBox}>
-              <Search size={18} color="#64748b" style={{ flexShrink: 0 }} />
-
-              <input
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar prontuário..."
-                aria-label="Buscar prontuário"
-              />
-            </div>
-
-            {/* BUTTON */}
-            <Link href="/prontuarios/novo" className={styles.primaryCta}>
-              <Plus size={18} />
+    <AppShell>
+      <PageHeader
+        title="Prontuários"
+        description="Acompanhe registros e históricos de atendimento"
+        action={
+          <Button asChild>
+            <Link href="/prontuarios/novo">
+              <Plus className="size-4" />
               Novo Prontuário
             </Link>
-          </div>
+          </Button>
+        }
+      />
 
-          {erro && (
-            <div
-              className={styles.box}
-              style={{ marginBottom: 20, border: "1px solid #fecaca" }}
-            >
-              <strong style={{ color: "#dc2626" }}>
-                Erro ao carregar prontuários
-              </strong>
-              <p style={{ color: "#dc2626", fontSize: 13, marginTop: 6 }}>
-                {erro}
-              </p>
-            </div>
-          )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 app-section-gap">
+        <StatCard
+          title="Prontuários"
+          value={valor(prontuarios.length)}
+          icon={<FileText className="size-5" />}
+          accentColor="#2563eb"
+        />
+        <StatCard
+          title="Atualizados Hoje"
+          value={valor(atualizadosHoje)}
+          icon={<FileText className="size-5" />}
+          accentColor="#16a34a"
+        />
+        <StatCard
+          title="Com Atendimentos"
+          value={valor(comAtendimentos)}
+          icon={<FileText className="size-5" />}
+          accentColor="#ea580c"
+        />
+        <StatCard
+          title="Sem Atendimentos"
+          value={valor(semAtendimentos)}
+          icon={<FileText className="size-5" />}
+          accentColor="#9333ea"
+        />
+      </div>
 
-          {/* TABLE / MOBILE CARDS */}
-          <div className={styles.box}>
-            {loading ? (
-              <p style={{ fontSize: 13, color: "#64748b" }}>
-                Carregando prontuários...
-              </p>
-            ) : filtrados.length === 0 ? (
-              <p style={{ fontSize: 13, color: "#64748b" }}>
-                Nenhum prontuário encontrado.
-              </p>
-            ) : (
-              <>
-                <div className={`${styles.tableWrapper} ${styles.desktopOnly}`}>
-                  <table
-                    style={{
-                      width: "100%",
-                      minWidth: 720,
-                      borderCollapse: "collapse",
-                    }}
-                  >
-                    <thead>
-                      <tr
-                        style={{
-                          textAlign: "left",
-                          color: "#64748b",
-                          fontSize: 14,
-                        }}
-                      >
-                        <th style={{ padding: "0 12px 18px 0" }}>Paciente</th>
-                        <th style={{ padding: "0 12px 18px" }}>Nº Prontuário</th>
-                        <th style={{ padding: "0 12px 18px" }}>
-                          Última Atualização
-                        </th>
-                        <th style={{ padding: "0 12px 18px" }}>
-                          Tipo Sanguíneo
-                        </th>
-                        <th style={{ padding: "0 12px 18px" }}>Status</th>
-                        <th style={{ padding: "0 0 18px 12px" }}>Ações</th>
-                      </tr>
-                    </thead>
+      {/* BUSCA */}
+      <div className="relative w-full sm:max-w-sm">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar prontuário..."
+          aria-label="Buscar prontuário"
+          className="bg-card pl-10"
+        />
+      </div>
 
-                    <tbody>
-                      {filtrados.map((prontuario) => (
-                        <RecordRow
-                          key={prontuario.id}
-                          prontuario={prontuario}
-                          aberto={aberto === prontuario.id}
-                          onToggle={() =>
-                            setAberto(
-                              aberto === prontuario.id ? null : prontuario.id
-                            )
-                          }
-                        />
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+      {erro && (
+        <Alert variant="destructive">
+          <AlertTitle>Erro ao carregar prontuários</AlertTitle>
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
 
-                <div className={styles.mobileOnly}>
-                  <div className={styles.mobileRecordList}>
+      <Card>
+        <CardContent>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">
+              Carregando prontuários...
+            </p>
+          ) : filtrados.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Nenhum prontuário encontrado.
+            </p>
+          ) : (
+            <>
+              {/* TABELA DESKTOP / TABLET */}
+              <div className="hidden md:block">
+                <Table className="min-w-[720px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Paciente</TableHead>
+                      <TableHead>Nº Prontuário</TableHead>
+                      <TableHead>Última Atualização</TableHead>
+                      <TableHead>Tipo Sanguíneo</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {filtrados.map((prontuario) => (
-                      <MobileRecordCard
+                      <RecordRow
                         key={prontuario.id}
                         prontuario={prontuario}
                         aberto={aberto === prontuario.id}
@@ -278,45 +226,28 @@ export default function Prontuarios() {
                         }
                       />
                     ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </main>
-      </div>
-    </ProtectedArea>
-  );
-}
+                  </TableBody>
+                </Table>
+              </div>
 
-function TopCard({
-  title,
-  value,
-  icon,
-  color,
-}: {
-  title: string;
-  value: string | number;
-  icon: ReactNode;
-  color: string;
-}) {
-  return (
-    <div className={styles.card}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-        }}
-      >
-        <p>{title}</p>
-
-        <div className={styles.icon} style={{ color }}>
-          {icon}
-        </div>
-      </div>
-
-      <h2 style={{ marginTop: 10 }}>{value}</h2>
-    </div>
+              {/* CARDS MOBILE */}
+              <div className="flex flex-col gap-3.5 md:hidden">
+                {filtrados.map((prontuario) => (
+                  <MobileRecordCard
+                    key={prontuario.id}
+                    prontuario={prontuario}
+                    aberto={aberto === prontuario.id}
+                    onToggle={() =>
+                      setAberto(aberto === prontuario.id ? null : prontuario.id)
+                    }
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }
 
@@ -325,15 +256,7 @@ function RecordDetails({ prontuario }: { prontuario: Prontuario }) {
   const comAtendimentos = prontuario.atendimentos.length > 0;
 
   return (
-    <div
-      style={{
-        background: "#f8fafc",
-        borderRadius: 12,
-        padding: 16,
-        fontSize: 14,
-        lineHeight: 1.6,
-      }}
-    >
+    <div className="rounded-xl bg-muted/60 p-4 text-sm leading-relaxed text-foreground">
       <div>
         <strong>Abertura:</strong> {formatarData(prontuario.dataAbertura)}
       </div>
@@ -347,29 +270,28 @@ function RecordDetails({ prontuario }: { prontuario: Prontuario }) {
         <strong>Observações gerais:</strong> {prontuario.obsGerais || "Nenhuma"}
       </div>
 
-      <h4 style={{ marginTop: 14, marginBottom: 8, color: "#64748b" }}>
+      <h4 className="mt-4 mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         Histórico de atendimentos
       </h4>
 
       {comAtendimentos ? (
-        prontuario.atendimentos.map((a) => (
-          <div
-            key={a.id}
-            style={{
-              borderTop: "1px solid #e2e8f0",
-              paddingTop: 8,
-              marginTop: 8,
-            }}
-          >
-            <strong>
-              {formatarData(a.dataAtendimento)} —{" "}
-              {TIPOS[a.tipoAtendimento] ?? a.tipoAtendimento}
-            </strong>
-            <div style={{ color: "#64748b" }}>{a.motivoConsulta}</div>
-          </div>
-        ))
+        <div className="flex flex-col divide-y divide-border">
+          {prontuario.atendimentos.map((a) => (
+            <div key={a.id} className="py-2 first:pt-0 last:pb-0">
+              <strong className="text-foreground">
+                {formatarData(a.dataAtendimento)} —{" "}
+                {TIPOS[a.tipoAtendimento] ?? a.tipoAtendimento}
+              </strong>
+              <p className="text-xs text-muted-foreground">
+                {a.motivoConsulta}
+              </p>
+            </div>
+          ))}
+        </div>
       ) : (
-        <div style={{ color: "#64748b" }}>Nenhum atendimento registrado.</div>
+        <p className="text-xs text-muted-foreground">
+          Nenhum atendimento registrado.
+        </p>
       )}
     </div>
   );
@@ -389,66 +311,21 @@ function MobileRecordCard({
   const comAtendimentos = prontuario.atendimentos.length > 0;
 
   return (
-    <article className={styles.mobileRecordCard}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 12,
-          flexWrap: "wrap",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            minWidth: 0,
-            flex: "1 1 180px",
-          }}
-        >
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              flexShrink: 0,
-              borderRadius: "50%",
-              background: "#dbeafe",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#2563eb",
-              fontWeight: "bold",
-            }}
-          >
-            {pessoa.nome.charAt(0)}
-          </div>
-
-          <div style={{ minWidth: 0 }}>
-            <strong style={{ wordBreak: "break-word" }}>{pessoa.nome}</strong>
-            <p
-              style={{
-                fontSize: 13,
-                color: "#64748b",
-                wordBreak: "break-word",
-              }}
-            >
+    <article className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Avatar fallback={pessoa.nome.charAt(0).toUpperCase()} />
+          <div className="min-w-0">
+            <p className="break-words font-semibold text-foreground">
+              {pessoa.nome}
+            </p>
+            <p className="break-words text-xs text-muted-foreground">
               {pessoa.email || `CPF: ${pessoa.cpf}`}
             </p>
           </div>
         </div>
 
-        <span
-          style={{
-            padding: "5px 10px",
-            borderRadius: 999,
-            fontSize: 12,
-            fontWeight: 600,
-            background: comAtendimentos ? "#dcfce7" : "#fef9c3",
-            color: comAtendimentos ? "#16a34a" : "#ca8a04",
-          }}
-        >
+        <Badge variant={comAtendimentos ? "success" : "warning"}>
           {comAtendimentos
             ? `${prontuario.atendimentos.length} ${
                 prontuario.atendimentos.length === 1
@@ -456,22 +333,22 @@ function MobileRecordCard({
                   : "atendimentos"
               }`
             : "Sem atendimentos"}
-        </span>
+        </Badge>
       </div>
 
-      <div className={styles.mobileRecordMeta}>
+      <div className="mt-3 grid grid-cols-1 gap-2.5 border-t border-border pt-3 text-xs sm:grid-cols-3">
         <div>
-          <span style={{ color: "#64748b", display: "block" }}>
-            Nº Prontuário
-          </span>
-          <strong>{prontuario.numeroProntuario}</strong>
+          <span className="block text-muted-foreground">Nº Prontuário</span>
+          <strong className="text-sm text-foreground">
+            {prontuario.numeroProntuario}
+          </strong>
         </div>
 
         <div>
-          <span style={{ color: "#64748b", display: "block" }}>
+          <span className="block text-muted-foreground">
             Última Atualização
           </span>
-          <strong>
+          <strong className="text-sm text-foreground">
             {formatarData(
               ultimo ? ultimo.dataAtendimento : prontuario.dataAbertura
             )}
@@ -479,38 +356,26 @@ function MobileRecordCard({
         </div>
 
         <div>
-          <span style={{ color: "#64748b", display: "block" }}>
-            Tipo Sanguíneo
-          </span>
-          <strong>{prontuario.tipoSanguineo || "-"}</strong>
+          <span className="block text-muted-foreground">Tipo Sanguíneo</span>
+          <strong className="text-sm text-foreground">
+            {prontuario.tipoSanguineo || "-"}
+          </strong>
         </div>
       </div>
 
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="sm"
         onClick={onToggle}
-        style={{
-          marginTop: 14,
-          width: "100%",
-          border: "none",
-          background: "#eff6ff",
-          color: "#2563eb",
-          padding: "10px 14px",
-          borderRadius: 10,
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 6,
-          fontWeight: 600,
-        }}
+        className="mt-3.5 w-full"
       >
-        {aberto ? <EyeOff size={16} /> : <Eye size={16} />}
+        {aberto ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         {aberto ? "Ocultar detalhes" : "Visualizar detalhes"}
-      </button>
+      </Button>
 
       {aberto && (
-        <div style={{ marginTop: 12 }}>
+        <div className="mt-3">
           <RecordDetails prontuario={prontuario} />
         </div>
       )}
@@ -533,64 +398,35 @@ function RecordRow({
 
   return (
     <Fragment>
-      <tr style={{ borderTop: "1px solid #e2e8f0" }}>
-        <td style={{ padding: "18px 12px 18px 0" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-            }}
-          >
-            <div
-              style={{
-                width: 42,
-                height: 42,
-                flexShrink: 0,
-                borderRadius: "50%",
-                background: "#dbeafe",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#2563eb",
-                fontWeight: "bold",
-              }}
-            >
-              {pessoa.nome.charAt(0)}
-            </div>
-
+      <TableRow>
+        <TableCell>
+          <div className="flex items-center gap-3">
+            <Avatar fallback={pessoa.nome.charAt(0).toUpperCase()} />
             <div>
-              <strong>{pessoa.nome}</strong>
-
-              <p style={{ fontSize: 13, color: "#64748b" }}>
+              <p className="font-semibold text-foreground">{pessoa.nome}</p>
+              <p className="text-xs text-muted-foreground">
                 {pessoa.email || `CPF: ${pessoa.cpf}`}
               </p>
             </div>
           </div>
-        </td>
+        </TableCell>
 
-        <td style={{ padding: "18px 12px" }}>{prontuario.numeroProntuario}</td>
+        <TableCell className="whitespace-nowrap">
+          {prontuario.numeroProntuario}
+        </TableCell>
 
-        <td style={{ padding: "18px 12px" }}>
+        <TableCell className="whitespace-nowrap">
           {formatarData(
             ultimo ? ultimo.dataAtendimento : prontuario.dataAbertura
           )}
-        </td>
+        </TableCell>
 
-        <td style={{ padding: "18px 12px" }}>{prontuario.tipoSanguineo || "-"}</td>
+        <TableCell className="whitespace-nowrap">
+          {prontuario.tipoSanguineo || "-"}
+        </TableCell>
 
-        <td style={{ padding: "18px 12px" }}>
-          <span
-            style={{
-              padding: "6px 12px",
-              borderRadius: 999,
-              fontSize: 12,
-              fontWeight: 600,
-              whiteSpace: "nowrap",
-              background: comAtendimentos ? "#dcfce7" : "#fef9c3",
-              color: comAtendimentos ? "#16a34a" : "#ca8a04",
-            }}
-          >
+        <TableCell>
+          <Badge variant={comAtendimentos ? "success" : "warning"}>
             {comAtendimentos
               ? `${prontuario.atendimentos.length} ${
                   prontuario.atendimentos.length === 1
@@ -598,37 +434,32 @@ function RecordRow({
                     : "atendimentos"
                 }`
               : "Sem atendimentos"}
-          </span>
-        </td>
+          </Badge>
+        </TableCell>
 
-        <td style={{ padding: "18px 0 18px 12px" }}>
-          <button
+        <TableCell className="text-right">
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={onToggle}
-            style={{
-              border: "none",
-              background: "#eff6ff",
-              color: "#2563eb",
-              padding: "8px 14px",
-              borderRadius: 10,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-            }}
           >
-            {aberto ? <EyeOff size={16} /> : <Eye size={16} />}
+            {aberto ? (
+              <EyeOff className="size-4" />
+            ) : (
+              <Eye className="size-4" />
+            )}
             {aberto ? "Ocultar" : "Visualizar"}
-          </button>
-        </td>
-      </tr>
+          </Button>
+        </TableCell>
+      </TableRow>
 
       {aberto && (
-        <tr>
-          <td colSpan={6} style={{ paddingBottom: 18 }}>
+        <TableRow className="hover:bg-transparent">
+          <TableCell colSpan={6} className="pt-0 pb-4">
             <RecordDetails prontuario={prontuario} />
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       )}
     </Fragment>
   );

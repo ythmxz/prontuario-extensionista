@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Search, Plus } from "lucide-react";
 import Link from "next/link";
-import Sidebar from "@/components/Sidebar";
-import styles from "../dashboard/dashboard.module.css";
 import { API_URL } from "../common";
-import ProtectedArea from "@/components/ProtectedArea";
+import { AppShell, PageHeader } from "@/components/AppShell";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 type Participacao = {
   id: number;
@@ -46,16 +49,9 @@ type Participante = {
 };
 
 function formatarData(data?: string | null) {
-  if (!data) {
-    return "Não informada";
-  }
-
+  if (!data) return "Não informada";
   const valor = new Date(data);
-
-  if (Number.isNaN(valor.getTime())) {
-    return data;
-  }
-
+  if (Number.isNaN(valor.getTime())) return data;
   return valor.toLocaleDateString("pt-BR");
 }
 
@@ -95,11 +91,6 @@ function acaoAnterior(participacao: Participacao) {
   return participacao.acao.status === "CONCLUIDA";
 }
 
-const mutedText: CSSProperties = {
-  fontSize: 13,
-  color: "#64748b",
-};
-
 export default function Pacientes() {
   const [participantes, setParticipantes] = useState<Participante[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,17 +115,14 @@ export default function Pacientes() {
         }
 
         const data = await response.json();
-
         setParticipantes(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Erro ao buscar participantes:", error);
-
         setErro(
           error instanceof Error
             ? error.message
             : "Não foi possível carregar os participantes."
         );
-
         setParticipantes([]);
       } finally {
         setLoading(false);
@@ -146,10 +134,7 @@ export default function Pacientes() {
 
   const participantesFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-
-    if (!termo) {
-      return participantes;
-    }
+    if (!termo) return participantes;
 
     return participantes.filter((participante) => {
       const nome = participante.pessoa.nome.toLowerCase();
@@ -189,119 +174,105 @@ export default function Pacientes() {
   }, [participantesFiltrados]);
 
   return (
-    <ProtectedArea>
-      <div className={styles.container}>
-        <Sidebar />
-
-        <main className={styles.main}>
-          {/* HEADER */}
-          <div className={styles.header}>
-            <h1>Pacientes</h1>
-            <p>
-              Participantes das ações extensionistas em andamento e histórico de
-              ações anteriores.
-            </p>
-          </div>
-
-          {/* TOP ACTIONS */}
-          <div className={styles.toolbar}>
-            {/* SEARCH */}
-            <div className={styles.searchBox}>
-              <Search size={18} color="#64748b" style={{ flexShrink: 0 }} />
-
-              <input
-                type="text"
-                value={busca}
-                onChange={(event) => setBusca(event.target.value)}
-                placeholder="Nome, CPF ou e-mail"
-                aria-label="Buscar paciente"
-              />
-            </div>
-
-            {/* BUTTON */}
-            <Link href="/pacientes/novo" className={styles.primaryCta}>
-              <Plus size={18} />
+    <AppShell>
+      <PageHeader
+        title="Pacientes"
+        description="Participantes das ações extensionistas em andamento e histórico de ações anteriores."
+        action={
+          <Button asChild>
+            <Link href="/pacientes/novo">
+              <Plus className="size-4" />
               Novo Paciente
             </Link>
-          </div>
+          </Button>
+        }
+      />
 
-          {loading && (
-            <div className={styles.box}>
-              <p style={mutedText}>Carregando participantes...</p>
-            </div>
-          )}
-
-          {erro && (
-            <div
-              className={styles.box}
-              style={{ marginBottom: 20, border: "1px solid #fecaca" }}
-            >
-              <strong style={{ color: "#dc2626" }}>
-                Erro ao carregar participantes
-              </strong>
-              <p style={{ color: "#dc2626", fontSize: 13, marginTop: 6 }}>
-                {erro}
-              </p>
-            </div>
-          )}
-
-          {!loading && (
-            <>
-              <Secao
-                titulo="Participantes em ações em andamento"
-                descricao="Participantes atualmente vinculados a ações em andamento."
-                total={participantesAtuais.length}
-                vazio="Nenhum participante encontrado em ações em andamento."
-              >
-                {participantesAtuais.map((participante) => (
-                  <CartaoParticipante
-                    key={participante.id}
-                    participante={participante}
-                    badge="Participante atual"
-                    tituloLista="Ações em andamento"
-                    detalhado={false}
-                  />
-                ))}
-              </Secao>
-
-              <Secao
-                titulo="Pacientes sem ações"
-                descricao="Pacientes cadastrados que ainda não participaram de nenhuma ação."
-                total={participantesSemAcoes.length}
-                vazio="Nenhum paciente sem ações encontrado."
-              >
-                {participantesSemAcoes.map((participante) => (
-                  <CartaoParticipante
-                    key={participante.id}
-                    participante={participante}
-                    badge="Sem ações"
-                    tituloLista=""
-                    detalhado={false}
-                  />
-                ))}
-              </Secao>
-
-              <Secao
-                titulo="Participantes de ações anteriores"
-                descricao="Histórico de participantes de ações já concluídas."
-                total={participantesHistoricos.length}
-                vazio="Nenhum participante encontrado no histórico de ações anteriores."
-              >
-                {participantesHistoricos.map((participante) => (
-                  <CartaoParticipante
-                    key={participante.id}
-                    participante={participante}
-                    badge="Histórico"
-                    tituloLista="Histórico de ações"
-                    detalhado
-                  />
-                ))}
-              </Secao>
-            </>
-          )}
-        </main>
+      {/* BARRA DE BUSCA */}
+      <div className="relative w-full sm:max-w-sm">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type="text"
+          value={busca}
+          onChange={(event) => setBusca(event.target.value)}
+          placeholder="Nome, CPF ou e-mail"
+          aria-label="Buscar paciente"
+          className="bg-card pl-10"
+        />
       </div>
-    </ProtectedArea>
+
+      {loading && (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Carregando participantes...
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {erro && (
+        <Alert variant="destructive">
+          <AlertTitle>Erro ao carregar participantes</AlertTitle>
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
+
+      {!loading && (
+        <div className="app-section-stack">
+          <Secao
+            titulo="Participantes em ações em andamento"
+            descricao="Participantes atualmente vinculados a ações em andamento."
+            total={participantesAtuais.length}
+            vazio="Nenhum participante encontrado em ações em andamento."
+          >
+            {participantesAtuais.map((participante) => (
+              <CartaoParticipante
+                key={participante.id}
+                participante={participante}
+                badge="Participante atual"
+                tituloLista="Ações em andamento"
+                detalhado={false}
+              />
+            ))}
+          </Secao>
+
+          <Secao
+            titulo="Pacientes sem ações"
+            descricao="Pacientes cadastrados que ainda não participaram de nenhuma ação."
+            total={participantesSemAcoes.length}
+            vazio="Nenhum paciente sem ações encontrado."
+          >
+            {participantesSemAcoes.map((participante) => (
+              <CartaoParticipante
+                key={participante.id}
+                participante={participante}
+                badge="Sem ações"
+                tituloLista=""
+                detalhado={false}
+              />
+            ))}
+          </Secao>
+
+          <Secao
+            titulo="Participantes de ações anteriores"
+            descricao="Histórico de participantes de ações já concluídas."
+            total={participantesHistoricos.length}
+            vazio="Nenhum participante encontrado no histórico de ações anteriores."
+          >
+            {participantesHistoricos.map((participante) => (
+              <CartaoParticipante
+                key={participante.id}
+                participante={participante}
+                badge="Histórico"
+                tituloLista="Histórico de ações"
+                detalhado
+              />
+            ))}
+          </Secao>
+        </div>
+      )}
+    </AppShell>
   );
 }
 
@@ -319,42 +290,28 @@ function Secao({
   children: ReactNode;
 }) {
   return (
-    <section style={{ marginBottom: 30 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 16,
-          flexWrap: "wrap",
-          marginBottom: 14,
-        }}
-      >
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 style={{ margin: 0, fontSize: 20 }}>{titulo}</h2>
-          <p style={{ ...mutedText, marginTop: 4 }}>{descricao}</p>
+          <h2 className="text-lg font-semibold text-foreground sm:text-xl">
+            {titulo}
+          </h2>
+          <p className="text-sm text-muted-foreground">{descricao}</p>
         </div>
 
-        <span
-          style={{
-            background: "#eff6ff",
-            color: "#2563eb",
-            padding: "6px 12px",
-            borderRadius: 999,
-            fontSize: 12,
-            fontWeight: 600,
-          }}
-        >
+        <Badge variant="default">
           {total} {total === 1 ? "participante" : "participantes"}
-        </span>
+        </Badge>
       </div>
 
       {total === 0 ? (
-        <div className={styles.box}>
-          <p style={{ ...mutedText, textAlign: "center" }}>{vazio}</p>
-        </div>
+        <Card>
+          <CardContent>
+            <p className="text-center text-sm text-muted-foreground">{vazio}</p>
+          </CardContent>
+        </Card>
       ) : (
-        <div style={{ display: "grid", gap: 16 }}>{children}</div>
+        <div className="grid app-section-gap">{children}</div>
       )}
     </section>
   );
@@ -362,18 +319,9 @@ function Secao({
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div
-      style={{
-        background: "#f8fafc",
-        padding: "10px 14px",
-        borderRadius: 10,
-        minWidth: 0,
-      }}
-    >
-      <strong style={{ fontSize: 13, color: "#64748b" }}>{label}</strong>
-      <div style={{ fontSize: 14, marginTop: 2, wordBreak: "break-word" }}>
-        {value}
-      </div>
+    <div className="min-w-0 rounded-xl bg-muted/60 px-3.5 py-2.5">
+      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+      <p className="mt-0.5 break-words text-sm text-foreground">{value}</p>
     </div>
   );
 }
@@ -394,128 +342,86 @@ function CartaoParticipante({
   const semAcoes = participante.participacoes.length === 0;
 
   return (
-    <article className={styles.box}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 16,
-          flexWrap: "wrap",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            minWidth: 0,
-            flex: "1 1 200px",
-          }}
-        >
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              flexShrink: 0,
-              borderRadius: "50%",
-              background: "#dbeafe",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#2563eb",
-              fontWeight: "bold",
-            }}
-          >
-            {pessoa.nome.charAt(0)}
+    <Card>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Avatar fallback={pessoa.nome.charAt(0).toUpperCase()} />
+            <div className="min-w-0">
+              <p className="break-words font-semibold text-foreground">
+                {pessoa.nome}
+              </p>
+              <p className="text-xs text-muted-foreground">CPF: {pessoa.cpf}</p>
+            </div>
           </div>
 
-          <div style={{ minWidth: 0 }}>
-            <strong style={{ wordBreak: "break-word" }}>{pessoa.nome}</strong>
-            <p style={mutedText}>CPF: {pessoa.cpf}</p>
-          </div>
+          <Badge
+            variant={semAcoes ? "secondary" : atual ? "success" : "default"}
+          >
+            {badge}
+          </Badge>
         </div>
 
-        <span
-          style={{
-            background: semAcoes ? "#f1f5f9" : atual ? "#dcfce7" : "#eff6ff",
-            color: semAcoes ? "#64748b" : atual ? "#16a34a" : "#2563eb",
-            padding: "6px 12px",
-            borderRadius: 999,
-            fontSize: 12,
-            fontWeight: 600,
-          }}
-        >
-          {badge}
-        </span>
-      </div>
-
-      {!detalhado && (
-        <div className={styles.infoGrid}>
-          {pessoa.email && <Info label="E-mail" value={pessoa.email} />}
-          {pessoa.telefone && <Info label="Telefone" value={pessoa.telefone} />}
-          {participante.escolaridade && (
-            <Info label="Escolaridade" value={participante.escolaridade} />
+        {!detalhado &&
+          (pessoa.email || pessoa.telefone || participante.escolaridade) && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {pessoa.email && <Info label="E-mail" value={pessoa.email} />}
+              {pessoa.telefone && (
+                <Info label="Telefone" value={pessoa.telefone} />
+              )}
+              {participante.escolaridade && (
+                <Info label="Escolaridade" value={participante.escolaridade} />
+              )}
+            </div>
           )}
-        </div>
-      )}
 
-      {!semAcoes && (
-        <h4
-          style={{
-            marginTop: 22,
-            marginBottom: 12,
-            color: "#64748b",
-            fontSize: 14,
-          }}
-        >
-          {tituloLista}
-        </h4>
-      )}
+        {!semAcoes && (
+          <div className="flex flex-col gap-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {tituloLista}
+            </h4>
 
-      <div style={{ display: "grid", gap: 12 }}>
-        {participante.participacoes.map((participacao) => (
-          <div
-            key={participacao.id}
-            style={{
-              borderTop: "1px solid #e2e8f0",
-              paddingTop: 14,
-              fontSize: 14,
-              lineHeight: 1.6,
-            }}
-          >
-            <strong>{participacao.acao.titulo}</strong>
-
-            <div style={mutedText}>
-              Status: {formatarStatus(participacao.acao.status)}
+            <div className="flex flex-col divide-y divide-border">
+              {participante.participacoes.map((participacao) => (
+                <div
+                  key={participacao.id}
+                  className="py-3 first:pt-0 last:pb-0 text-sm leading-relaxed"
+                >
+                  <p className="font-semibold text-foreground">
+                    {participacao.acao.titulo}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Status: {formatarStatus(participacao.acao.status)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Data da participação:{" "}
+                    {formatarData(participacao.dataParticipacao)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Frequência: {formatarFrequencia(participacao.frequencia)}
+                  </p>
+                  {detalhado && participacao.acao.dataInicio && (
+                    <p className="text-xs text-muted-foreground">
+                      Início da ação:{" "}
+                      {formatarData(participacao.acao.dataInicio)}
+                    </p>
+                  )}
+                  {detalhado && participacao.acao.dataFim && (
+                    <p className="text-xs text-muted-foreground">
+                      Término da ação: {formatarData(participacao.acao.dataFim)}
+                    </p>
+                  )}
+                  {participacao.observacoes && (
+                    <p className="text-xs text-muted-foreground">
+                      Observações: {participacao.observacoes}
+                    </p>
+                  )}
+                </div>
+              ))}
             </div>
-            <div style={mutedText}>
-              Data da participação: {formatarData(participacao.dataParticipacao)}
-            </div>
-            <div style={mutedText}>
-              Frequência: {formatarFrequencia(participacao.frequencia)}
-            </div>
-
-            {detalhado && participacao.acao.dataInicio && (
-              <div style={mutedText}>
-                Início da ação: {formatarData(participacao.acao.dataInicio)}
-              </div>
-            )}
-
-            {detalhado && participacao.acao.dataFim && (
-              <div style={mutedText}>
-                Término da ação: {formatarData(participacao.acao.dataFim)}
-              </div>
-            )}
-
-            {participacao.observacoes && (
-              <div style={mutedText}>
-                Observações: {participacao.observacoes}
-              </div>
-            )}
           </div>
-        ))}
-      </div>
-    </article>
+        )}
+      </CardContent>
+    </Card>
   );
 }

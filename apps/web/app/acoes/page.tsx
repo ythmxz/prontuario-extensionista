@@ -2,8 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { API_URL } from "../common";
-import ProtectedArea from "@/components/ProtectedArea";
+import { AppShell, PageHeader } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 type Acao = {
   id: number;
@@ -28,7 +33,6 @@ export default function AcoesPage() {
         return res.json();
       })
       .then((data) => {
-        console.log("Dados recebidos da API:", data);
         setAcoes(Array.isArray(data) ? data : data.acoes || []);
         setLoading(false);
       })
@@ -40,36 +44,75 @@ export default function AcoesPage() {
   }, []);
 
   return (
-    <ProtectedArea>
-      <main className="page-shell-narrow">
-        <div className="page-header" style={{ marginBottom: "2rem" }}>
-          <h1>Gerenciamento de Ações Extensionistas</h1>
-          <Link href="/acoes/novo" style={{ background: "#0070f3", color: "#fff", padding: "0.65rem 1rem", textDecoration: "none", borderRadius: "6px", fontWeight: "bold", whiteSpace: "nowrap" }}>
-            + Nova Ação
-          </Link>
+    <AppShell>
+      <PageHeader
+        title="Ações Extensionistas"
+        description="Gerenciamento das ações extensionistas cadastradas no sistema."
+        action={
+          <Button asChild>
+            <Link href="/acoes/novo">
+              <Plus className="size-4" />
+              Nova Ação
+            </Link>
+          </Button>
+        }
+      />
+
+      {loading && (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Carregando ações...
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>Falha ao carregar: {erro}</AlertDescription>
+        </Alert>
+      )}
+
+      {!loading && !erro && acoes.length === 0 && (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Nenhuma ação cadastrada no banco de dados.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {!loading && acoes.length > 0 && (
+        <div className="grid app-section-gap">
+          {acoes.map((acao) => (
+            <Card key={acao.id}>
+              <CardContent className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="text-lg font-semibold text-primary">
+                    {acao.titulo}
+                  </h3>
+                  <Badge variant="default">{acao.status}</Badge>
+                </div>
+
+                <p className="text-sm leading-relaxed text-foreground">
+                  {acao.descricao}
+                </p>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Badge variant="secondary">
+                    Modalidade: {acao.modalidade}
+                  </Badge>
+                  <Badge variant="secondary">
+                    Carga Horária: {acao.cargaHoraria}h
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
-
-        {loading && <p>Carregando ações...</p>}
-        {erro && <p style={{ color: "red" }}>Falha ao carregar: {erro}. Verifique se a API está rodando na porta 3333.</p>}
-
-        {!loading && !erro && acoes.length === 0 && (
-          <p>Nenhuma ação cadastrada no banco de dados.</p>
-        )}
-
-        {!loading && acoes.length > 0 && (
-          <ul style={{ listStyle: "none", padding: 0, display: "flex", flexDirection: "column", gap: "1rem" }}>
-            {acoes.map((acao) => (
-              <li key={acao.id} style={{ border: "1px solid #ddd", padding: "1rem", borderRadius: "6px", background: "#f9f9f9" }}>
-                <h3 style={{ margin: "0 0 0.5rem 0", color: "#0070f3" }}>{acao.titulo}</h3>
-                <p style={{ margin: "0 0 0.5rem 0" }}>{acao.descricao}</p>
-                <small style={{ color: "#666", lineHeight: 1.5, display: "block" }}>
-                  Modalidade: <strong>{acao.modalidade}</strong> | Status: <strong>{acao.status}</strong> | Carga Horária: <strong>{acao.cargaHoraria}h</strong>
-                </small>
-              </li>
-            ))}
-          </ul>
-        )}
-      </main>
-    </ProtectedArea>
+      )}
+    </AppShell>
   );
 }

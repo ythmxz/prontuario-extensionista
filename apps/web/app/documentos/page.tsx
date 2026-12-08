@@ -2,8 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Plus, FolderOpen, HeartHandshake, ExternalLink } from "lucide-react";
 import { API_URL } from "../common";
-import ProtectedArea from "@/components/ProtectedArea";
+import { AppShell, PageHeader, StatCard } from "@/components/AppShell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type Documento = {
   id: number;
@@ -31,27 +44,16 @@ export default function DocumentosPage() {
         setCarregando(true);
         setErro("");
 
-        const [
-          documentosResponse,
-          acoesResponse,
-        ] = await Promise.all([
+        const [documentosResponse, acoesResponse] = await Promise.all([
           fetch(`${API_URL}/documentos-acao`),
           fetch(`${API_URL}/acoes-extensionistas`),
         ]);
 
-        if (
-          !documentosResponse.ok ||
-          !acoesResponse.ok
-        ) {
-          throw new Error(
-            "Não foi possível carregar os documentos."
-          );
+        if (!documentosResponse.ok || !acoesResponse.ok) {
+          throw new Error("Não foi possível carregar os documentos.");
         }
 
-        const [
-          documentosData,
-          acoesData,
-        ] = await Promise.all([
+        const [documentosData, acoesData] = await Promise.all([
           documentosResponse.json(),
           acoesResponse.json(),
         ]);
@@ -72,316 +74,119 @@ export default function DocumentosPage() {
     carregarDados();
   }, []);
 
-  const acaoPorId = useMemo(() => {
-    return new Map(
-      acoes.map((acao) => [acao.id, acao])
-    );
-  }, [acoes]);
+  const acaoPorId = useMemo(
+    () => new Map(acoes.map((acao) => [acao.id, acao])),
+    [acoes]
+  );
 
   return (
-    <ProtectedArea>
-      <main className="page-shell">
-        <div className="page-header">
-          <div>
-            <h1
-              style={{
-                margin: 0,
-                color: "#222",
-              }}
-            >
-              Documentos
-            </h1>
+    <AppShell>
+      <PageHeader
+        title="Documentos"
+        description="Documentos associados às ações extensionistas."
+        action={
+          <Button asChild>
+            <Link href="/documentos/novo">
+              <Plus className="size-4" />
+              Novo documento
+            </Link>
+          </Button>
+        }
+      />
 
-            <p
-              style={{
-                marginTop: "0.5rem",
-                color: "#666",
-              }}
-            >
-              Documentos associados às ações
-              extensionistas.
+      {erro && (
+        <Alert variant="destructive">
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
+
+      {carregando ? (
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Carregando documentos...
             </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:max-w-xl app-section-gap">
+            <StatCard
+              title="Documentos"
+              value={documentos.length}
+              icon={<FolderOpen className="size-5" />}
+            />
+            <StatCard
+              title="Ações extensionistas"
+              value={acoes.length}
+              icon={<HeartHandshake className="size-5" />}
+            />
           </div>
 
-          <Link
-            href="/documentos/novo"
-            style={{
-              padding: "0.75rem 1rem",
-              borderRadius: "6px",
-              background: "#0070f3",
-              color: "#fff",
-              textDecoration: "none",
-              fontWeight: "bold",
-            }}
-          >
-            Novo documento
-          </Link>
-        </div>
-
-        {erro && (
-          <div
-            style={{
-              marginTop: "1.5rem",
-              padding: "1rem",
-              borderRadius: "6px",
-              background: "#ffe5e5",
-              color: "#b00020",
-              border: "1px solid #ffb3b3",
-            }}
-          >
-            {erro}
-          </div>
-        )}
-
-        {carregando ? (
-          <p
-            style={{
-              marginTop: "2rem",
-              color: "#666",
-            }}
-          >
-            Carregando documentos...
-          </p>
-        ) : (
-          <>
-            <div className="page-stats-grid" style={{ marginTop: "2rem" }}>
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {documentos.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Documentos
-                </span>
-              </div>
-
-              <div
-                style={{
-                  padding: "1.25rem",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  background: "#f8f8f8",
-                }}
-              >
-                <strong
-                  style={{
-                    display: "block",
-                    fontSize: "1.8rem",
-                  }}
-                >
-                  {acoes.length}
-                </strong>
-
-                <span
-                  style={{
-                    color: "#666",
-                  }}
-                >
-                  Ações extensionistas
-                </span>
-              </div>
-            </div>
-
-            <section
-              style={{
-                marginTop: "2rem",
-              }}
-            >
-              <h2
-                style={{
-                  marginBottom: "1rem",
-                  color: "#222",
-                }}
-              >
-                Documentos cadastrados
-              </h2>
-
+          <Card>
+            <CardHeader>
+              <CardTitle>Documentos cadastrados</CardTitle>
+            </CardHeader>
+            <CardContent>
               {documentos.length === 0 ? (
-                <div
-                  style={{
-                    padding: "1.5rem",
-                    border: "1px solid #ddd",
-                    borderRadius: "8px",
-                    color: "#666",
-                  }}
-                >
+                <p className="text-sm text-muted-foreground">
                   Nenhum documento cadastrado.
-                </div>
+                </p>
               ) : (
-                <div className="page-table-wrap">
-                  <table
-                    style={{
-                      width: "100%",
-                      borderCollapse: "collapse",
-                      minWidth: "900px",
-                    }}
-                  >
-                    <thead>
-                      <tr
-                        style={{
-                          background: "#f5f5f5",
-                        }}
-                      >
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Título
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Tipo
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Ação
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Status
-                        </th>
-
-                        <th
-                          style={{
-                            padding: "0.9rem",
-                            textAlign: "left",
-                            borderBottom:
-                              "1px solid #ddd",
-                          }}
-                        >
-                          Arquivo
-                        </th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {documentos.map((documento) => {
-                        const acao = acaoPorId.get(
-                          documento.acaoId
-                        );
-
-                        return (
-                          <tr key={documento.id}>
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                                fontWeight: "bold",
-                              }}
-                            >
-                              {documento.titulo}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {documento.tipo}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {acao?.titulo ||
-                                `Ação #${documento.acaoId}`}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
+                <Table className="min-w-[780px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Título</TableHead>
+                      <TableHead>Tipo</TableHead>
+                      <TableHead>Ação</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Arquivo</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {documentos.map((documento) => {
+                      const acao = acaoPorId.get(documento.acaoId);
+                      return (
+                        <TableRow key={documento.id}>
+                          <TableCell className="font-semibold">
+                            {documento.titulo}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="default">{documento.tipo}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            {acao?.titulo || `Ação #${documento.acaoId}`}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">
                               {acao?.status || "-"}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: "0.9rem",
-                                borderBottom:
-                                  "1px solid #eee",
-                              }}
-                            >
-                              {documento.arquivoUrl ? (
-                                <a
-                                  href={
-                                    documento.arquivoUrl
-                                  }
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  style={{
-                                    color: "#0070f3",
-                                    textDecoration:
-                                      "none",
-                                  }}
-                                >
-                                  Abrir arquivo
-                                </a>
-                              ) : (
-                                "-"
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {documento.arquivoUrl ? (
+                              <a
+                                href={documento.arquivoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
+                              >
+                                Abrir arquivo
+                                <ExternalLink className="size-3.5" />
+                              </a>
+                            ) : (
+                              "-"
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               )}
-            </section>
-          </>
-        )}
-      </main>
-    </ProtectedArea>
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </AppShell>
   );
 }

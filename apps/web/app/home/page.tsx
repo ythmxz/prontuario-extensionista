@@ -1,7 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { AppShell, PageHeader } from "@/components/AppShell";
+import { Card, CardContent } from "@/components/ui/card";
 
 const paginas = [
+  { nome: "Dashboard", rota: "/dashboard" },
+  { nome: "Pacientes", rota: "/pacientes" },
+  { nome: "Prontuários", rota: "/prontuarios" },
   { nome: "Agenda", rota: "/agenda" },
+  { nome: "Relatórios", rota: "/relatorios" },
+  { nome: "Configurações", rota: "/configuracoes" },
   { nome: "Ações", rota: "/acoes" },
   { nome: "Nova Ação", rota: "/acoes/novo" },
   { nome: "Membros", rota: "/membros" },
@@ -15,52 +25,26 @@ const paginas = [
 
 export default function HomeFidelis() {
   return (
-    <main className="page-shell-narrow">
-      <h1
-        style={{
-          margin: 0,
-        }}
-      >
-        HomeFidelis
-      </h1>
+    <AppShell protectedRoute={false}>
+      <PageHeader
+        title="Mapa de Páginas"
+        description="Acesso rápido às páginas do sistema"
+      />
 
-      <p
-        style={{
-          marginTop: "0.5rem",
-          color: "#666",
-        }}
-      >
-        Acesso às páginas do sistema (TODO: tirar essa página quando terminar de arrumar todas)
-      </p>
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))",
-          gap: "12px",
-          marginTop: "24px",
-        }}
-      >
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {paginas.map((pagina) => (
-          <Link
-            key={pagina.rota}
-            href={pagina.rota}
-            style={{
-              color: "#0070f3",
-              textDecoration: "none",
-              fontSize: "1rem",
-              fontWeight: 600,
-              padding: "14px 16px",
-              borderRadius: "10px",
-              border: "1px solid #e2e8f0",
-              background: "#f8fafc",
-              display: "block",
-            }}
-          >
-            {pagina.nome}
+          <Link key={pagina.rota} href={pagina.rota} className="group block">
+            <Card className="transition-colors group-hover:border-primary/50 group-hover:bg-accent/40">
+              <CardContent className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-foreground group-hover:text-primary">
+                  {pagina.nome}
+                </span>
+                <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
+              </CardContent>
+            </Card>
           </Link>
         ))}
       </div>
-    </main>
+    </AppShell>
   );
 }

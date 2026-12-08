@@ -1,17 +1,11 @@
 "use client";
 
-import Sidebar from "@/components/Sidebar";
-import styles from "../dashboard/dashboard.module.css";
-import { ReactNode } from 'react';
-import ProtectedArea from "@/components/ProtectedArea";
-
 import {
   TrendingUp,
   Users,
   ClipboardList,
   HeartHandshake,
 } from "lucide-react";
-
 import {
   AreaChart,
   Area,
@@ -19,7 +13,20 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
+  CartesianGrid,
 } from "recharts";
+
+import { AppShell, PageHeader, StatCard } from "@/components/AppShell";
+import { useAppearance } from "@/components/AppearanceProvider";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const data = [
   { name: "Jan", value: 40 },
@@ -30,300 +37,196 @@ const data = [
   { name: "Jun", value: 95 },
 ];
 
+const resumoRows = [
+  {
+    month: "Janeiro",
+    consultas: "124",
+    pacientes: "98",
+    impacto: "84 famílias",
+  },
+  {
+    month: "Fevereiro",
+    consultas: "156",
+    pacientes: "112",
+    impacto: "102 famílias",
+  },
+  {
+    month: "Março",
+    consultas: "210",
+    pacientes: "145",
+    impacto: "128 famílias",
+  },
+];
+
 export default function Relatorios() {
+  const { settings } = useAppearance();
+  const isDark = settings.darkMode;
+
   return (
-    <ProtectedArea>
-      <div className={styles.container}>
+    <AppShell>
+      <PageHeader
+        title="Relatórios"
+        description="Visualização do impacto e atendimentos realizados"
+      />
 
-        <Sidebar />
-
-        <main className={styles.main}>
-
-          <div className={styles.header}>
-            <h1>Relatórios</h1>
-            <p>Visualização do impacto e atendimentos realizados</p>
-          </div>
-
-          <div className={styles.cards}>
-
-            <MetricCard
-              title="Atendimentos"
-              value="1.245"
-              growth="+12%"
-              icon={<ClipboardList size={18} />}
-            />
-
-            <MetricCard
-              title="Pessoas Atendidas"
-              value="845"
-              growth="+8%"
-              icon={<Users size={18} />}
-            />
-
-            <MetricCard
-              title="Famílias Acompanhadas"
-              value="312"
-              growth="+16%"
-              icon={<HeartHandshake size={18} />}
-            />
-
-            <MetricCard
-              title="Impacto Comunitário"
-              value="+23%"
-              growth="Este mês"
-              icon={<TrendingUp size={18} />}
-            />
-
-          </div>
-
-          <div className={styles.middle}>
-
-            <div className={styles.box}>
-
-              <h3>Participação da Comunidade</h3>
-
-              <div style={{ width: "100%", height: 280, marginTop: 12 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data}>
-                    <XAxis dataKey="name" />
-                    <YAxis width={36} />
-                    <Tooltip />
-
-                    <Area
-                      type="monotone"
-                      dataKey="value"
-                      stroke="#2563eb"
-                      fill="#bfdbfe"
-                      strokeWidth={3}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-
-            </div>
-
-            <div className={styles.box}>
-
-              <h3>Indicadores</h3>
-
-              <div style={{ marginTop: 25 }}>
-
-                <PerformanceItem
-                  title="Atendimentos"
-                  value="82%"
-                  color="#2563eb"
-                />
-
-                <PerformanceItem
-                  title="Retornos"
-                  value="64%"
-                  color="#16a34a"
-                />
-
-                <PerformanceItem
-                  title="Participação"
-                  value="78%"
-                  color="#9333ea"
-                />
-
-                <PerformanceItem
-                  title="Acompanhamentos"
-                  value="74%"
-                  color="#ea580c"
-                />
-
-              </div>
-
-            </div>
-
-          </div>
-
-          <div
-            className={styles.box}
-            style={{
-              marginTop: 20,
-            }}
-          >
-
-            <h3>Resumo Comunitário</h3>
-
-            <div className={styles.tableWrapper}>
-              <table
-                style={{
-                  width: "100%",
-                  minWidth: 520,
-                  marginTop: 16,
-                  borderCollapse: "collapse",
-                }}
-              >
-
-                <thead>
-                  <tr
-                    style={{
-                      textAlign: "left",
-                      color: "#64748b",
-                    }}
-                  >
-                    <th style={{ padding: "0 12px 16px 0" }}>
-                      Mês
-                    </th>
-
-                    <th style={{ padding: "0 12px 16px" }}>Atendimentos</th>
-
-                    <th style={{ padding: "0 12px 16px" }}>Pessoas</th>
-
-                    <th style={{ padding: "0 0 16px 12px" }}>
-                      Famílias Acompanhadas
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-
-                  <TableRow
-                    month="Janeiro"
-                    consultas="124"
-                    pacientes="98"
-                    impacto="84 famílias"
-                  />
-
-                  <TableRow
-                    month="Fevereiro"
-                    consultas="156"
-                    pacientes="112"
-                    impacto="102 famílias"
-                  />
-
-                  <TableRow
-                    month="Março"
-                    consultas="210"
-                    pacientes="145"
-                    impacto="128 famílias"
-                  />
-
-                </tbody>
-
-              </table>
-            </div>
-
-          </div>
-
-        </main>
-      </div>
-    </ProtectedArea>
-  );
-}
-
-type MetricCardProps = {
-  title: ReactNode,
-  value: ReactNode,
-  growth: ReactNode,
-  icon: ReactNode,
-};
-
-function MetricCard({ title, value, growth, icon }: MetricCardProps) {
-  return (
-    <div className={styles.card}>
-
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-        }}
-      >
-        <p>{title}</p>
-
-        <div className={styles.icon}>
-          {icon}
-        </div>
-      </div>
-
-      <h2 style={{ marginTop: 10 }}>
-        {value}
-      </h2>
-
-      <span
-        style={{
-          color: "#16a34a",
-          fontSize: 14,
-        }}
-      >
-        {growth}
-      </span>
-
-    </div>
-  );
-}
-
-type PerformanceItemProps = {
-  title: string,
-  value: string,
-  color: string,
-};
-
-function PerformanceItem({ title, value, color }: PerformanceItemProps) {
-  return (
-    <div
-      style={{
-        marginBottom: 20,
-      }}
-    >
-
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          marginBottom: 8,
-        }}
-      >
-        <span>{title}</span>
-        <strong>{value}</strong>
-      </div>
-
-      <div
-        style={{
-          width: "100%",
-          height: 10,
-          background: "#e2e8f0",
-          borderRadius: 999,
-          overflow: "hidden",
-        }}
-      >
-
-        <div
-          style={{
-            width: value,
-            height: "100%",
-            background: color,
-          }}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 app-section-gap">
+        <StatCard
+          title="Atendimentos"
+          value="1.245"
+          subtitle="+12%"
+          icon={<ClipboardList className="size-5" />}
         />
 
+        <StatCard
+          title="Pessoas Atendidas"
+          value="845"
+          subtitle="+8%"
+          icon={<Users className="size-5" />}
+        />
+
+        <StatCard
+          title="Famílias Acompanhadas"
+          value="312"
+          subtitle="+16%"
+          icon={<HeartHandshake className="size-5" />}
+        />
+
+        <StatCard
+          title="Impacto Comunitário"
+          value="+23%"
+          subtitle="Este mês"
+          icon={<TrendingUp className="size-5" />}
+        />
       </div>
 
-    </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 app-section-gap">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Participação da Comunidade</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={data}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={isDark ? "#1f2937" : "#e2e8f0"}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="name"
+                    stroke={isDark ? "#94a3b8" : "#64748b"}
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    width={32}
+                    stroke={isDark ? "#94a3b8" : "#64748b"}
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: isDark ? "#111827" : "#ffffff",
+                      borderColor: isDark ? "#334155" : "#e2e8f0",
+                      borderRadius: "12px",
+                      color: isDark ? "#f8fafc" : "#0f172a",
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    stroke="#2563eb"
+                    fill={isDark ? "#1d4ed8" : "#bfdbfe"}
+                    fillOpacity={isDark ? 0.35 : 0.7}
+                    strokeWidth={3}
+                    isAnimationActive={settings.animations}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Indicadores</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-5">
+            <PerformanceItem title="Atendimentos" value="82%" color="#2563eb" />
+            <PerformanceItem title="Retornos" value="64%" color="#16a34a" />
+            <PerformanceItem title="Participação" value="78%" color="#9333ea" />
+            <PerformanceItem
+              title="Acompanhamentos"
+              value="74%"
+              color="#ea580c"
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Resumo Comunitário</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table className="min-w-[520px]">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Mês</TableHead>
+                <TableHead>Atendimentos</TableHead>
+                <TableHead>Pessoas</TableHead>
+                <TableHead>Famílias Acompanhadas</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {resumoRows.map((row) => (
+                <TableRow key={row.month}>
+                  <TableCell className="font-medium whitespace-nowrap">
+                    {row.month}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {row.consultas}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {row.pacientes}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {row.impacto}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }
 
-type TableRowProps = {
-  month: string,
-  consultas: string,
-  pacientes: string,
-  impacto: string,
-};
-
-function TableRow({ month, consultas, pacientes, impacto }: TableRowProps) {
+function PerformanceItem({
+  title,
+  value,
+  color,
+}: {
+  title: string;
+  value: string;
+  color: string;
+}) {
   return (
-    <tr
-      style={{
-        borderTop: "1px solid #e2e8f0",
-      }}
-    >
-      <td style={{ padding: "16px 12px 16px 0", whiteSpace: "nowrap" }}>
-        {month}
-      </td>
-      <td style={{ padding: "16px 12px", whiteSpace: "nowrap" }}>{consultas}</td>
-      <td style={{ padding: "16px 12px", whiteSpace: "nowrap" }}>{pacientes}</td>
-      <td style={{ padding: "16px 0 16px 12px", whiteSpace: "nowrap" }}>{impacto}</td>
-    </tr>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-foreground">{title}</span>
+        <strong className="font-semibold text-foreground">{value}</strong>
+      </div>
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full rounded-full transition-all"
+          style={{ width: value, backgroundColor: color }}
+        />
+      </div>
+    </div>
   );
 }

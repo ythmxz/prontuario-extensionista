@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import Link from "next/link";
-import Sidebar from "@/components/Sidebar";
-import styles from "../dashboard/dashboard.module.css";
-import { API_URL } from "../common";
-import ProtectedArea from "@/components/ProtectedArea";
-
 import {
   CalendarDays,
   CheckCircle2,
@@ -15,6 +9,14 @@ import {
   Plus,
   User,
 } from "lucide-react";
+import { API_URL } from "../common";
+import { AppShell, PageHeader, StatCard } from "@/components/AppShell";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 type Atendimento = {
   id: number;
@@ -118,10 +120,8 @@ export default function Agenda() {
 
   const diasComAtendimento = useMemo(() => {
     const dias = new Set<number>();
-
     atendimentos.forEach((a) => {
       const data = new Date(a.dataAtendimento);
-
       if (
         data.getFullYear() === agora.getFullYear() &&
         data.getMonth() === agora.getMonth()
@@ -129,11 +129,9 @@ export default function Agenda() {
         dias.add(data.getDate());
       }
     });
-
     return dias;
   }, [atendimentos, agora]);
 
-  // Calendário do mês atual, semana começando na segunda-feira
   const diasDoMes = new Date(
     agora.getFullYear(),
     agora.getMonth() + 1,
@@ -155,232 +153,138 @@ export default function Agenda() {
   ];
 
   return (
-    <ProtectedArea>
-      <div className={styles.container}>
-        <Sidebar />
-
-        <main className={styles.main}>
-          {/* HEADER */}
-          <div className={styles.header}>
-            <h1>Agenda</h1>
-            <p>Organize os atendimentos e horários</p>
-          </div>
-
-          {/* TOP */}
-          <div className={styles.toolbar}>
-            {/* CARDS */}
-            <div className={styles.miniCardsRow}>
-              <MiniCard
-                title="Atendimentos Hoje"
-                value={loading ? "-" : atendimentosHoje.length}
-                icon={<CalendarDays size={18} />}
-              />
-
-              <MiniCard
-                title="Pendentes"
-                value={loading ? "-" : pendentesHoje}
-                icon={<Clock3 size={18} />}
-              />
-            </div>
-
-            {/* BUTTON */}
-            <Link href="/agenda/novo" className={styles.primaryCta}>
-              <Plus size={18} />
+    <AppShell>
+      <PageHeader
+        title="Agenda"
+        description="Organize os atendimentos e horários"
+        action={
+          <Button asChild>
+            <Link href="/agenda/novo">
+              <Plus className="size-4" />
               Novo Atendimento
             </Link>
-          </div>
+          </Button>
+        }
+      />
 
-          {erro && (
-            <div
-              className={styles.box}
-              style={{ marginBottom: 20, border: "1px solid #fecaca" }}
-            >
-              <strong style={{ color: "#dc2626" }}>
-                Erro ao carregar atendimentos
-              </strong>
-              <p style={{ color: "#dc2626", fontSize: 13, marginTop: 6 }}>
-                {erro}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:max-w-xl app-section-gap">
+        <StatCard
+          title="Atendimentos Hoje"
+          value={loading ? "-" : atendimentosHoje.length}
+          icon={<CalendarDays className="size-5" />}
+        />
+        <StatCard
+          title="Pendentes"
+          value={loading ? "-" : pendentesHoje}
+          icon={<Clock3 className="size-5" />}
+        />
+      </div>
+
+      {erro && (
+        <Alert variant="destructive">
+          <AlertTitle>Erro ao carregar atendimentos</AlertTitle>
+          <AlertDescription>{erro}</AlertDescription>
+        </Alert>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 app-section-gap">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Atendimentos de Hoje</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <p className="text-sm text-muted-foreground">
+                Carregando atendimentos...
               </p>
-            </div>
-          )}
-
-          {/* CONTENT */}
-          <div className={styles.middle}>
-            {/* ATENDIMENTOS */}
-            <div className={styles.box}>
-              <h3>Atendimentos de Hoje</h3>
-
-              <div style={{ marginTop: 20 }}>
-                {loading ? (
-                  <p style={{ fontSize: 13, color: "#64748b" }}>
-                    Carregando atendimentos...
-                  </p>
-                ) : atendimentosHoje.length === 0 ? (
-                  <p style={{ fontSize: 13, color: "#64748b" }}>
-                    Nenhum atendimento agendado para hoje.
-                  </p>
-                ) : (
-                  atendimentosHoje.map((atendimento) => {
-                    const data = new Date(atendimento.dataAtendimento);
-
-                    return (
-                      <Appointment
-                        key={atendimento.id}
-                        hour={formatarHora(data)}
-                        patient={atendimento.prontuario.participante.pessoa.nome}
-                        type={
-                          TIPOS[atendimento.tipoAtendimento] ??
-                          atendimento.tipoAtendimento
-                        }
-                        status={data > agora ? "Pendente" : "Realizado"}
-                      />
-                    );
-                  })
-                )}
-              </div>
-            </div>
-
-            {/* CALENDÁRIO */}
-            <div className={styles.box}>
-              <h3>
-                {MESES[agora.getMonth()]} {agora.getFullYear()}
-              </h3>
-
-              <div className={styles.calendarGrid}>
-                {calendario.map((item, index) => {
-                  const hoje = item === agora.getDate();
-                  const temAtendimento =
-                    typeof item === "number" && diasComAtendimento.has(item);
+            ) : atendimentosHoje.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nenhum atendimento agendado para hoje.
+              </p>
+            ) : (
+              <div className="flex flex-col divide-y divide-border">
+                {atendimentosHoje.map((atendimento) => {
+                  const data = new Date(atendimento.dataAtendimento);
+                  const realizado = data <= agora;
 
                   return (
                     <div
-                      key={index}
-                      className={styles.calendarCell}
-                      style={{
-                        background: hoje ? "#2563eb" : "transparent",
-                        color: hoje ? "white" : "#0f172a",
-                        fontWeight: typeof item === "number" ? 600 : 400,
-                      }}
+                      key={atendimento.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
                     >
-                      {item}
+                      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                        <div className="shrink-0 rounded-xl bg-secondary px-3 py-2 text-center text-sm font-semibold text-primary min-w-18">
+                          {formatarHora(data)}
+                        </div>
 
-                      {temAtendimento && (
-                        <span
-                          style={{
-                            position: "absolute",
-                            bottom: 3,
-                            left: "50%",
-                            transform: "translateX(-50%)",
-                            width: 5,
-                            height: 5,
-                            borderRadius: "50%",
-                            background: hoje ? "white" : "#2563eb",
-                          }}
-                        />
-                      )}
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Avatar fallback={<User className="size-4" />} />
+                          <div className="min-w-0">
+                            <p className="break-words font-semibold text-foreground">
+                              {atendimento.prontuario.participante.pessoa.nome}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {TIPOS[atendimento.tipoAtendimento] ??
+                                atendimento.tipoAtendimento}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <Badge variant={realizado ? "success" : "warning"}>
+                        {realizado && <CheckCircle2 className="size-3.5" />}
+                        {realizado ? "Realizado" : "Pendente"}
+                      </Badge>
                     </div>
                   );
                 })}
               </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              {MESES[agora.getMonth()]} {agora.getFullYear()}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-7 gap-1 text-center sm:gap-1.5">
+              {calendario.map((item, index) => {
+                const hoje = item === agora.getDate();
+                const temAtendimento =
+                  typeof item === "number" && diasComAtendimento.has(item);
+                const isHeader = typeof item === "string";
+
+                return (
+                  <div
+                    key={index}
+                    className={cn(
+                      "relative rounded-xl py-2 text-xs sm:text-sm",
+                      isHeader && "font-semibold text-muted-foreground",
+                      typeof item === "number" &&
+                        !hoje &&
+                        "font-medium text-foreground",
+                      hoje && "bg-primary font-bold text-primary-foreground"
+                    )}
+                  >
+                    {item}
+                    {temAtendimento && (
+                      <span
+                        className={cn(
+                          "absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full",
+                          hoje ? "bg-white" : "bg-primary"
+                        )}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          </div>
-        </main>
+          </CardContent>
+        </Card>
       </div>
-    </ProtectedArea>
-  );
-}
-
-function MiniCard({
-  title,
-  value,
-  icon,
-}: {
-  title: string;
-  value: string | number;
-  icon: ReactNode;
-}) {
-  return (
-    <div className={`${styles.card} ${styles.miniCard}`}>
-      <div className={styles.cardTop}>
-        <p>{title}</p>
-
-        <div className={styles.icon}>{icon}</div>
-      </div>
-
-      <h2 style={{ marginTop: 10 }}>{value}</h2>
-    </div>
-  );
-}
-
-function Appointment({
-  hour,
-  patient,
-  type,
-  status,
-}: {
-  hour: string;
-  patient: string;
-  type: string;
-  status: string;
-}) {
-  const realizado = status === "Realizado";
-
-  return (
-    <div className={styles.appointmentRow}>
-      <div className={styles.appointmentMain}>
-        {/* HOUR */}
-        <div className={styles.appointmentHour}>{hour}</div>
-
-        {/* USER */}
-        <div className={styles.appointmentUser}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              flexShrink: 0,
-              borderRadius: "50%",
-              background: "#dbeafe",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#2563eb",
-            }}
-          >
-            <User size={18} />
-          </div>
-
-          <div style={{ minWidth: 0 }}>
-            <strong style={{ wordBreak: "break-word" }}>{patient}</strong>
-
-            <p
-              style={{
-                fontSize: 13,
-                color: "#64748b",
-              }}
-            >
-              {type}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* STATUS */}
-      <span
-        style={{
-          padding: "6px 12px",
-          borderRadius: 999,
-          fontSize: 12,
-          fontWeight: 600,
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          background: realizado ? "#dcfce7" : "#fef9c3",
-          color: realizado ? "#16a34a" : "#ca8a04",
-        }}
-      >
-        {realizado && <CheckCircle2 size={12} />}
-        {status}
-      </span>
-    </div>
+    </AppShell>
   );
 }

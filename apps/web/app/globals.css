@@ -1,886 +1,208 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: "Inter", Arial, Helvetica, sans-serif;
-}
-
-html,
-body {
-  width: 100%;
-  min-height: 100vh;
-  background: #f8fafc;
-  color: #111827;
-  overflow-x: clip;
-  -webkit-text-size-adjust: 100%;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-img {
-  max-width: 100%;
-}
-
-.container {
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  overflow-x: hidden;
-}
-
-/* ===================== */
-/* SEÇÃO ESQUERDA        */
-/* ===================== */
-
-.left-side {
-  width: 53%;
-  min-height: 100vh;
-  position: relative;
-  padding: 35px 45px 90px;
-  overflow: hidden;
-
-  background-image: url("/img/fundo.png");
-  background-size: cover;
-  background-position: center left;
-
-  color: #ffffff;
-}
-
-/* ===================== */
-/* CABEÇALHO             */
-/* ===================== */
-
-.top {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-}
-
-.brand {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding-right: 170px;
-}
-
-.heart {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.heart img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.brand span {
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.brand h1 {
-  font-size: 26px;
-  line-height: 1.15;
-}
-
-.brand p {
-  font-size: 13px;
-}
-
-/* ===================== */
-/* LOGOTIPOS             */
-/* ===================== */
-
-.logos {
-  position: absolute;
-  top: 18px;
-  right: -12px;
-
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-
-  gap: 0;
-  height: 90px;
-  pointer-events: none;
-}
-
-.logo-uesc {
-  width: 85px;
-  height: 85px;
-  object-fit: contain;
-
-  margin-top: -20px;
-  margin-right: -10px;
-}
-
-.logo-njbv {
-  width: 150px;
-  height: 150px;
-  object-fit: contain;
-
-  margin-left: -45px;
-  margin-top: -2px;
-}
-
-/* ===================== */
-/* TEXTO PRINCIPAL       */
-/* ===================== */
-
-.welcome {
-  margin-top: clamp(90px, 22vh, 250px);
-  max-width: 430px;
-}
-
-.welcome h2 {
-  font-size: clamp(32px, 3.6vw, 44px);
-  margin-bottom: 25px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.line {
-  width: 50px;
-  height: 4px;
-  background: #3b82f6;
-  border-radius: 4px;
-  margin-bottom: 25px;
-}
-
-.welcome p {
-  font-size: 18px;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* ===================== */
-/* RODAPÉ                */
-/* ===================== */
-
-footer {
-  position: absolute;
-  bottom: 35px;
-  left: 45px;
-}
-
-.insta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.insta img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-/* ===================== */
-/* SEÇÃO DIREITA         */
-/* ===================== */
-
-.right-side {
-  width: 47%;
-  min-height: 100vh;
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f4f4f4;
-}
-
-/* ===================== */
-/* CARD DE LOGIN         */
-/* ===================== */
-
-.login-card {
-  width: 100%;
-  max-width: 420px;
-  background: white;
-  border-radius: 16px;
-
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 52px 40px;
-}
-
-.user-icon {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 15px;
-}
-
-.user-icon::after {
-  display: none;
-}
-
-.user-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.login-card h2 {
-  font-size: 28px;
-  margin-bottom: 36px;
-  color: #111;
-  text-align: center;
-}
-
-.logged-in-box {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.form-feedback {
-  width: 100%;
-  max-width: 280px;
-  margin-top: 12px;
-  margin-bottom: 12px;
-  font-size: 14px;
-  line-height: 1.4;
-  text-align: center;
-  color: #334155;
-}
-
-.form-feedback.error {
-  color: #dc2626;
-}
-
-.form-feedback.success {
-  color: #16a34a;
-}
-
-/* ===================== */
-/* CARD DE CADASTRO      */
-/* ===================== */
-
-.register-card {
-  width: 100%;
-  max-width: 430px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  padding: 45px 40px;
-}
-
-.register-card h2 {
-  font-size: 28px;
-  margin-bottom: 28px;
-  color: #111;
-  text-align: center;
-}
-
-/* ===================== */
-/* FORMULÁRIO CADASTRO   */
-/* ===================== */
-
-.register-form {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.register-form input {
-  width: 100%;
-  max-width: 280px;
-  height: 42px;
-
-  margin-bottom: 12px;
-  padding: 0 14px;
-
-  border: 1px solid #bfc3ca;
-  border-radius: 8px;
-
-  font-size: 14px;
-  outline: none;
-}
-
-.register-form input:focus {
-  border-color: #081d3d;
-}
-
-/* ===================== */
-/* BOTÃO GOOGLE          */
-/* ===================== */
-
-.google-btn {
-  width: 100%;
-  max-width: 280px;
-  height: 44px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-
-  border: 1px solid #dadce0;
-  border-radius: 8px;
-
-  background: #fff;
-  color: #3c4043;
-
-  font-size: 14px;
-  font-weight: 500;
-
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.register-form .google-btn {
-  width: 100%;
-  max-width: 280px;
-  height: 44px;
-  margin-top: 12px;
-}
-
-.google-btn img {
-  width: 18px;
-  height: 18px;
-}
-
-.google-btn:hover {
-  background: #f7f8f8;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-/* ===================== */
-/* DIVISOR               */
-/* ===================== */
-
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  margin: 32px 0 24px;
-  color: #888;
-}
-
-.register-form .divider {
-  margin: 28px 0 24px;
-}
-
-.divider span {
-  flex: 1;
-  height: 1px;
-  background: #aaa;
-}
-
-.divider p {
-  font-size: 14px;
-}
-
-/* ===================== */
-/* BOTÃO PRINCIPAL       */
-/* ===================== */
-
-.signup-btn {
-  width: 100%;
-  max-width: 280px;
-  height: 46px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: none;
-  border-radius: 12px;
-
-  background: #081d3d;
-  color: white;
-
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-
-  text-decoration: none;
-
-  transition: 0.2s;
-}
-
-.register-form .signup-btn {
-  width: 100%;
-  max-width: 280px;
-}
-
-.signup-btn:hover {
-  background: #0c2a5c;
-}
-
-.signup-btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-/* ===================== */
-/* LINK PARA LOGIN       */
-/* ===================== */
-
-.login-link {
-  margin-top: 18px;
-  font-size: 14px;
-  color: #555;
-  text-align: center;
-}
-
-.login-link a,
-.login-link button {
-  color: #081d3d;
-  font-weight: 600;
-  text-decoration: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.login-link a:hover,
-.login-link button:hover {
-  text-decoration: underline;
-}
-
-/* ===================== */
-/* LAYOUTS SECUNDÁRIOS   */
-/* ===================== */
-
-.page-shell {
-  min-height: 100vh;
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  background: #fff;
-}
-
-.page-shell-narrow {
-  min-height: 100vh;
-  padding: 2rem;
-  max-width: 800px;
-  margin: 0 auto;
-  background: #fff;
-}
-
-.page-shell-soft {
-  min-height: 100vh;
-  padding: 2rem;
-  background: #f5f7fa;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.page-header h1 {
-  margin: 0;
-  color: #222;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  line-height: 1.2;
-}
-
-.page-form-card {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  padding: 2rem;
-}
-
-.page-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.page-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-  gap: 1rem;
-}
-
-.page-inline-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-  gap: 12px;
-}
-
-.page-inline-form input,
-.page-inline-form select,
-.page-inline-form button {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.65rem 0.75rem;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.page-inline-form input,
-.page-inline-form select {
-  border: 1px solid #ccc;
-  background: #fff;
-}
-
-.page-inline-form button {
-  border: none;
-  background: #0070f3;
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.page-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.page-actions-start {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.page-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-
-.page-city-uf {
-  display: grid;
-  grid-template-columns: 3fr 1fr;
-  gap: 1rem;
-}
-
-/* ===================== */
-/* RESPONSIVIDADE AUTH   */
-/* ===================== */
-
-@media (max-width: 960px) {
-  .container {
+@import "tailwindcss";
+@source "../app";
+@source "../components";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #eff6ff;
+  --secondary-foreground: #1d4ed8;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #2563eb;
+  --radius: 0.875rem;
+
+  /* Identidade NJBV */
+  --brand-navy: #081d3d;
+  --brand-navy-hover: #0c2a5c;
+  --sidebar-from: #07073b;
+  --sidebar-to: #09094a;
+  --sidebar-active-from: #ff5a00;
+  --sidebar-active-to: #ff6f1a;
+
+  /* Espaçamento dinâmico (modo normal vs compacto) */
+  --page-padding-x: 1.75rem;
+  --page-padding-y: 1.75rem;
+  --section-gap: 1.25rem;
+  --card-padding: 1.5rem;
+  --table-cell-y: 0.9rem;
+  --sidebar-item-y: 0.75rem;
+}
+
+.dark {
+  --background: #090d1a;
+  --foreground: #f8fafc;
+  --card: #111827;
+  --card-foreground: #f8fafc;
+  --popover: #111827;
+  --popover-foreground: #f8fafc;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #1e293b;
+  --secondary-foreground: #93c5fd;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #1f2937;
+  --input: #334155;
+  --ring: #3b82f6;
+
+  --brand-navy: #1d4ed8;
+  --brand-navy-hover: #2563eb;
+  --sidebar-from: #050526;
+  --sidebar-to: #07073b;
+}
+
+html[data-compact="true"] {
+  --page-padding-x: 1rem;
+  --page-padding-y: 1rem;
+  --section-gap: 0.75rem;
+  --card-padding: 1rem;
+  --table-cell-y: 0.5rem;
+  --sidebar-item-y: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-inter), "Inter", Arial, Helvetica, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100%;
     min-height: 100vh;
-    flex-direction: column;
-    background-image: url("/img/fundo.png");
-    background-size: cover;
-    background-position: center;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), "Inter", Arial, Helvetica, sans-serif;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
 
-  .left-side {
-    width: 100%;
-    min-height: auto;
-    padding: 28px 24px 20px;
-    background-image: none;
+  body {
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  .right-side {
-    width: 100%;
-    min-height: auto;
-    padding: 20px 24px 40px;
-    background: transparent;
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
   }
+}
 
-  .top {
-    position: relative;
-    align-items: flex-start;
-  }
+/* Desabilita transições e animações quando desativado nas configurações */
+html[data-animations="off"] *,
+html[data-animations="off"] *::before,
+html[data-animations="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
 
-  .brand {
-    padding-right: 120px;
-  }
+/* Utilitários de densidade controlada pelo modo compacto */
+.app-main-padding {
+  padding: var(--page-padding-y) var(--page-padding-x);
+}
 
-  .logos {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    height: auto;
-  }
+.app-section-gap {
+  gap: var(--section-gap);
+}
 
-  .logo-uesc {
-    width: 58px;
-    height: 58px;
-    margin-top: 0;
-    margin-right: -6px;
-  }
+.app-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
 
-  .logo-njbv {
-    width: 92px;
-    height: 92px;
-    margin-left: -28px;
-    margin-top: -2px;
-  }
+.app-card-padding {
+  padding: var(--card-padding);
+}
 
-  .welcome {
-    margin-top: 56px;
-    max-width: 100%;
-  }
+.app-sidebar-item {
+  padding-top: var(--sidebar-item-y);
+  padding-bottom: var(--sidebar-item-y);
+}
 
-  .welcome h2 {
-    font-size: 32px;
-    margin-bottom: 16px;
-  }
+.app-table-cell {
+  padding-top: var(--table-cell-y);
+  padding-bottom: var(--table-cell-y);
+}
 
-  .line {
-    margin-bottom: 16px;
-  }
+/* Fundo gradiente da barra lateral NJBV */
+.njbv-sidebar-bg {
+  background: linear-gradient(180deg, var(--sidebar-from), var(--sidebar-to));
+}
 
-  .welcome p {
-    font-size: 16px;
-    max-width: 420px;
-  }
+.njbv-mobile-bar-bg {
+  background: linear-gradient(90deg, var(--sidebar-from), var(--sidebar-to));
+}
 
-  footer {
-    display: none;
-  }
+.njbv-nav-active {
+  background: linear-gradient(90deg, var(--sidebar-active-from), var(--sidebar-active-to));
+  box-shadow: 0 6px 14px rgba(255, 90, 0, 0.35);
+}
 
-  .login-card,
-  .register-card {
-    max-width: 420px;
-    width: 100%;
-    margin: 0 auto;
-
-    border-radius: 18px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
-  }
-
-  .login-card {
-    padding: 40px 28px;
-  }
-
-  .register-card {
-    padding: 36px 28px;
-  }
+.njbv-nav-active:hover {
+  background: linear-gradient(90deg, #ff6712, #ff7b2b);
+  box-shadow: 0 6px 16px rgba(255, 90, 0, 0.45);
 }
 
 @media (max-width: 640px) {
-  .page-shell,
-  .page-shell-narrow,
-  .page-shell-soft {
-    padding: 1rem;
+  :root {
+    --page-padding-x: 0.875rem;
+    --page-padding-y: 1rem;
+    --card-padding: 1.125rem;
   }
 
-  .page-form-card {
-    padding: 1.25rem;
-  }
-
-  .page-grid-2,
-  .page-city-uf {
-    grid-template-columns: 1fr;
-  }
-
-  .page-header > a {
-    width: 100%;
-    text-align: center;
-  }
-
-  .page-actions > a,
-  .page-actions > button,
-  .page-actions-start > a,
-  .page-actions-start > button {
-    flex: 1 1 100%;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .page-inline-form input,
-  .page-inline-form select {
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 600px) {
-  .container {
-    min-height: 100vh;
-    background-color: #081d3d;
-  }
-
-  .left-side {
-    padding: 20px 16px 12px;
-  }
-
-  .brand {
-    gap: 10px;
-    padding-right: 92px;
-  }
-
-  .heart {
-    width: 38px;
-    height: 38px;
-  }
-
-  .brand span {
-    font-size: 10px;
-  }
-
-  .brand h1 {
-    font-size: 18px;
-    line-height: 1.15;
-  }
-
-  .brand p {
-    font-size: 11px;
-  }
-
-  .logos {
-    top: -8px;
-    right: -12px;
-  }
-
-  .logo-uesc {
-    width: 42px;
-    height: 42px;
-  }
-
-  .logo-njbv {
-    width: 70px;
-    height: 70px;
-    margin-left: -22px;
-  }
-
-  .welcome {
-    margin-top: 36px;
-  }
-
-  .welcome h2 {
-    font-size: 26px;
-    margin-bottom: 12px;
-  }
-
-  .line {
-    width: 42px;
-    height: 4px;
-    margin-bottom: 12px;
-  }
-
-  .welcome p {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-
-  .right-side {
-    padding: 16px 16px 32px;
-  }
-
-  .login-card,
-  .register-card {
-    max-width: 100%;
-    border-radius: 16px;
-  }
-
-  .login-card {
-    padding: 32px 20px;
-  }
-
-  .register-card {
-    padding: 28px 20px;
-  }
-
-  .user-icon {
-    width: 42px;
-    height: 42px;
-    margin-bottom: 12px;
-  }
-
-  .login-card h2,
-  .register-card h2 {
-    font-size: 22px;
-  }
-
-  .login-card h2 {
-    margin-bottom: 28px;
-  }
-
-  .register-card h2 {
-    margin-bottom: 20px;
-  }
-
-  .google-btn,
-  .signup-btn,
-  .register-form input,
-  .register-form .google-btn,
-  .register-form .signup-btn,
-  .form-feedback {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .register-form input {
-    height: 44px;
-    font-size: 16px;
-  }
-
-  .divider {
-    margin: 24px 0 20px;
-    gap: 12px;
-  }
-
-  .register-form .divider {
-    margin: 20px 0 18px;
-  }
-}
-
-@media (max-width: 380px) {
-  .brand {
-    padding-right: 78px;
-  }
-
-  .brand h1 {
-    font-size: 16px;
-  }
-
-  .brand p {
-    font-size: 10px;
-  }
-
-  .logo-uesc {
-    width: 36px;
-    height: 36px;
-  }
-
-  .logo-njbv {
-    width: 60px;
-    height: 60px;
-    margin-left: -18px;
-  }
-
-  .welcome h2 {
-    font-size: 24px;
-  }
-
-  .welcome p {
-    font-size: 14px;
-  }
-
-  .login-card,
-  .register-card {
-    padding-left: 16px;
-    padding-right: 16px;
+  html[data-compact="true"] {
+    --page-padding-x: 0.625rem;
+    --page-padding-y: 0.75rem;
+    --card-padding: 0.875rem;
   }
 }
