@@ -26,7 +26,6 @@ type AcaoOpcao = {
 type ProfissionalOpcao = {
   id: number;
   nome: string;
-  tipo?: string;
 };
 
 function Campo({

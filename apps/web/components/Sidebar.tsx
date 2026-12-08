@@ -59,7 +59,7 @@ export default function Sidebar() {
         const response = await getWithAuth(`${API_URL}/auth/info`);
         if (!response.ok) return;
         const json = await response.json();
-        setUserName(json.name ?? "???");
+        setUserName(json.email ?? "");
         setUserType(json.tipo ?? "");
       } catch (error) {
         console.log(error);

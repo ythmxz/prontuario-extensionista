@@ -33,7 +33,6 @@ type Membro = {
   id: number;
   pessoaId: number;
   departamentoId?: number | null;
-  tipo: string;
   matricula?: string | null;
   vinculo?: string | null;
 };
@@ -394,9 +393,6 @@ export default function MembrosPage() {
                         {nomePessoa(membro.pessoaId)}
                       </h3>
                       <p className="text-muted-foreground">
-                        Tipo: {membro.tipo}
-                      </p>
-                      <p className="text-muted-foreground">
                         Departamento: {nomeDepartamento(membro.departamentoId)}
                       </p>
                       {membro.matricula && (
@@ -443,9 +439,6 @@ export default function MembrosPage() {
                           <h3 className="text-base font-semibold text-foreground">
                             {nomePessoa(membro.pessoaId)}
                           </h3>
-                          <p className="text-muted-foreground">
-                            Tipo: {membro.tipo}
-                          </p>
                           <p className="text-muted-foreground">
                             Departamento:{" "}
                             {nomeDepartamento(membro.departamentoId)}

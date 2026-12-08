@@ -10,10 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const initialFormState = {
-  name: "",
   email: "",
-  cpf: "",
-  phone: "",
   password: "",
   confirmPassword: "",
 };
@@ -43,13 +40,7 @@ export default function CadastroPage() {
       return;
     }
 
-    if (
-      !formData.name.trim() ||
-      !formData.email.trim() ||
-      !formData.cpf.trim() ||
-      !formData.phone.trim() ||
-      !formData.password
-    ) {
+    if (!formData.email.trim() || !formData.password) {
       setStatus("error");
       toast.warning("Preencha todos os campos obrigatórios.");
       return;
@@ -60,23 +51,24 @@ export default function CadastroPage() {
     try {
       const res = await req(`${API_URL}/auth/info`, "POST")
         .json({
-          name: formData.name.trim(),
           email: formData.email.trim(),
-          cpf: formData.cpf.trim(),
-          phone: formData.phone.trim(),
           password: formData.password,
         })
         .send<object>();
 
       if (res.ok) {
         setStatus("success");
-        toast.success("Conta criada com sucesso!");
-        router.push("/dashboard");
+        toast.success("Conta criada com sucesso! Faça login para continuar.");
+        router.push("/login");
         setFormData(initialFormState);
       } else {
         setStatus("error");
         console.log(res.error);
-        toast.error("Não foi possível realizar o cadastro.");
+        toast.error(
+          res.error.type === "http" && res.error.status === 409
+            ? "Este e-mail já está cadastrado."
+            : "Não foi possível realizar o cadastro."
+        );
         return;
       }
     } catch (erro) {
@@ -94,36 +86,12 @@ export default function CadastroPage() {
     >
       <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
         <Input
-          type="text"
-          name="name"
-          placeholder="Nome completo"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
-        <Input
           type="email"
           name="email"
           placeholder="E-mail"
           value={formData.email}
           onChange={handleChange}
-          required
-        />
-        <Input
-          type="text"
-          name="cpf"
-          inputMode="numeric"
-          placeholder="CPF"
-          value={formData.cpf}
-          onChange={handleChange}
-          required
-        />
-        <Input
-          type="tel"
-          name="phone"
-          placeholder="Telefone"
-          value={formData.phone}
-          onChange={handleChange}
+          autoComplete="email"
           required
         />
         <Input
@@ -132,6 +100,7 @@ export default function CadastroPage() {
           placeholder="Senha"
           value={formData.password}
           onChange={handleChange}
+          autoComplete="new-password"
           required
         />
         <Input
@@ -140,6 +109,7 @@ export default function CadastroPage() {
           placeholder="Confirmar senha"
           value={formData.confirmPassword}
           onChange={handleChange}
+          autoComplete="new-password"
           required
         />
 

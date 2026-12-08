@@ -12,7 +12,6 @@ import { Card, CardContent } from "@/components/ui/card";
 
 type Membro = {
   id: number;
-  tipo: string;
   matricula?: string | null;
   vinculo?: string | null;
   pessoaId: number;
@@ -223,9 +222,6 @@ export default function EquipePage() {
                           <h3 className="text-base font-semibold text-foreground">
                             {pessoa?.nome || `Pessoa #${membro.pessoaId}`}
                           </h3>
-                          <p className="text-sm text-muted-foreground">
-                            Tipo: {membro.tipo}
-                          </p>
                           {membro.matricula && (
                             <p className="text-sm text-muted-foreground">
                               Matrícula: {membro.matricula}

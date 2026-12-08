@@ -42,7 +42,7 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const isLoading = status === "loading";
 
-  const [userName, setUserName] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const [returnTo, setReturnTo] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function LoginPage() {
         const response = await getWithAuth(`${API_URL}/auth/info`);
         if (!response.ok) return;
         const json = await response.json();
-        setUserName(json.name);
+        setUserEmail(json.email ?? null);
       } catch (error) {
         console.log(error);
       }
@@ -134,11 +134,11 @@ export default function LoginPage() {
           </Alert>
         )}
 
-        {userName !== null && (
+        {userEmail !== null && (
           <div className="flex flex-col gap-3">
             <Alert variant="info" className="text-center">
               <AlertDescription>
-                Você já está logado como: <strong>{userName}</strong>
+                Você já está logado como: <strong>{userEmail}</strong>
               </AlertDescription>
             </Alert>
 
@@ -148,7 +148,7 @@ export default function LoginPage() {
               className="w-full"
               onClick={handleContinueSession}
             >
-              Continuar como {userName}
+              Continuar como {userEmail}
             </Button>
 
             <div className="my-1 flex items-center gap-3">

@@ -36,10 +36,7 @@ export default function Configuracoes() {
     resetAppearance,
   } = useAppearance();
 
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [cpf, setCpf] = useState("");
-  const [phone, setPhone] = useState("");
   const [role, setRole] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -72,10 +69,7 @@ export default function Configuracoes() {
         const response = await getWithAuth(`${API_URL}/auth/info`);
         if (!response.ok) return;
         const data = await response.json();
-        setName(data.name ?? "");
         setEmail(data.email ?? "");
-        setCpf(data.cpf ?? "");
-        setPhone(data.phone ?? "");
         setRole(data.tipo ?? "");
       } catch (error) {
         console.log(error);
@@ -99,8 +93,8 @@ export default function Configuracoes() {
 
   async function handleSaveProfile(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) {
-      toast.warning("Informe nome e e-mail.");
+    if (!email.trim()) {
+      toast.warning("Informe o e-mail.");
       return;
     }
 
@@ -109,17 +103,18 @@ export default function Configuracoes() {
       const res = await req(`${API_URL}/auth/info`, "PATCH")
         .auth()
         .json({
-          name: name.trim(),
           email: email.trim(),
-          ...(cpf.trim() ? { cpf: cpf.trim() } : {}),
-          ...(phone.trim() ? { phone: phone.trim() } : {}),
         })
         .send<object>();
 
       if (res.ok) {
         toast.success("Alterações do perfil salvas com sucesso!");
       } else {
-        toast.error("Não foi possível atualizar o perfil.");
+        toast.error(
+          res.error.type === "http" && res.error.status === 409
+            ? "Este e-mail já está em uso."
+            : "Não foi possível atualizar o perfil."
+        );
       }
     } finally {
       setSavingProfile(false);
@@ -160,16 +155,6 @@ export default function Configuracoes() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveProfile} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="perfil-nome">Nome</Label>
-                <Input
-                  id="perfil-nome"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Seu nome"
-                />
-              </div>
-
               <div className="flex flex-col gap-2">
                 <Label htmlFor="perfil-email">E-mail</Label>
                 <Input

@@ -31,7 +31,6 @@ export default function NovoMembroPage() {
 
   const [pessoaId, setPessoaId] = useState("");
   const [departamentoId, setDepartamentoId] = useState("");
-  const [tipo, setTipo] = useState("");
   const [matricula, setMatricula] = useState("");
   const [vinculo, setVinculo] = useState("");
 
@@ -84,11 +83,6 @@ export default function NovoMembroPage() {
       return;
     }
 
-    if (!tipo) {
-      setErro("Selecione o tipo do membro.");
-      return;
-    }
-
     try {
       setSalvando(true);
 
@@ -98,7 +92,6 @@ export default function NovoMembroPage() {
         body: JSON.stringify({
           pessoaId: Number(pessoaId),
           departamentoId: departamentoId ? Number(departamentoId) : undefined,
-          tipo,
           matricula: matricula.trim() || undefined,
           vinculo: vinculo.trim() || undefined,
         }),
@@ -171,39 +164,20 @@ export default function NovoMembroPage() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="departamentoId">Departamento</Label>
-                  <Select
-                    id="departamentoId"
-                    value={departamentoId}
-                    onChange={(event) => setDepartamentoId(event.target.value)}
-                  >
-                    <option value="">Nenhum departamento</option>
-                    {departamentos.map((departamento) => (
-                      <option key={departamento.id} value={departamento.id}>
-                        {departamento.nome}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="tipo">Tipo do membro *</Label>
-                  <Select
-                    id="tipo"
-                    value={tipo}
-                    onChange={(event) => setTipo(event.target.value)}
-                    required
-                  >
-                    <option value="">Selecione o tipo</option>
-                    <option value="COORDENADOR">Coordenador</option>
-                    <option value="DOCENTE">Docente</option>
-                    <option value="DISCENTE">Discente</option>
-                    <option value="VOLUNTARIO">Voluntário</option>
-                    <option value="TECNICO">Técnico</option>
-                  </Select>
-                </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="departamentoId">Departamento</Label>
+                <Select
+                  id="departamentoId"
+                  value={departamentoId}
+                  onChange={(event) => setDepartamentoId(event.target.value)}
+                >
+                  <option value="">Nenhum departamento</option>
+                  {departamentos.map((departamento) => (
+                    <option key={departamento.id} value={departamento.id}>
+                      {departamento.nome}
+                    </option>
+                  ))}
+                </Select>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
