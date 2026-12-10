@@ -3,21 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { API_URL } from "../common";
+import { API_URL, formatarStatus, formatarModalidade } from "../common";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-
-type Acao = {
-  id: number;
-  titulo: string;
-  descricao: string;
-  modalidade: string;
-  status: string;
-  cargaHoraria: number;
-};
 
 export default function AcoesPage() {
   const [acoes, setAcoes] = useState<Acao[]>([]);
@@ -93,7 +84,7 @@ export default function AcoesPage() {
                   <h3 className="text-lg font-semibold text-primary">
                     {acao.titulo}
                   </h3>
-                  <Badge variant="default">{acao.status}</Badge>
+                  <Badge variant="default">{formatarStatus(acao.status)}</Badge>
                 </div>
 
                 <p className="text-sm leading-relaxed text-foreground">
@@ -102,7 +93,7 @@ export default function AcoesPage() {
 
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Badge variant="secondary">
-                    Modalidade: {acao.modalidade}
+                    Modalidade: {formatarModalidade(acao.modalidade)}
                   </Badge>
                   <Badge variant="secondary">
                     Carga Horária: {acao.cargaHoraria}h

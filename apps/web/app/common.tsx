@@ -149,3 +149,46 @@ export class Req {
 export function req(url: string, method = "GET"): Req {
   return new Req(url, method);
 }
+
+export type Acao = {
+  id: number;
+  titulo: string;
+  descricao: string;
+  modalidade: string;
+  status: string;
+  cargaHoraria: number;
+};
+
+/**
+ * Retorna uma versão formatada do status de uma ação.
+ */
+export function formatarStatus(status: string) {
+  switch (status) {
+    case "EM_ANDAMENTO":
+      return "Em andamento";
+    case "CONCLUIDA":
+      return "Concluída";
+    case "PLANEJADA":
+      return "Planejada";
+    case "CANCELADA":
+      return "Cancelada";
+    default:
+      return status;
+  }
+}
+
+/**
+ * Retorna uma versão formatada da modalidade status de uma ação.
+ */
+export function formatarModalidade(mod: string) {
+  switch (mod) {
+    case "PRESENCIAL":
+      return "Presencial";
+    case "REMOTO":
+      return "Remoto";
+    case "HIBRIDO":
+      return "Híbrido";
+    default:
+      return mod;
+  }
+}

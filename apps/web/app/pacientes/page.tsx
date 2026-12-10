@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Search, Plus } from "lucide-react";
 import Link from "next/link";
-import { API_URL } from "../common";
+import { API_URL, formatarStatus } from "../common";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -53,21 +53,6 @@ function formatarData(data?: string | null) {
   const valor = new Date(data);
   if (Number.isNaN(valor.getTime())) return data;
   return valor.toLocaleDateString("pt-BR");
-}
-
-function formatarStatus(status: string) {
-  switch (status) {
-    case "EM_ANDAMENTO":
-      return "Em andamento";
-    case "CONCLUIDA":
-      return "Concluída";
-    case "PLANEJADA":
-      return "Planejada";
-    case "CANCELADA":
-      return "Cancelada";
-    default:
-      return status;
-  }
 }
 
 function formatarFrequencia(frequencia: string) {
