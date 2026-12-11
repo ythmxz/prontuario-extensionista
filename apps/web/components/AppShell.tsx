@@ -3,10 +3,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+
 import Sidebar from "@/components/Sidebar";
 import ProtectedArea from "@/components/ProtectedArea";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useCurrentUser } from "@/app/common";
 
 export function AppShell({
   children,
@@ -17,16 +19,54 @@ export function AppShell({
   protectedRoute?: boolean;
   className?: string;
 }) {
+  const { user, role } = useCurrentUser();
+
+  const usuarioAtual = user as
+    | {
+        email?: string;
+        pessoa?: {
+          nome?: string | null;
+        } | null;
+      }
+    | null;
+
+  const nomeUsuario =
+    usuarioAtual?.pessoa?.nome?.trim() ||
+    usuarioAtual?.email ||
+    "Usuário";
+
+  const perfilUsuario =
+    role === "GERENTE"
+      ? "Gerente"
+      : role === "PROFESSOR"
+        ? "Professor"
+        : role === "MONITOR"
+          ? "Monitor"
+          : "Perfil não identificado";
+
   const content = (
     <div className="flex min-h-screen w-full bg-background text-foreground">
       <Sidebar />
+
       <main
         className={cn(
           "flex-1 min-w-0 w-full pt-19 lg:pt-0 lg:ml-66",
-          className
+          className,
         )}
       >
         <div className="mx-auto w-full max-w-7xl app-main-padding app-section-stack">
+          {user && (
+            <div className="flex flex-col gap-1 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm font-medium text-foreground">
+                {nomeUsuario}
+              </p>
+
+              <p className="text-xs text-muted-foreground">
+                Perfil: {perfilUsuario}
+              </p>
+            </div>
+          )}
+
           {children}
         </div>
       </main>
@@ -72,6 +112,7 @@ export function PageHeader({
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
             {title}
           </h1>
+
           {description && (
             <p className="mt-1 text-sm text-muted-foreground sm:text-base">
               {description}
@@ -106,7 +147,10 @@ export function StatCard({
     <Card>
       <CardContent className="flex flex-col justify-between gap-2">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            {title}
+          </p>
+
           {icon && (
             <div
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"

@@ -1,6 +1,11 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
+import { TipoUsuario } from "../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
-import { setupCrudRoutes, trimmedStringFieldConfig } from "./common.ts";
+import {
+  setupCrudRoutes,
+  trimmedStringFieldConfig,
+  requireRole,
+} from "./common.ts";
 
 const linhaAtuacaoSelect = {
   id: true,
@@ -17,6 +22,10 @@ export async function linhasAtuacaoRoutes(app: FastifyInstance) {
     path: "/linhas-atuacao",
     model: prisma.linhaAtuacao,
     select: linhaAtuacaoSelect,
+
+    preHandler: {
+      write: [requireRole(TipoUsuario.PROFESSOR)],
+    },
 
     fields: {
       id: { type: "number" },

@@ -1,6 +1,11 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
+import { TipoUsuario } from "../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
-import { setupCrudRoutes, trimmedStringFieldConfig } from "./common.ts";
+import {
+  setupCrudRoutes,
+  trimmedStringFieldConfig,
+  requireRole,
+} from "./common.ts";
 
 const tipoAcaoSelect = {
   id: true,
@@ -15,6 +20,10 @@ export async function tiposAcaoRoutes(app: FastifyInstance) {
     path: "/tipos-acao",
     model: prisma.tipoAcao,
     select: tipoAcaoSelect,
+
+    preHandler: {
+      write: [requireRole(TipoUsuario.PROFESSOR)],
+    },
 
     fields: {
       id: { type: "number" },

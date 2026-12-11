@@ -1,7 +1,13 @@
-import { FastifyInstance } from "fastify";
-import { prisma } from "../lib/prisma.ts";
-import { setupCrudRoutes, FieldConfig, trimmedStringFieldConfig, stringEnum } from "./common.ts";
+import type { FastifyInstance } from "fastify";
+import { TipoUsuario } from "../generated/prisma/client.ts";
 import { TipoLocal } from "../generated/prisma/enums.ts";
+import { prisma } from "../lib/prisma.ts";
+import {
+  setupCrudRoutes,
+  trimmedStringFieldConfig,
+  stringEnum,
+  requireRole,
+} from "./common.ts";
 
 const localAcaoSelect = {
   id: true,
@@ -18,6 +24,10 @@ export async function locaisAcaoRoutes(app: FastifyInstance) {
     path: "/locais-acao",
     model: prisma.localAcao,
     select: localAcaoSelect,
+
+    preHandler: {
+      write: [requireRole(TipoUsuario.PROFESSOR)],
+    },
 
     fields: {
       id: { type: "number" },

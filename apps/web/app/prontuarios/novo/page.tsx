@@ -1,9 +1,15 @@
+
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { API_URL } from "../../common";
+
+import {
+  API_URL,
+  fetchWithAuth,
+} from "../../common";
+
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,10 +19,25 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
+// ==========================================================
+// TIPOS
+// ==========================================================
+
 type PacienteOpcao = {
   id: number;
-  pessoa: { nome: string; cpf: string };
+  pessoa: {
+    nome: string;
+    cpf: string;
+  };
 };
+
+type ProntuarioResumo = {
+  pacienteId: number;
+};
+
+// ==========================================================
+// COMPONENTE DE CAMPO
+// ==========================================================
 
 function Campo({
   label,
@@ -35,14 +56,34 @@ function Campo({
   );
 }
 
+// ==========================================================
+// BUSCAR LISTAS COM AUTENTICAÇÃO
+// ==========================================================
+
 async function buscarLista<T>(caminho: string): Promise<T[]> {
-  const response = await fetch(`${API_URL}${caminho}`, { cache: "no-store" });
+  const response = await fetchWithAuth(`${API_URL}${caminho}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+
   if (!response.ok) {
-    throw new Error(`Erro ao carregar dados (${caminho}): ${response.status}`);
+    throw new Error(
+      `Erro ao carregar dados (${caminho}): ${response.status} ${response.statusText}`,
+    );
   }
-  const data = await response.json();
-  return Array.isArray(data) ? data : [];
+
+  const data: unknown = await response.json();
+
+  if (Array.isArray(data)) {
+    return data as T[];
+  }
+
+  return [];
 }
+
+// ==========================================================
+// PÁGINA DE NOVO PRONTUÁRIO
+// ==========================================================
 
 export default function NovoProntuarioPage() {
   const router = useRouter();
@@ -61,29 +102,67 @@ export default function NovoProntuarioPage() {
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState(false);
 
+  // ========================================================
+  // CARREGAR PACIENTES DISPONÍVEIS
+  // ========================================================
+
   useEffect(() => {
+    let active = true;
+
     async function carregarOpcoes() {
       try {
-        const [pacientes, prontuarios] = await Promise.all([
-          buscarLista<PacienteOpcao>("/pacientes"),
-          buscarLista<{ pacienteId: number }>("/prontuarios"),
-        ]);
+        setCarregando(true);
+        setErro(null);
 
-        const comProntuario = new Set(prontuarios.map((p) => p.pacienteId));
-        setPacientes(pacientes.filter((p) => !comProntuario.has(p.id)));
+        const [listaPacientes, listaProntuarios] =
+          await Promise.all([
+            buscarLista<PacienteOpcao>("/pacientes"),
+            buscarLista<ProntuarioResumo>("/prontuarios"),
+          ]);
+
+        if (!active) return;
+
+        // Identifica os pacientes que já possuem prontuário.
+        const comProntuario = new Set(
+          listaProntuarios.map((prontuario) => prontuario.pacienteId),
+        );
+
+        // Mantém somente pacientes sem prontuário.
+        const disponiveis = listaPacientes.filter(
+          (paciente) => !comProntuario.has(paciente.id),
+        );
+
+        setPacientes(disponiveis);
       } catch (error) {
+        if (!active) return;
+
+        console.error(
+          "Erro ao carregar opções do prontuário:",
+          error,
+        );
+
         setErro(
           error instanceof Error
             ? error.message
-            : "Não foi possível carregar os dados do formulário."
+            : "Não foi possível carregar os dados do formulário.",
         );
       } finally {
-        setCarregando(false);
+        if (active) {
+          setCarregando(false);
+        }
       }
     }
 
     carregarOpcoes();
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  // ========================================================
+  // CADASTRAR PRONTUÁRIO
+  // ========================================================
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -93,47 +172,77 @@ export default function NovoProntuarioPage() {
     setSucesso(false);
 
     try {
-      if (!pacienteId) throw new Error("Selecione o paciente.");
+      if (!pacienteId) {
+        throw new Error("Selecione o paciente.");
+      }
 
-      const response = await fetch(`${API_URL}/prontuarios`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pacienteId: Number(pacienteId),
-          numeroProntuario,
-          dataAbertura: dataAbertura || undefined,
-          tipoSanguineo,
-          alergias,
-          obsGerais,
-        }),
-      });
+      // Envia o cadastro com o token JWT.
+      const response = await fetchWithAuth(
+        `${API_URL}/prontuarios`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            pacienteId: Number(pacienteId),
+            numeroProntuario,
+            dataAbertura: dataAbertura || undefined,
+            tipoSanguineo: tipoSanguineo || undefined,
+            alergias,
+            obsGerais,
+          }),
+        },
+      );
 
       if (!response.ok) {
         let mensagem = "Não foi possível cadastrar o prontuário.";
+
         try {
-          const resposta = (await response.json()) as { message?: string };
-          if (resposta?.message) mensagem = resposta.message;
+          const resposta = (await response.json()) as {
+            message?: string;
+          };
+
+          if (resposta?.message) {
+            mensagem = resposta.message;
+          } else if (response.status === 401) {
+            mensagem = "Sua sessão expirou. Entre novamente no sistema.";
+          } else if (response.status === 403) {
+            mensagem = "Você não tem permissão para cadastrar prontuários.";
+          }
         } catch {
-          // mantém a mensagem padrão
+          // Mantém a mensagem padrão.
         }
+
         throw new Error(mensagem);
       }
 
       setSucesso(true);
-      setTimeout(() => {
+
+      // Redireciona após o cadastro.
+      window.setTimeout(() => {
         router.push("/prontuarios");
         router.refresh();
       }, 500);
     } catch (error) {
+      console.error(
+        "Erro ao cadastrar prontuário:",
+        error,
+      );
+
       setErro(
         error instanceof Error
           ? error.message
-          : "Erro desconhecido ao cadastrar o prontuário."
+          : "Erro desconhecido ao cadastrar o prontuário.",
       );
     } finally {
       setLoading(false);
     }
   }
+
+  // ========================================================
+  // INTERFACE
+  // ========================================================
 
   return (
     <AppShell>
@@ -144,6 +253,7 @@ export default function NovoProntuarioPage() {
         backLabel="Voltar para prontuários"
       />
 
+      {/* MENSAGEM DE ERRO */}
       {erro && (
         <Alert variant="destructive">
           <AlertDescription>
@@ -153,6 +263,7 @@ export default function NovoProntuarioPage() {
         </Alert>
       )}
 
+      {/* MENSAGEM DE SUCESSO */}
       {sucesso && (
         <Alert variant="success">
           <AlertDescription>
@@ -161,96 +272,163 @@ export default function NovoProntuarioPage() {
         </Alert>
       )}
 
+      {/* FORMULÁRIO */}
       <Card className="max-w-3xl">
         <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <Campo label="Paciente *" htmlFor="paciente">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-4"
+          >
+            {/* PACIENTE */}
+            <Campo
+              label="Paciente *"
+              htmlFor="paciente"
+            >
               <Select
                 id="paciente"
                 value={pacienteId}
                 onChange={(e) => setPacienteId(e.target.value)}
-                disabled={carregando}
+                disabled={carregando || loading || pacientes.length === 0}
                 required
               >
                 <option value="">
                   {carregando
                     ? "Carregando..."
                     : pacientes.length === 0
-                    ? "Todos os pacientes já possuem prontuário"
-                    : "Selecione o paciente"}
+                      ? "Todos os pacientes já possuem prontuário"
+                      : "Selecione o paciente"}
                 </option>
+
                 {pacientes.map((paciente) => (
-                  <option key={paciente.id} value={paciente.id}>
+                  <option
+                    key={paciente.id}
+                    value={paciente.id}
+                  >
                     {paciente.pessoa.nome} — {paciente.pessoa.cpf}
                   </option>
                 ))}
               </Select>
             </Campo>
 
+            {/* NÚMERO E DATA */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Campo label="Número do prontuário" htmlFor="numeroProntuario">
+              <Campo
+                label="Número do prontuário"
+                htmlFor="numeroProntuario"
+              >
                 <Input
                   id="numeroProntuario"
                   type="text"
                   value={numeroProntuario}
-                  onChange={(e) => setNumeroProntuario(e.target.value)}
+                  onChange={(e) =>
+                    setNumeroProntuario(e.target.value)
+                  }
                   placeholder="Gerado automaticamente se vazio"
                   maxLength={30}
+                  disabled={loading}
                 />
               </Campo>
 
-              <Campo label="Data de abertura" htmlFor="dataAbertura">
+              <Campo
+                label="Data de abertura"
+                htmlFor="dataAbertura"
+              >
                 <Input
                   id="dataAbertura"
                   type="date"
                   value={dataAbertura}
-                  onChange={(e) => setDataAbertura(e.target.value)}
+                  onChange={(e) =>
+                    setDataAbertura(e.target.value)
+                  }
+                  disabled={loading}
                 />
               </Campo>
             </div>
 
-            <Campo label="Tipo sanguíneo" htmlFor="tipoSanguineo">
+            {/* TIPO SANGUÍNEO */}
+            <Campo
+              label="Tipo sanguíneo"
+              htmlFor="tipoSanguineo"
+            >
               <Select
                 id="tipoSanguineo"
                 value={tipoSanguineo}
-                onChange={(e) => setTipoSanguineo(e.target.value)}
+                onChange={(e) =>
+                  setTipoSanguineo(e.target.value)
+                }
+                disabled={loading}
               >
                 <option value="">Não informado</option>
+
                 {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
                   (tipo) => (
-                    <option key={tipo} value={tipo}>
+                    <option
+                      key={tipo}
+                      value={tipo}
+                    >
                       {tipo}
                     </option>
-                  )
+                  ),
                 )}
               </Select>
             </Campo>
 
-            <Campo label="Alergias" htmlFor="alergias">
+            {/* ALERGIAS */}
+            <Campo
+              label="Alergias"
+              htmlFor="alergias"
+            >
               <Textarea
                 id="alergias"
                 value={alergias}
-                onChange={(e) => setAlergias(e.target.value)}
+                onChange={(e) =>
+                  setAlergias(e.target.value)
+                }
                 rows={3}
+                disabled={loading}
               />
             </Campo>
 
-            <Campo label="Observações gerais" htmlFor="obsGerais">
+            {/* OBSERVAÇÕES */}
+            <Campo
+              label="Observações gerais"
+              htmlFor="obsGerais"
+            >
               <Textarea
                 id="obsGerais"
                 value={obsGerais}
-                onChange={(e) => setObsGerais(e.target.value)}
+                onChange={(e) =>
+                  setObsGerais(e.target.value)
+                }
                 rows={4}
+                disabled={loading}
               />
             </Campo>
 
+            {/* BOTÕES */}
             <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-              <Button asChild variant="secondary">
-                <Link href="/prontuarios">Cancelar</Link>
+              <Button
+                asChild
+                variant="secondary"
+                disabled={loading}
+              >
+                <Link href="/prontuarios">
+                  Cancelar
+                </Link>
               </Button>
 
-              <Button type="submit" disabled={loading || carregando}>
-                {loading ? "Cadastrando..." : "Cadastrar Prontuário"}
+              <Button
+                type="submit"
+                disabled={
+                  loading ||
+                  carregando ||
+                  pacientes.length === 0 ||
+                  !pacienteId
+                }
+              >
+                {loading
+                  ? "Cadastrando..."
+                  : "Cadastrar Prontuário"}
               </Button>
             </div>
           </form>

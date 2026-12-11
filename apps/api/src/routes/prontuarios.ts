@@ -1,5 +1,7 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
+import { TipoUsuario } from "../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
+import { requireAuth, requireRole } from "./common.ts";
 
 type NovoProntuarioBody = {
   pacienteId?: number | string;
@@ -18,108 +20,121 @@ function textoOuNull(valor?: string) {
 }
 
 export async function prontuariosRoutes(app: FastifyInstance) {
-  app.get("/prontuarios", async () => {
-    return await prisma.prontuario.findMany({
-      select: {
-        id: true,
-        pacienteId: true,
-        numeroProntuario: true,
-        dataAbertura: true,
-        tipoSanguineo: true,
-        alergias: true,
-        obsGerais: true,
-        paciente: {
-          select: {
-            pessoa: {
-              select: { nome: true, cpf: true, email: true },
+  app.get(
+    "/prontuarios",
+    { preHandler: [requireAuth] },
+    async () => {
+      return await prisma.prontuario.findMany({
+        select: {
+          id: true,
+          pacienteId: true,
+          numeroProntuario: true,
+          dataAbertura: true,
+          tipoSanguineo: true,
+          alergias: true,
+          obsGerais: true,
+          paciente: {
+            select: {
+              pessoa: {
+                select: { nome: true, cpf: true, email: true },
+              },
             },
           },
-        },
-        atendimentos: {
-          select: {
-            id: true,
-            dataAtendimento: true,
-            tipoAtendimento: true,
-            motivoConsulta: true,
+          atendimentos: {
+            select: {
+              id: true,
+              dataAtendimento: true,
+              tipoAtendimento: true,
+              motivoConsulta: true,
+            },
+            orderBy: { dataAtendimento: "desc" },
           },
-          orderBy: { dataAtendimento: "desc" },
         },
-      },
-      orderBy: { id: "asc" },
-    });
-  });
+        orderBy: { id: "asc" },
+      });
+    },
+  );
 
-  app.post("/prontuarios", async (request, reply) => {
-    const body = (request.body ?? {}) as NovoProntuarioBody;
+  app.post(
+    "/prontuarios",
+    {
+      preHandler: [
+        requireAuth,
+        requireRole(TipoUsuario.PROFESSOR),
+      ],
+    },
+    async (request, reply) => {
+      const body = (request.body ?? {}) as NovoProntuarioBody;
 
-    const pacienteId = Number(body.pacienteId);
-    const tipoSanguineo = body.tipoSanguineo?.trim().toUpperCase();
-    const dataAbertura = body.dataAbertura
-      ? new Date(body.dataAbertura)
-      : undefined;
+      const pacienteId = Number(body.pacienteId);
+      const tipoSanguineo = body.tipoSanguineo?.trim().toUpperCase();
+      const dataAbertura = body.dataAbertura
+        ? new Date(body.dataAbertura)
+        : undefined;
 
-    if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
-      return reply.status(400).send({ message: "Paciente e obrigatorio." });
-    }
+      if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
+        return reply.status(400).send({ message: "Paciente e obrigatorio." });
+      }
 
-    if (tipoSanguineo && !TIPOS_SANGUINEOS.includes(tipoSanguineo)) {
-      return reply.status(400).send({ message: "Tipo sanguineo invalido." });
-    }
+      if (tipoSanguineo && !TIPOS_SANGUINEOS.includes(tipoSanguineo)) {
+        return reply.status(400).send({ message: "Tipo sanguineo invalido." });
+      }
 
-    if (dataAbertura && Number.isNaN(dataAbertura.getTime())) {
-      return reply.status(400).send({ message: "Data de abertura invalida." });
-    }
+      if (dataAbertura && Number.isNaN(dataAbertura.getTime())) {
+        return reply.status(400).send({ message: "Data de abertura invalida." });
+      }
 
-    const paciente = await prisma.paciente.findUnique({
-      where: { id: pacienteId },
-    });
+      const paciente = await prisma.paciente.findUnique({
+        where: { id: pacienteId },
+      });
 
-    if (!paciente) {
-      return reply.status(404).send({ message: "Paciente nao encontrado." });
-    }
+      if (!paciente) {
+        return reply.status(404).send({ message: "Paciente nao encontrado." });
+      }
 
-    const existente = await prisma.prontuario.findUnique({
-      where: { pacienteId },
-    });
+      const existente = await prisma.prontuario.findUnique({
+        where: { pacienteId },
+      });
 
-    if (existente) {
-      return reply
-        .status(409)
-        .send({ message: "Este paciente ja possui prontuario." });
-    }
+      if (existente) {
+        return reply
+          .status(409)
+          .send({ message: "Este paciente ja possui prontuario." });
+      }
 
-    const numeroProntuario =
-      body.numeroProntuario?.trim() ||
-      `PRT-${String(pacienteId).padStart(6, "0")}`;
+      const numeroProntuario =
+        body.numeroProntuario?.trim() ||
+        `PRT-${String(pacienteId).padStart(6, "0")}`;
 
-    if (numeroProntuario.length > 30) {
-      return reply
-        .status(400)
-        .send({ message: "Numero do prontuario deve ter ate 30 caracteres." });
-    }
+      if (numeroProntuario.length > 30) {
+        return reply
+          .status(400)
+          .send({ message: "Numero do prontuario deve ter ate 30 caracteres." });
+      }
 
-    const numeroEmUso = await prisma.prontuario.findUnique({
-      where: { numeroProntuario },
-    });
+      const numeroEmUso = await prisma.prontuario.findUnique({
+        where: { numeroProntuario },
+      });
 
-    if (numeroEmUso) {
-      return reply
-        .status(409)
-        .send({ message: "Ja existe um prontuario com este numero." });
-    }
+      if (numeroEmUso) {
+        return reply
+          .status(409)
+          .send({ message: "Ja existe um prontuario com este numero." });
+      }
 
-    const prontuario = await prisma.prontuario.create({
-      data: {
-        pacienteId,
-        numeroProntuario,
-        dataAbertura,
-        tipoSanguineo: tipoSanguineo || null,
-        alergias: textoOuNull(body.alergias),
-        obsGerais: textoOuNull(body.obsGerais),
-      },
-      select: { id: true, numeroProntuario: true },
-    });
+      const prontuario = await prisma.prontuario.create({
+        data: {
+          pacienteId,
+          numeroProntuario,
+          dataAbertura,
+          tipoSanguineo: tipoSanguineo || null,
+          alergias: textoOuNull(body.alergias),
+          obsGerais: textoOuNull(body.obsGerais),
+        },
+        select: { id: true, numeroProntuario: true },
+      });
 
-    return reply.status(201).send(prontuario);
-  });
+      return reply.status(201).send(prontuario);
+    },
+  );
 }

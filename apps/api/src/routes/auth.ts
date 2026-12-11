@@ -1,9 +1,11 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.ts";
-import { Prisma } from "../generated/prisma/client.ts";
-import jwt from "@fastify/jwt";
-import { requireAuth } from "./common.ts";
+import {
+  Prisma,
+  TipoUsuario,
+} from "../generated/prisma/client.ts";
+import { requireAuth, requireRole } from "./common.ts";
 
 const linkedPessoaSelect = {
   id: true,
@@ -71,10 +73,13 @@ function inteiroPositivoOuNull(
   if (valor === undefined || valor === null || valor === "") {
     return { ok: true, value: null };
   }
+
   const numero = Number(valor);
+
   if (!Number.isInteger(numero) || numero <= 0) {
     return { ok: false };
   }
+
   return { ok: true, value: numero };
 }
 
@@ -84,17 +89,22 @@ function dataOuNull(
   if (valor === undefined || valor === null || valor.trim() === "") {
     return { ok: true, value: null };
   }
+
   const data = new Date(valor);
+
   if (Number.isNaN(data.getTime())) {
     return { ok: false };
   }
+
   return { ok: true, value: data };
 }
 
 export async function authRoutes(app: FastifyInstance) {
-  await app.register(jwt, {
-    secret: "segredo-jwt-aleatorio-sla", // TODO: usar um segredo propriamente dito, externamente! algo tipo process.env.JWT_SECRET!
-  });
+  // O JWT é registrado globalmente em server.mts.
+
+  // ========================================================
+  // LOGIN
+  // ========================================================
 
   app.post("/auth/login", async (request, reply) => {
     const body = request.body as {
@@ -121,7 +131,11 @@ export async function authRoutes(app: FastifyInstance) {
     if (!user) return authFailReply();
     if (!user.passwordHash) return authFailReply();
 
-    const isValid = await bcrypt.compare(body.password, user.passwordHash);
+    const isValid = await bcrypt.compare(
+      body.password,
+      user.passwordHash,
+    );
+
     if (!isValid) return authFailReply();
 
     const { passwordHash, ...safeUser } = user;
@@ -139,26 +153,37 @@ export async function authRoutes(app: FastifyInstance) {
     return reply.send({ token, user: safeUser });
   });
 
-  app.get("/auth/info", { preHandler: requireAuth }, async (request, reply) => {
-    const payload = request.user as { sub?: string };
+  // ========================================================
+  // INFORMAÇÕES DA CONTA AUTENTICADA
+  // ========================================================
 
-    if (!payload.sub) {
-      return reply.status(401).send({ message: "Token inválido." });
-    }
+  app.get(
+    "/auth/info",
+    { preHandler: requireAuth },
+    async (request, reply) => {
+      const payload = request.user as { sub?: string };
 
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: safeUserSelect,
-    });
+      if (!payload.sub) {
+        return reply.status(401).send({ message: "Token inválido." });
+      }
 
-    if (!user) {
-      return reply.status(401).send({ message: "Usuário não encontrado." });
-    }
+      const user = await prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: safeUserSelect,
+      });
 
-    return reply.send(user);
-  });
+      if (!user) {
+        return reply.status(401).send({ message: "Usuário não encontrado." });
+      }
 
-  // criação de conta
+      return reply.send(user);
+    },
+  );
+
+  // ========================================================
+  // CRIAÇÃO DE CONTA
+  // ========================================================
+
   app.post("/auth/info", async (request, reply) => {
     const body = (request.body ?? {}) as {
       email?: string;
@@ -189,6 +214,7 @@ export async function authRoutes(app: FastifyInstance) {
         data: {
           email,
           passwordHash,
+          tipo: TipoUsuario.MONITOR,
         },
         select: safeUserSelect,
       });
@@ -199,7 +225,7 @@ export async function authRoutes(app: FastifyInstance) {
         if (error.code === "P2002") {
           return reply
             .status(409)
-            .send({ message: "Email ja cadastrado.", error: error });
+            .send({ message: "Email ja cadastrado." });
         }
       }
 
@@ -207,38 +233,47 @@ export async function authRoutes(app: FastifyInstance) {
     }
   });
 
-  app.put("/auth/info", { preHandler: requireAuth }, async (request, reply) => {
-    const payload = request.user as { sub: string };
-    const id = payload.sub;
+  // ========================================================
+  // ATUALIZAÇÃO DO EMAIL
+  // ========================================================
 
-    const body = (request.body ?? {}) as {
-      email?: string;
-    };
+  app.put(
+    "/auth/info",
+    { preHandler: requireAuth },
+    async (request, reply) => {
+      const payload = request.user as { sub: string };
+      const id = payload.sub;
 
-    const email = body.email?.trim();
-    if (!email) {
-      return reply.status(400).send({ message: "Email e obrigatorio." });
-    }
+      const body = (request.body ?? {}) as {
+        email?: string;
+      };
 
-    const existing = await prisma.user.findFirst({
-      where: { email, NOT: { id } },
-      select: { id: true },
-    });
+      const email = body.email?.trim();
 
-    if (existing) {
-      return reply.status(409).send({ message: "Email ja cadastrado." });
-    }
+      if (!email) {
+        return reply.status(400).send({ message: "Email e obrigatorio." });
+      }
 
-    const ret = await prisma.user.update({
-      where: { id },
-      data: {
-        email,
-      },
-      select: safeUserSelect,
-    });
+      const existing = await prisma.user.findFirst({
+        where: { email, NOT: { id } },
+        select: { id: true },
+      });
 
-    return reply.status(200).send(ret);
-  });
+      if (existing) {
+        return reply.status(409).send({ message: "Email ja cadastrado." });
+      }
+
+      const ret = await prisma.user.update({
+        where: { id },
+        data: {
+          email,
+        },
+        select: safeUserSelect,
+      });
+
+      return reply.status(200).send(ret);
+    },
+  );
 
   app.patch(
     "/auth/info",
@@ -251,7 +286,10 @@ export async function authRoutes(app: FastifyInstance) {
         email?: string;
       };
 
-      const email = body.email !== undefined ? body.email.trim() : undefined;
+      const email =
+        body.email !== undefined
+          ? body.email.trim()
+          : undefined;
 
       if (email !== undefined) {
         if (!email) {
@@ -280,12 +318,16 @@ export async function authRoutes(app: FastifyInstance) {
     },
   );
 
-  // criar e vincular Pessoa à conta autenticada
+  // ========================================================
+  // CRIAR E VINCULAR PESSOA À CONTA AUTENTICADA
+  // ========================================================
+
   app.post(
     "/auth/pessoa",
     { preHandler: requireAuth },
     async (request, reply) => {
       const payload = request.user as { sub?: string };
+
       if (!payload.sub) {
         return reply.status(401).send({ message: "Token inválido." });
       }
@@ -322,6 +364,7 @@ export async function authRoutes(app: FastifyInstance) {
       }
 
       const dataNascimentoRes = dataOuNull(body.dataNascimento);
+
       if (!dataNascimentoRes.ok || !dataNascimentoRes.value) {
         return reply
           .status(400)
@@ -339,21 +382,25 @@ export async function authRoutes(app: FastifyInstance) {
       }
 
       const cursoIdRes = inteiroPositivoOuNull(body.cursoId);
+
       if (!cursoIdRes.ok) {
         return reply.status(400).send({ message: "Curso inválido." });
       }
 
       const departamentoIdRes = inteiroPositivoOuNull(body.departamentoId);
+
       if (!departamentoIdRes.ok) {
         return reply.status(400).send({ message: "Departamento inválido." });
       }
 
       const periodoAtualRes = inteiroPositivoOuNull(body.periodoAtual);
+
       if (!periodoAtualRes.ok) {
         return reply.status(400).send({ message: "Período atual inválido." });
       }
 
       const dataIngressoRes = dataOuNull(body.dataIngresso);
+
       if (!dataIngressoRes.ok) {
         return reply
           .status(400)
@@ -419,6 +466,7 @@ export async function authRoutes(app: FastifyInstance) {
               .status(409)
               .send({ message: "CPF ou matrícula já cadastrado." });
           }
+
           if (error.code === "P2003") {
             return reply
               .status(400)
@@ -431,12 +479,16 @@ export async function authRoutes(app: FastifyInstance) {
     },
   );
 
-  // editar dados da Pessoa vinculada à conta autenticada
+  // ========================================================
+  // EDITAR DADOS DA PESSOA VINCULADA À CONTA AUTENTICADA
+  // ========================================================
+
   app.patch(
     "/auth/pessoa",
     { preHandler: requireAuth },
     async (request, reply) => {
       const payload = request.user as { sub?: string };
+
       if (!payload.sub) {
         return reply.status(401).send({ message: "Token inválido." });
       }
@@ -461,14 +513,17 @@ export async function authRoutes(app: FastifyInstance) {
 
       if (body.nome !== undefined) {
         const nome = body.nome.trim();
+
         if (!nome) {
           return reply.status(400).send({ message: "Nome é obrigatório." });
         }
+
         updateData.nome = nome;
       }
 
       if (body.cpf !== undefined) {
         const cpf = body.cpf.replace(/\D/g, "");
+
         if (cpf.length !== 11) {
           return reply
             .status(400)
@@ -479,21 +534,25 @@ export async function authRoutes(app: FastifyInstance) {
           where: { cpf, NOT: { id: conta.pessoaId } },
           select: { id: true },
         });
+
         if (cpfExistente) {
           return reply
             .status(409)
             .send({ message: "Já existe uma pessoa cadastrada com este CPF." });
         }
+
         updateData.cpf = cpf;
       }
 
       if (body.dataNascimento !== undefined) {
         const dataRes = dataOuNull(body.dataNascimento);
+
         if (!dataRes.ok || !dataRes.value) {
           return reply
             .status(400)
             .send({ message: "Data de nascimento inválida." });
         }
+
         updateData.dataNascimento = dataRes.value;
       }
 
@@ -501,6 +560,7 @@ export async function authRoutes(app: FastifyInstance) {
         if (!SEXOS_VALIDOS.includes(body.sexo as SexoValido)) {
           return reply.status(400).send({ message: "Sexo inválido." });
         }
+
         updateData.sexo = body.sexo as SexoValido;
       }
 
@@ -522,61 +582,74 @@ export async function authRoutes(app: FastifyInstance) {
 
       if (body.uf !== undefined) {
         const uf = body.uf?.trim().toUpperCase() || null;
+
         if (uf && uf.length !== 2) {
           return reply
             .status(400)
             .send({ message: "UF deve ter 2 letras." });
         }
+
         updateData.uf = uf;
       }
 
       if (body.cursoId !== undefined) {
         const cursoRes = inteiroPositivoOuNull(body.cursoId);
+
         if (!cursoRes.ok) {
           return reply.status(400).send({ message: "Curso inválido." });
         }
+
         updateData.cursoId = cursoRes.value;
       }
 
       if (body.departamentoId !== undefined) {
         const depRes = inteiroPositivoOuNull(body.departamentoId);
+
         if (!depRes.ok) {
           return reply.status(400).send({ message: "Departamento inválido." });
         }
+
         updateData.departamentoId = depRes.value;
       }
 
       if (body.matricula !== undefined) {
         const matricula = textoOuNull(body.matricula);
+
         if (matricula) {
           const matriculaExistente = await prisma.pessoa.findFirst({
             where: { matricula, NOT: { id: conta.pessoaId } },
             select: { id: true },
           });
+
           if (matriculaExistente) {
             return reply.status(409).send({
               message: "Já existe uma pessoa cadastrada com esta matrícula.",
             });
           }
         }
+
         updateData.matricula = matricula;
       }
 
       if (body.periodoAtual !== undefined) {
         const periodoRes = inteiroPositivoOuNull(body.periodoAtual);
+
         if (!periodoRes.ok) {
           return reply.status(400).send({ message: "Período atual inválido." });
         }
+
         updateData.periodoAtual = periodoRes.value;
       }
 
       if (body.dataIngresso !== undefined) {
         const ingressoRes = dataOuNull(body.dataIngresso);
+
         if (!ingressoRes.ok) {
           return reply
             .status(400)
             .send({ message: "Data de ingresso inválida." });
         }
+
         updateData.dataIngresso = ingressoRes.value;
       }
 
@@ -603,6 +676,7 @@ export async function authRoutes(app: FastifyInstance) {
               .status(409)
               .send({ message: "CPF ou matrícula já cadastrado." });
           }
+
           if (error.code === "P2003") {
             return reply
               .status(400)
@@ -615,21 +689,30 @@ export async function authRoutes(app: FastifyInstance) {
     },
   );
 
-  app.get("/users", async () => {
-    return await prisma.user.findMany({
-      select: {
-        id: true,
-        email: true,
-        tipo: true,
-        pessoaId: true,
-        pessoa: {
-          select: {
-            id: true,
-            nome: true,
+  // ========================================================
+  // LISTAGEM DE USUÁRIOS
+  // Somente GERENTE
+  // ========================================================
+
+  app.get(
+    "/users",
+    { preHandler: requireRole(TipoUsuario.GERENTE) },
+    async () => {
+      return await prisma.user.findMany({
+        select: {
+          id: true,
+          email: true,
+          tipo: true,
+          pessoaId: true,
+          pessoa: {
+            select: {
+              id: true,
+              nome: true,
+            },
           },
         },
-      },
-      orderBy: { email: "asc" },
-    });
-  });
+        orderBy: { email: "asc" },
+      });
+    },
+  );
 }
