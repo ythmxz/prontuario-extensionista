@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { API_URL, formatarStatus, formatarModalidade } from "../common";
+import { API_URL, formatarStatus, formatarModalidade, type Acao } from "../common";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
