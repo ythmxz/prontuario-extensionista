@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { API_URL } from "../../common";
+import { API_URL, fetchWithAuth } from "../../common";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -53,8 +53,8 @@ export default function NovoMembroPage() {
         setErro("");
 
         const [usuariosResponse, acoesResponse] = await Promise.all([
-          fetch(`${API_URL}/users`, { cache: "no-store" }),
-          fetch(`${API_URL}/acoes-extensionistas`, { cache: "no-store" }),
+          fetchWithAuth(`${API_URL}/users`, { cache: "no-store" }),
+          fetchWithAuth(`${API_URL}/acoes-extensionistas`, { cache: "no-store" }),
         ]);
 
         if (!usuariosResponse.ok || !acoesResponse.ok) {

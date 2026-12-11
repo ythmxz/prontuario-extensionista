@@ -9,7 +9,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
-import { API_URL } from "@/app/common";
+import { API_URL, fetchWithAuth } from "@/app/common";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -94,11 +94,11 @@ export default function MembrosPage() {
       autoresResponse,
       membrosResponse,
     ] = await Promise.all([
-      fetch(`${API_URL}/users`, { cache: "no-store" }),
-      fetch(`${API_URL}/acoes-extensionistas`, { cache: "no-store" }),
-      fetch(`${API_URL}/coordenadores-acao`, { cache: "no-store" }),
-      fetch(`${API_URL}/autores-acao`, { cache: "no-store" }),
-      fetch(`${API_URL}/membros-acao`, { cache: "no-store" }),
+      fetchWithAuth(`${API_URL}/users`, { cache: "no-store" }),
+      fetchWithAuth(`${API_URL}/acoes-extensionistas`, { cache: "no-store" }),
+      fetchWithAuth(`${API_URL}/coordenadores-acao`, { cache: "no-store" }),
+      fetchWithAuth(`${API_URL}/autores-acao`, { cache: "no-store" }),
+      fetchWithAuth(`${API_URL}/membros-acao`, { cache: "no-store" }),
     ]);
 
     if (!usuariosResponse.ok) throw new Error("Erro ao carregar usuários.");
@@ -214,7 +214,7 @@ export default function MembrosPage() {
       setSalvando(true);
 
       const endpoint = ENDPOINT_POR_RELACIONAMENTO[relacionamento];
-      const response = await fetch(`${API_URL}${endpoint}`, {
+      const response = await fetchWithAuth(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -258,7 +258,7 @@ export default function MembrosPage() {
 
     try {
       const endpoint = ENDPOINT_POR_RELACIONAMENTO[tipo];
-      const response = await fetch(`${API_URL}${endpoint}/${vinculoId}`, {
+      const response = await fetchWithAuth(`${API_URL}${endpoint}/${vinculoId}`, {
         method: "DELETE",
       });
 
