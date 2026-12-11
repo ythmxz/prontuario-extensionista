@@ -1,6 +1,8 @@
-import Fastify, { FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 
 import cors from "@fastify/cors";
+import jwt from "@fastify/jwt";
+
 import { authRoutes } from "./routes/auth.ts";
 import { departmentsRoutes } from "./routes/departments.ts";
 import { cursosRoutes } from "./routes/cursos.ts";
@@ -16,14 +18,37 @@ import { documentosAcaoRoutes } from "./routes/documentosAcao.ts";
 import { associacoesAcaoRoutes } from "./routes/associacoesAcao.ts";
 import { atendimentosRoutes } from "./routes/atendimento.ts";
 import { prontuariosRoutes } from "./routes/prontuarios.ts";
+import { avaliacaoFisicaRoutes } from "./routes/avaliacaoFisica.ts";
+import { prescricaoRoutes } from "./routes/prescricao.ts";
+
+const jwtSecret = process.env.JWT_SECRET;
+
+if (!jwtSecret || jwtSecret.length < 32) {
+  throw new Error(
+    "JWT_SECRET não configurado ou possui menos de 32 caracteres.",
+  );
+}
 
 const app = Fastify({
-  logger: false,
+  logger: true,
 });
+
+// ==========================================================
+// PLUGINS
+// ==========================================================
 
 app.register(cors, {
   origin: true,
 });
+
+// JWT registrado uma única vez no escopo principal.
+app.register(jwt, {
+  secret: jwtSecret,
+});
+
+// ==========================================================
+// ROTAS
+// ==========================================================
 
 async function apiRoutes(instance: FastifyInstance) {
   instance.register(authRoutes);
@@ -41,27 +66,34 @@ async function apiRoutes(instance: FastifyInstance) {
   instance.register(associacoesAcaoRoutes);
   instance.register(atendimentosRoutes);
   instance.register(prontuariosRoutes);
-  instance.get("/health", async () => ({ status: "ok" }));
+  instance.register(avaliacaoFisicaRoutes);
+  instance.register(prescricaoRoutes);
+
+  instance.get("/health", async () => ({
+    status: "ok",
+  }));
 }
 
-// Suporta tanto requisições diretas quanto roteadas pelo Vercel sob /api
+// Suporta requisições diretas e requisições roteadas pelo Vercel sob /api.
 app.register(apiRoutes);
 app.register(apiRoutes, { prefix: "/api" });
 
+// ==========================================================
+// INICIALIZAÇÃO
+// ==========================================================
+
 const start = async () => {
   try {
-    const port =
-      Number(process.env.PORT) || 3333;
+    const port = Number(process.env.PORT) || 3333;
 
     const address = await app.listen({
       port,
       host: "0.0.0.0",
     });
 
-    console.log(address);
+    app.log.info(`API iniciada em ${address}`);
   } catch (err) {
-    app.log.error(err);
-
+    app.log.error(err, "Erro ao iniciar a API");
     process.exit(1);
   }
 };
@@ -69,6 +101,10 @@ const start = async () => {
 if (!process.env.VERCEL) {
   start();
 }
+
+// ==========================================================
+// HANDLER VERCEL
+// ==========================================================
 
 export default async function handler(req: any, res: any) {
   await app.ready();

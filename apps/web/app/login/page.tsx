@@ -1,14 +1,33 @@
+
 "use client";
 
-import { useState, useEffect, type ChangeEvent, type FormEvent } from "react";
+import {
+  useState,
+  useEffect,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { API_URL, getWithAuth, Result } from "@/app/common";
+
+import {
+  API_URL,
+  getWithAuth,
+  type Result,
+} from "@/app/common";
+
 import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Alert,
+  AlertDescription,
+} from "@/components/ui/alert";
+
+// ==========================================================
+// CONFIGURAÇÕES E TIPOS
+// ==========================================================
 
 const initialFormState = {
   email: "",
@@ -17,107 +36,287 @@ const initialFormState = {
 
 type Status = "idle" | "loading" | "success" | "error";
 
+type LoginResponse = {
+  token?: unknown;
+  message?: unknown;
+  error?: unknown;
+};
+
+type AuthInfoResponse = {
+  email?: string;
+  pessoa?: {
+    nome?: string;
+  } | null;
+};
+
+// ==========================================================
+// AUTENTICAÇÃO
+// ==========================================================
+
+/**
+ * Realiza o login e retorna o token JWT.
+ */
 export async function loginAndGetToken(args: {
   email: string;
   password: string;
 }): Promise<Result<string, string>> {
-  const resp = await fetch(`${API_URL}/auth/login`, {
+  const response = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(args),
+    cache: "no-store",
   });
 
-  const data = await resp.json();
-  if (!resp.ok) {
-    return { ok: false, error: "Não foi possível fazer login" };
+  const data = (await response
+    .json()
+    .catch(() => null)) as LoginResponse | null;
+
+  if (!response.ok) {
+    const errorMessage =
+      typeof data?.message === "string"
+        ? data.message
+        : typeof data?.error === "string"
+          ? data.error
+          : "Não foi possível fazer login. Verifique seu e-mail e senha.";
+
+    return {
+      ok: false,
+      error: errorMessage,
+    };
   }
 
-  return { ok: true, value: (data as { token: string }).token };
+  if (
+    !data ||
+    typeof data.token !== "string" ||
+    !data.token.trim()
+  ) {
+    return {
+      ok: false,
+      error: "O servidor não retornou um token de autenticação válido.",
+    };
+  }
+
+  return {
+    ok: true,
+    value: data.token,
+  };
 }
+
+/**
+ * Dispara o evento utilizado pelos componentes
+ * para atualizar o estado da autenticação.
+ */
+function notifyAuthUpdated(): void {
+  window.dispatchEvent(
+    new Event("njbv-auth-updated"),
+  );
+}
+
+/**
+ * Impede redirecionamentos para endereços externos.
+ */
+function getSafeDestination(
+  returnTo: string | null,
+): string {
+  if (
+    returnTo &&
+    returnTo.startsWith("/") &&
+    !returnTo.startsWith("//")
+  ) {
+    return returnTo;
+  }
+
+  return "/dashboard";
+}
+
+// ==========================================================
+// PÁGINA DE LOGIN
+// ==========================================================
 
 export default function LoginPage() {
   const router = useRouter();
+
   const [formData, setFormData] = useState(initialFormState);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
-  const isLoading = status === "loading";
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [returnTo, setReturnTo] = useState<string | null>(null);
 
+  const isLoading = status === "loading";
+
+  // ========================================================
+  // VERIFICAR SESSÃO EXISTENTE
+  // ========================================================
+
   useEffect(() => {
+    let active = true;
+
     const params = new URLSearchParams(window.location.search);
-    const paramReturnTo = params.get("returnTo");
-    const frame = window.requestAnimationFrame(() => {
-      setReturnTo(paramReturnTo);
-    });
+    setReturnTo(params.get("returnTo"));
 
     async function loadData() {
+      const token = localStorage.getItem("token");
+
+      // Não consulta a API quando não existe token.
+      if (!token) {
+        if (active) {
+          setUserEmail(null);
+        }
+
+        return;
+      }
+
       try {
-        const response = await getWithAuth(`${API_URL}/auth/info`);
-        if (!response.ok) return;
-        const json = await response.json();
-        setUserEmail(json.pessoa?.nome || json.email || null);
+        const response = await getWithAuth(
+          `${API_URL}/auth/info`,
+          {
+            cache: "no-store",
+          },
+        );
+
+        if (!active) return;
+
+        if (!response.ok) {
+          setUserEmail(null);
+
+          // Remove somente tokens recusados pela API.
+          if (response.status === 401) {
+            localStorage.removeItem("token");
+            notifyAuthUpdated();
+          }
+
+          return;
+        }
+
+        const data =
+          (await response.json()) as AuthInfoResponse;
+
+        if (!active) return;
+
+        setUserEmail(
+          data.pessoa?.nome ||
+            data.email ||
+            null,
+        );
       } catch (error) {
-        console.log(error);
+        if (active) {
+          setUserEmail(null);
+          console.error(
+            "Erro ao verificar sessão:",
+            error,
+          );
+        }
       }
     }
 
     loadData();
-    return () => window.cancelAnimationFrame(frame);
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  // ========================================================
+  // CAMPOS DO FORMULÁRIO
+  // ========================================================
+
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
     const { name, value } = event.target;
-    setFormData((prev) => ({
-      ...prev,
+
+    setFormData((previous) => ({
+      ...previous,
       [name]: value,
     }));
   };
 
+  // ========================================================
+  // CONTINUAR SESSÃO
+  // ========================================================
+
   const handleContinueSession = () => {
-    router.push("/dashboard");
+    router.replace(
+      getSafeDestination(returnTo),
+    );
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  // ========================================================
+  // ENVIAR LOGIN
+  // ========================================================
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
+
     setMessage("");
 
-    if (!formData.email.trim() || !formData.password.trim()) {
+    if (
+      !formData.email.trim() ||
+      !formData.password
+    ) {
       setStatus("error");
-      setMessage("Preencha todos os campos obrigatórios.");
+      setMessage(
+        "Preencha todos os campos obrigatórios.",
+      );
       return;
     }
 
     setStatus("loading");
 
     try {
-      const res = await loginAndGetToken({
+      const result = await loginAndGetToken({
         email: formData.email.trim(),
-        password: formData.password.trim(),
+        password: formData.password,
       });
 
-      if (res.ok) {
-        localStorage.setItem("token", res.value);
-        setStatus("success");
-        setMessage("Entrou!");
-      } else {
+      if (!result.ok) {
         setStatus("error");
-        setMessage(res.error ?? "Não foi possível fazer login");
+        setMessage(result.error);
         return;
       }
 
+      // Salva o JWT na mesma chave utilizada
+      // pelo helper fetchWithAuth do common.ts.
+      localStorage.setItem(
+        "token",
+        result.value,
+      );
+
+      // Atualiza os componentes que observam
+      // as mudanças no estado de autenticação.
+      notifyAuthUpdated();
+
+      setUserEmail(formData.email.trim());
+      setStatus("success");
+      setMessage("Login realizado com sucesso!");
+
+      // Redireciona para a página solicitada
+      // ou para o dashboard.
       const destination =
-        returnTo?.startsWith("/") && !returnTo.startsWith("//")
-          ? returnTo
-          : "/dashboard";
+        getSafeDestination(returnTo);
+
       router.replace(destination);
-    } catch (erro) {
-      console.log(erro);
+    } catch (error) {
+      console.error(
+        "Erro durante o login:",
+        error,
+      );
+
       setStatus("error");
-      setMessage("Não foi possível conectar ao servidor.");
+      setMessage(
+        "Não foi possível conectar ao servidor. Verifique se a API está funcionando.",
+      );
     }
   };
+
+  // ========================================================
+  // INTERFACE
+  // ========================================================
 
   return (
     <AuthShell
@@ -136,9 +335,13 @@ export default function LoginPage() {
 
         {userEmail !== null && (
           <div className="flex flex-col gap-3">
-            <Alert variant="info" className="text-center">
+            <Alert
+              variant="info"
+              className="text-center"
+            >
               <AlertDescription>
-                Você já está logado como: <strong>{userEmail}</strong>
+                Você já está logado como:{" "}
+                <strong>{userEmail}</strong>
               </AlertDescription>
             </Alert>
 
@@ -153,13 +356,20 @@ export default function LoginPage() {
 
             <div className="my-1 flex items-center gap-3">
               <Separator className="flex-1" />
-              <span className="text-xs text-muted-foreground">ou</span>
+
+              <span className="text-xs text-muted-foreground">
+                ou
+              </span>
+
               <Separator className="flex-1" />
             </div>
           </div>
         )}
 
-        <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={handleSubmit}
+        >
           <Input
             type="email"
             name="email"
@@ -168,7 +378,9 @@ export default function LoginPage() {
             onChange={handleChange}
             autoComplete="email"
             required
+            disabled={isLoading}
           />
+
           <Input
             type="password"
             name="password"
@@ -177,6 +389,7 @@ export default function LoginPage() {
             onChange={handleChange}
             autoComplete="current-password"
             required
+            disabled={isLoading}
           />
 
           <Button
@@ -185,12 +398,18 @@ export default function LoginPage() {
             className="mt-1 w-full"
             disabled={isLoading}
           >
-            {isLoading ? "Entrando..." : "Entrar"}
+            {isLoading
+              ? "Entrando..."
+              : "Entrar"}
           </Button>
 
           {message && (
             <Alert
-              variant={status === "error" ? "destructive" : "success"}
+              variant={
+                status === "error"
+                  ? "destructive"
+                  : "success"
+              }
               aria-live="polite"
             >
               <AlertDescription className="text-center">
@@ -202,12 +421,22 @@ export default function LoginPage() {
 
         <div className="my-1 flex items-center gap-3">
           <Separator className="flex-1" />
-          <span className="text-xs text-muted-foreground">ou</span>
+
+          <span className="text-xs text-muted-foreground">
+            ou
+          </span>
+
           <Separator className="flex-1" />
         </div>
 
-        <Button asChild variant="outline" className="w-full">
-          <Link href="/cadastro">Cadastre-se</Link>
+        <Button
+          asChild
+          variant="outline"
+          className="w-full"
+        >
+          <Link href="/cadastro">
+            Cadastre-se
+          </Link>
         </Button>
       </div>
     </AuthShell>

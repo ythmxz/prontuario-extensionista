@@ -1,6 +1,11 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
+import { TipoUsuario } from "../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
-import { setupCrudRoutes, trimmedStringFieldConfig } from "./common.ts";
+import {
+  setupCrudRoutes,
+  trimmedStringFieldConfig,
+  requireRole,
+} from "./common.ts";
 
 const nucleoSelect = {
   id: true,
@@ -19,6 +24,10 @@ export async function nucleosRoutes(app: FastifyInstance) {
     path: "/nucleos",
     model: prisma.nucleo,
     select: nucleoSelect,
+
+    preHandler: {
+      write: [requireRole(TipoUsuario.PROFESSOR)],
+    },
 
     fields: {
       id: { type: "number" },

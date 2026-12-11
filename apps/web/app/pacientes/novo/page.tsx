@@ -1,9 +1,14 @@
+
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { API_URL } from "../../common";
+import {
+  API_URL,
+  fetchWithAuth,
+  useCurrentUser,
+} from "../../common";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -34,6 +39,11 @@ function Campo({
 export default function NovoPacientePage() {
   const router = useRouter();
 
+  const {
+    user,
+    loading: loadingUser,
+  } = useCurrentUser();
+
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
   const [dataNascimento, setDataNascimento] = useState("");
@@ -52,69 +62,145 @@ export default function NovoPacientePage() {
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState(false);
 
+  // Redireciona usuários não autenticados.
+  useEffect(() => {
+    if (!loadingUser && !user) {
+      router.replace("/login");
+    }
+  }, [loadingUser, user, router]);
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
 
     setLoading(true);
     setErro(null);
     setSucesso(false);
 
     try {
-      if (!nome.trim()) throw new Error("Informe o nome do paciente.");
-      if (cpf.replace(/\D/g, "").length !== 11) {
+      if (!nome.trim()) {
+        throw new Error("Informe o nome do paciente.");
+      }
+
+      if (nome.trim().length > 200) {
+        throw new Error("O nome deve ter no máximo 200 caracteres.");
+      }
+
+      const cpfNumerico = cpf.replace(/\D/g, "");
+
+      if (cpfNumerico.length !== 11) {
         throw new Error("Informe um CPF com 11 dígitos.");
       }
-      if (!dataNascimento) throw new Error("Informe a data de nascimento.");
-      if (!sexo) throw new Error("Selecione o sexo.");
-      if (uf.trim() && uf.trim().length !== 2) {
+
+      if (!dataNascimento) {
+        throw new Error("Informe a data de nascimento.");
+      }
+
+      const dataNascimentoValida = new Date(
+        `${dataNascimento}T00:00:00`,
+      );
+
+      if (Number.isNaN(dataNascimentoValida.getTime())) {
+        throw new Error("Informe uma data de nascimento válida.");
+      }
+
+      if (!["M", "F", "OUTRO"].includes(sexo)) {
+        throw new Error("Selecione um sexo válido.");
+      }
+
+      const ufLimpa = uf.trim().toUpperCase();
+
+      if (ufLimpa && ufLimpa.length !== 2) {
         throw new Error("A UF deve ter 2 letras.");
       }
 
-      const response = await fetch(`${API_URL}/pacientes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nome: nome.trim(),
-          cpf: cpf.replace(/\D/g, ""),
-          dataNascimento,
-          sexo,
-          telefone,
-          email,
-          endereco,
-          municipio,
-          uf,
-          escolaridade,
-          nomeResponsavel,
-          telResponsavel,
-          observacoes,
-        }),
-      });
+      const response = await fetchWithAuth(
+        `${API_URL}/pacientes`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            nome: nome.trim(),
+            cpf: cpfNumerico,
+            dataNascimento,
+            sexo,
+            telefone: telefone.trim(),
+            email: email.trim(),
+            endereco: endereco.trim(),
+            municipio: municipio.trim(),
+            uf: ufLimpa,
+            escolaridade: escolaridade.trim(),
+            nomeResponsavel: nomeResponsavel.trim(),
+            telResponsavel: telResponsavel.trim(),
+            observacoes: observacoes.trim(),
+          }),
+        },
+      );
+
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+
+        window.dispatchEvent(
+          new Event("njbv-auth-updated"),
+        );
+
+        router.replace("/login");
+        return;
+      }
 
       if (!response.ok) {
         let mensagem = "Não foi possível cadastrar o paciente.";
+
         try {
-          const resposta = (await response.json()) as { message?: string };
-          if (resposta?.message) mensagem = resposta.message;
+          const resposta = await response.json();
+
+          if (typeof resposta?.message === "string") {
+            mensagem = resposta.message;
+          }
         } catch {
-          // mantém a mensagem padrão
+          // Mantém a mensagem padrão.
         }
+
         throw new Error(mensagem);
       }
 
       setSucesso(true);
-      setTimeout(() => {
-        router.push("/pacientes");
-        router.refresh();
-      }, 500);
+
+      router.push("/pacientes");
+      router.refresh();
     } catch (error) {
       setErro(
         error instanceof Error
           ? error.message
-          : "Erro desconhecido ao cadastrar o paciente."
+          : "Erro desconhecido ao cadastrar o paciente.",
       );
     } finally {
       setLoading(false);
     }
+  }
+
+  if (loadingUser) {
+    return (
+      <AppShell>
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Verificando autenticação...
+            </p>
+          </CardContent>
+        </Card>
+      </AppShell>
+    );
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (
@@ -138,7 +224,7 @@ export default function NovoPacientePage() {
       {sucesso && (
         <Alert variant="success">
           <AlertDescription>
-            Paciente cadastrado com sucesso! Redirecionando...
+            Paciente cadastrado com sucesso!
           </AlertDescription>
         </Alert>
       )}
@@ -158,6 +244,7 @@ export default function NovoPacientePage() {
                 onChange={(e) => setNome(e.target.value)}
                 placeholder="Ex.: Maria Oliveira"
                 maxLength={200}
+                disabled={loading}
                 required
               />
             </Campo>
@@ -172,6 +259,7 @@ export default function NovoPacientePage() {
                   onChange={(e) => setCpf(e.target.value)}
                   placeholder="Somente números"
                   maxLength={14}
+                  disabled={loading}
                   required
                 />
               </Campo>
@@ -182,6 +270,7 @@ export default function NovoPacientePage() {
                   type="date"
                   value={dataNascimento}
                   onChange={(e) => setDataNascimento(e.target.value)}
+                  disabled={loading}
                   required
                 />
               </Campo>
@@ -193,6 +282,7 @@ export default function NovoPacientePage() {
                   id="sexo"
                   value={sexo}
                   onChange={(e) => setSexo(e.target.value)}
+                  disabled={loading}
                   required
                 >
                   <option value="">Selecione o sexo</option>
@@ -210,6 +300,7 @@ export default function NovoPacientePage() {
                   onChange={(e) => setEscolaridade(e.target.value)}
                   placeholder="Ex.: Ensino médio completo"
                   maxLength={80}
+                  disabled={loading}
                 />
               </Campo>
             </div>
@@ -229,6 +320,7 @@ export default function NovoPacientePage() {
                   onChange={(e) => setTelefone(e.target.value)}
                   placeholder="(00) 00000-0000"
                   maxLength={20}
+                  disabled={loading}
                 />
               </Campo>
 
@@ -240,6 +332,7 @@ export default function NovoPacientePage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="paciente@email.com"
                   maxLength={150}
+                  disabled={loading}
                 />
               </Campo>
             </div>
@@ -251,6 +344,7 @@ export default function NovoPacientePage() {
                 value={endereco}
                 onChange={(e) => setEndereco(e.target.value)}
                 placeholder="Rua, número, bairro"
+                disabled={loading}
               />
             </Campo>
 
@@ -263,6 +357,7 @@ export default function NovoPacientePage() {
                     value={municipio}
                     onChange={(e) => setMunicipio(e.target.value)}
                     maxLength={100}
+                    disabled={loading}
                   />
                 </Campo>
               </div>
@@ -275,6 +370,7 @@ export default function NovoPacientePage() {
                   onChange={(e) => setUf(e.target.value.toUpperCase())}
                   placeholder="UF"
                   maxLength={2}
+                  disabled={loading}
                 />
               </Campo>
             </div>
@@ -293,6 +389,7 @@ export default function NovoPacientePage() {
                   value={nomeResponsavel}
                   onChange={(e) => setNomeResponsavel(e.target.value)}
                   maxLength={200}
+                  disabled={loading}
                 />
               </Campo>
 
@@ -303,6 +400,7 @@ export default function NovoPacientePage() {
                   value={telResponsavel}
                   onChange={(e) => setTelResponsavel(e.target.value)}
                   maxLength={20}
+                  disabled={loading}
                 />
               </Campo>
             </div>
@@ -313,11 +411,16 @@ export default function NovoPacientePage() {
                 value={observacoes}
                 onChange={(e) => setObservacoes(e.target.value)}
                 rows={4}
+                disabled={loading}
               />
             </Campo>
 
             <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-              <Button asChild variant="secondary">
+              <Button
+                asChild
+                variant="secondary"
+                disabled={loading}
+              >
                 <Link href="/pacientes">Cancelar</Link>
               </Button>
 

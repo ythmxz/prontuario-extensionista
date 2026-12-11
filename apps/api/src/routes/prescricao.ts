@@ -1,6 +1,11 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
+import { TipoUsuario } from "../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
-import { setupCrudRoutes, FieldConfig, trimmedStringFieldConfig } from "./common.ts";
+import {
+  setupCrudRoutes,
+  trimmedStringFieldConfig,
+  requireRole,
+} from "./common.ts";
 
 const prescricaoSelect = {
   id: true,
@@ -18,13 +23,24 @@ export async function prescricaoRoutes(app: FastifyInstance) {
     model: prisma.prescricao,
     select: prescricaoSelect,
 
+    preHandler: {
+      write: [requireRole(TipoUsuario.PROFESSOR)],
+    },
+
     fields: {
-      id: { type: "number" },
-      atendimentoId: { type: "number" },
+      id: {
+        type: "number",
+        optional: true,
+      },
+      atendimentoId: {
+        type: "number",
+      },
       descricao: trimmedStringFieldConfig,
-      validade: {type: "string",
-        process: (value) => new Date(String(value))},
-      observacoes: trimmedStringFieldConfig
+      validade: {
+        type: "string",
+        process: (value) => new Date(String(value)),
+      },
+      observacoes: trimmedStringFieldConfig,
     },
 
     messages: {

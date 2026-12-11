@@ -1,9 +1,18 @@
+
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Search, Plus } from "lucide-react";
 import Link from "next/link";
-import { API_URL, formatarStatus } from "../common";
+
+import {
+  API_URL,
+  fetchWithAuth,
+  formatarStatus,
+  useCurrentUser,
+} from "../common";
+
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -50,8 +59,11 @@ type Paciente = {
 
 function formatarData(data?: string | null) {
   if (!data) return "Não informada";
+
   const valor = new Date(data);
+
   if (Number.isNaN(valor.getTime())) return data;
+
   return valor.toLocaleDateString("pt-BR");
 }
 
@@ -77,48 +89,113 @@ function acaoAnterior(participacao: Participacao) {
 }
 
 export default function Pacientes() {
+  const router = useRouter();
+
+  const {
+    user,
+    loading: loadingUser,
+  } = useCurrentUser();
+
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
 
   useEffect(() => {
+    if (loadingUser) return;
+
+    if (!user) {
+      setLoading(false);
+      router.replace("/login");
+      return;
+    }
+
+    let active = true;
+    const controller = new AbortController();
+
     async function carregarPacientes() {
       try {
         setLoading(true);
         setErro("");
 
-        const response = await fetch(`${API_URL}/pacientes`, {
-          method: "GET",
-          cache: "no-store",
-        });
+        const response = await fetchWithAuth(
+          `${API_URL}/pacientes`,
+          {
+            method: "GET",
+            cache: "no-store",
+            signal: controller.signal,
+          },
+        );
+
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+
+          window.dispatchEvent(
+            new Event("njbv-auth-updated"),
+          );
+
+          router.replace("/login");
+          return;
+        }
 
         if (!response.ok) {
-          throw new Error(
-            `Erro ao carregar pacientes: ${response.status} ${response.statusText}`
-          );
+          let mensagem = `Erro ao carregar pacientes: ${response.status} ${response.statusText}`;
+
+          if (response.status === 403) {
+            mensagem = "Você não tem permissão para consultar os pacientes.";
+          }
+
+          throw new Error(mensagem);
         }
 
         const data = await response.json();
-        setPacientes(Array.isArray(data) ? data : []);
+
+        const lista = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.pacientes)
+            ? data.pacientes
+            : [];
+
+        if (active) {
+          setPacientes(lista);
+        }
       } catch (error) {
+        if (
+          error instanceof Error &&
+          error.name === "AbortError"
+        ) {
+          return;
+        }
+
         console.error("Erro ao buscar pacientes:", error);
-        setErro(
-          error instanceof Error
-            ? error.message
-            : "Não foi possível carregar os pacientes."
-        );
-        setPacientes([]);
+
+        if (active) {
+          setErro(
+            error instanceof Error
+              ? error.message
+              : "Não foi possível carregar os pacientes.",
+          );
+
+          setPacientes([]);
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     carregarPacientes();
-  }, []);
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [loadingUser, user, router]);
 
   const pacientesFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
+
     if (!termo) return pacientes;
 
     return pacientes.filter((paciente) => {
@@ -145,7 +222,7 @@ export default function Pacientes() {
 
   const pacientesSemAcoes = useMemo(() => {
     return pacientesFiltrados.filter(
-      (paciente) => paciente.participacoes.length === 0
+      (paciente) => paciente.participacoes.length === 0,
     );
   }, [pacientesFiltrados]);
 
@@ -158,11 +235,31 @@ export default function Pacientes() {
       .filter((paciente) => paciente.participacoes.length > 0);
   }, [pacientesFiltrados]);
 
+  if (loadingUser) {
+    return (
+      <AppShell>
+        <Card>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Verificando autenticação...
+            </p>
+          </CardContent>
+        </Card>
+      </AppShell>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
   return (
     <AppShell>
       <PageHeader
         title="Pacientes"
         description="Pacientes das ações extensionistas em andamento e histórico de ações anteriores."
+        backHref="/dashboard"
+        backLabel="Voltar ao painel"
         action={
           <Button asChild>
             <Link href="/pacientes/novo">
@@ -203,7 +300,7 @@ export default function Pacientes() {
         </Alert>
       )}
 
-      {!loading && (
+      {!loading && !erro && (
         <div className="app-section-stack">
           <Secao
             titulo="Pacientes em ações em andamento"
@@ -292,7 +389,9 @@ function Secao({
       {total === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-center text-sm text-muted-foreground">{vazio}</p>
+            <p className="text-center text-sm text-muted-foreground">
+              {vazio}
+            </p>
           </CardContent>
         </Card>
       ) : (
@@ -302,11 +401,21 @@ function Secao({
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
   return (
     <div className="min-w-0 rounded-xl bg-muted/60 px-3.5 py-2.5">
-      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-      <p className="mt-0.5 break-words text-sm text-foreground">{value}</p>
+      <p className="text-xs font-semibold text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-0.5 break-words text-sm text-foreground">
+        {value}
+      </p>
     </div>
   );
 }
@@ -336,7 +445,9 @@ function CartaoPaciente({
               <p className="break-words font-semibold text-foreground">
                 {pessoa.nome}
               </p>
-              <p className="text-xs text-muted-foreground">CPF: {pessoa.cpf}</p>
+              <p className="text-xs text-muted-foreground">
+                CPF: {pessoa.cpf}
+              </p>
             </div>
           </div>
 
@@ -350,7 +461,9 @@ function CartaoPaciente({
         {!detalhado &&
           (pessoa.email || pessoa.telefone || paciente.escolaridade) && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {pessoa.email && <Info label="E-mail" value={pessoa.email} />}
+              {pessoa.email && (
+                <Info label="E-mail" value={pessoa.email} />
+              )}
               {pessoa.telefone && (
                 <Info label="Telefone" value={pessoa.telefone} />
               )}
@@ -383,7 +496,8 @@ function CartaoPaciente({
                     {formatarData(participacao.dataParticipacao)}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Frequência: {formatarFrequencia(participacao.frequencia)}
+                    Frequência:{" "}
+                    {formatarFrequencia(participacao.frequencia)}
                   </p>
                   {detalhado && participacao.acao.dataInicio && (
                     <p className="text-xs text-muted-foreground">
@@ -393,7 +507,8 @@ function CartaoPaciente({
                   )}
                   {detalhado && participacao.acao.dataFim && (
                     <p className="text-xs text-muted-foreground">
-                      Término da ação: {formatarData(participacao.acao.dataFim)}
+                      Término da ação:{" "}
+                      {formatarData(participacao.acao.dataFim)}
                     </p>
                   )}
                   {participacao.observacoes && (
